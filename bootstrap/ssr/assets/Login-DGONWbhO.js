@@ -16,7 +16,7 @@ function Login({
   recaptchaSiteKey,
   recaptchaEnabled
 }) {
-  const { APP_NAME, APP_FULL_NAME } = usePage().props;
+  const { APP_NAME, APP_FULL_NAME, alert: flashAlert } = usePage().props;
   const __ = useTranslation();
   const { data, setData, post, processing, errors, reset } = useForm({
     email: "",
@@ -54,7 +54,8 @@ function Login({
   }, [status]);
   return /* @__PURE__ */ jsxs(Guest, { children: [
     /* @__PURE__ */ jsx(Head, { title: "Login" }),
-    status && /* @__PURE__ */ jsx("div", { className: "mb-4 font-medium text-sm text-green-600", children: status }),
+    status && /* @__PURE__ */ jsx("div", { className: "mb-4 font-medium text-sm text-success", children: status }),
+    flashAlert && /* @__PURE__ */ jsx("div", { className: "mb-4 font-medium text-sm text-danger", children: flashAlert }),
     /* @__PURE__ */ jsx("div", { className: "auth-page-content overflow-hidden pt-lg-5", id: "auth-page", children: /* @__PURE__ */ jsx("div", { className: "container", children: /* @__PURE__ */ jsx("div", { className: "row mt-5 mt-lg-0", children: /* @__PURE__ */ jsx("div", { className: "col-lg-12", children: /* @__PURE__ */ jsx("div", { className: "card overflow-hidden galaxy-border-none card-bg-fill", children: /* @__PURE__ */ jsxs("div", { className: "row justify-content-center g-0", children: [
       /* @__PURE__ */ jsx(AuthLeftColumn, {}),
       /* @__PURE__ */ jsx("div", { className: "col-lg-6", children: /* @__PURE__ */ jsxs("div", { className: "p-lg-5 p-4", children: [

@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit7e8c3c14ff33b199b4a0838993eb8423
+class ComposerStaticInitbbabb2e7d7544abbb1781de811749623
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -796,6 +796,7 @@ class ComposerStaticInit7e8c3c14ff33b199b4a0838993eb8423
         'App\\Console\\Commands\\ImportMarketingListMembers' => __DIR__ . '/../..' . '/app/Console/Commands/ImportMarketingListMembers.php',
         'App\\Console\\Commands\\MatchCrmContactsAccounts' => __DIR__ . '/../..' . '/app/Console/Commands/MatchCrmContactsAccounts.php',
         'App\\Console\\Commands\\Migrations\\Extra\\ImportUserAddressesFromCsv' => __DIR__ . '/../..' . '/app/Console/Commands/Migrations/Extra/ImportUserAddressesFromCsv.php',
+        'App\\Console\\Commands\\NormalizeCrmUsersCommand' => __DIR__ . '/../..' . '/app/Console/Commands/NormalizeCrmUsersCommand.php',
         'App\\Console\\Commands\\PromoteCrmAccounts' => __DIR__ . '/../..' . '/app/Console/Commands/PromoteCrmAccounts.php',
         'App\\Console\\Commands\\PromoteCrmCampaigns' => __DIR__ . '/../..' . '/app/Console/Commands/PromoteCrmCampaigns.php',
         'App\\Console\\Commands\\PromoteCrmCampaignsExpress' => __DIR__ . '/../..' . '/app/Console/Commands/PromoteCrmCampaignsExpress.php',
@@ -847,6 +848,7 @@ class ComposerStaticInit7e8c3c14ff33b199b4a0838993eb8423
         'App\\Http\\Controllers\\Admin\\CrmContactController' => __DIR__ . '/../..' . '/app/Http/Controllers/Admin/CrmContactController.php',
         'App\\Http\\Controllers\\Admin\\CrmOpportunityController' => __DIR__ . '/../..' . '/app/Http/Controllers/Admin/CrmOpportunityController.php',
         'App\\Http\\Controllers\\Admin\\CurrencyController' => __DIR__ . '/../..' . '/app/Http/Controllers/Admin/CurrencyController.php',
+        'App\\Http\\Controllers\\Admin\\CustodyIntakeIdentityController' => __DIR__ . '/../..' . '/app/Http/Controllers/Admin/CustodyIntakeIdentityController.php',
         'App\\Http\\Controllers\\Admin\\CustomerProviderController' => __DIR__ . '/../..' . '/app/Http/Controllers/Admin/CustomerProviderController.php',
         'App\\Http\\Controllers\\Admin\\DashboardController' => __DIR__ . '/../..' . '/app/Http/Controllers/Admin/DashboardController.php',
         'App\\Http\\Controllers\\Admin\\DeliveryController' => __DIR__ . '/../..' . '/app/Http/Controllers/Admin/DeliveryController.php',
@@ -936,6 +938,7 @@ class ComposerStaticInit7e8c3c14ff33b199b4a0838993eb8423
         'App\\Http\\Controllers\\ProfileController' => __DIR__ . '/../..' . '/app/Http/Controllers/ProfileController.php',
         'App\\Http\\Controllers\\UserErrorController' => __DIR__ . '/../..' . '/app/Http/Controllers/UserErrorController.php',
         'App\\Http\\Middleware\\EnsureCurrentCompany' => __DIR__ . '/../..' . '/app/Http/Middleware/EnsureCurrentCompany.php',
+        'App\\Http\\Middleware\\EnsureUserIsAdmin' => __DIR__ . '/../..' . '/app/Http/Middleware/EnsureUserIsAdmin.php',
         'App\\Http\\Middleware\\HandleInertiaRequests' => __DIR__ . '/../..' . '/app/Http/Middleware/HandleInertiaRequests.php',
         'App\\Http\\Middleware\\ModuleSetted' => __DIR__ . '/../..' . '/app/Http/Middleware/ModuleSetted.php',
         'App\\Http\\Middleware\\NoIndexMiddleware' => __DIR__ . '/../..' . '/app/Http/Middleware/NoIndexMiddleware.php',
@@ -987,6 +990,9 @@ class ComposerStaticInit7e8c3c14ff33b199b4a0838993eb8423
         'App\\Http\\Requests\\CurrencyFilterRequest' => __DIR__ . '/../..' . '/app/Http/Requests/CurrencyFilterRequest.php',
         'App\\Http\\Requests\\CurrencyStoreRequest' => __DIR__ . '/../..' . '/app/Http/Requests/CurrencyStoreRequest.php',
         'App\\Http\\Requests\\CurrencyUpdateRequest' => __DIR__ . '/../..' . '/app/Http/Requests/CurrencyUpdateRequest.php',
+        'App\\Http\\Requests\\CustodyIntakeEnsureRequest' => __DIR__ . '/../..' . '/app/Http/Requests/CustodyIntakeEnsureRequest.php',
+        'App\\Http\\Requests\\CustodyIntakeSearchRequest' => __DIR__ . '/../..' . '/app/Http/Requests/CustodyIntakeSearchRequest.php',
+        'App\\Http\\Requests\\CustodyIntakeStoreRequest' => __DIR__ . '/../..' . '/app/Http/Requests/CustodyIntakeStoreRequest.php',
         'App\\Http\\Requests\\CustomerFilterRequest' => __DIR__ . '/../..' . '/app/Http/Requests/CustomerFilterRequest.php',
         'App\\Http\\Requests\\CustomerProviderUpdateRequest' => __DIR__ . '/../..' . '/app/Http/Requests/CustomerProviderUpdateRequest.php',
         'App\\Http\\Requests\\CustomerStoreRequest' => __DIR__ . '/../..' . '/app/Http/Requests/CustomerStoreRequest.php',
@@ -1155,6 +1161,9 @@ class ComposerStaticInit7e8c3c14ff33b199b4a0838993eb8423
         'App\\Models\\UserPreference' => __DIR__ . '/../..' . '/app/Models/UserPreference.php',
         'App\\Models\\Workplace' => __DIR__ . '/../..' . '/app/Models/Workplace.php',
         'App\\Notifications\\LoginCodeNotification' => __DIR__ . '/../..' . '/app/Notifications/LoginCodeNotification.php',
+        'App\\Notifications\\SendUserPasswordNotification' => __DIR__ . '/../..' . '/app/Notifications/SendUserPasswordNotification.php',
+        'App\\Observers\\CrmContactObserver' => __DIR__ . '/../..' . '/app/Observers/CrmContactObserver.php',
+        'App\\Observers\\UserCompanyObserver' => __DIR__ . '/../..' . '/app/Observers/UserCompanyObserver.php',
         'App\\Policies\\CategoryPolicy' => __DIR__ . '/../..' . '/app/Policies/CategoryPolicy.php',
         'App\\Policies\\CompanyNotePolicy' => __DIR__ . '/../..' . '/app/Policies/CompanyNotePolicy.php',
         'App\\Policies\\CompanySettingPolicy' => __DIR__ . '/../..' . '/app/Policies/CompanySettingPolicy.php',
@@ -1169,13 +1178,25 @@ class ComposerStaticInit7e8c3c14ff33b199b4a0838993eb8423
         'App\\Providers\\EventServiceProvider' => __DIR__ . '/../..' . '/app/Providers/EventServiceProvider.php',
         'App\\Services\\Brevo\\BrevoMarketingService' => __DIR__ . '/../..' . '/app/Services/Brevo/BrevoMarketingService.php',
         'App\\Services\\CrmContactImportSampleGenerator' => __DIR__ . '/../..' . '/app/Services/CrmContactImportSampleGenerator.php',
+        'App\\Services\\CustodyIntakeIdentityCreate' => __DIR__ . '/../..' . '/app/Services/CustodyIntakeIdentityCreate.php',
+        'App\\Services\\CustodyIntakeIdentityResolver' => __DIR__ . '/../..' . '/app/Services/CustodyIntakeIdentityResolver.php',
         'App\\Services\\DocumentService' => __DIR__ . '/../..' . '/app/Services/DocumentService.php',
+        'App\\Services\\EnsureSessionProviderCustomer' => __DIR__ . '/../..' . '/app/Services/EnsureSessionProviderCustomer.php',
         'App\\Services\\GoogleCalendarService' => __DIR__ . '/../..' . '/app/Services/GoogleCalendarService.php',
         'App\\Services\\GoogleCalendarSyncService' => __DIR__ . '/../..' . '/app/Services/GoogleCalendarSyncService.php',
+        'App\\Services\\PositionSyncService' => __DIR__ . '/../..' . '/app/Services/PositionSyncService.php',
         'App\\Services\\RecaptchaService' => __DIR__ . '/../..' . '/app/Services/RecaptchaService.php',
         'App\\Services\\SlugService' => __DIR__ . '/../..' . '/app/Services/SlugService.php',
         'App\\Support\\AccountingUsages' => __DIR__ . '/../..' . '/app/Support/AccountingUsages.php',
         'App\\Support\\CompanyContext' => __DIR__ . '/../..' . '/app/Support/CompanyContext.php',
+        'App\\Support\\DataStandards\\AccountNameNormalizer' => __DIR__ . '/../..' . '/app/Support/DataStandards/AccountNameNormalizer.php',
+        'App\\Support\\DataStandards\\DateNormalizer' => __DIR__ . '/../..' . '/app/Support/DataStandards/DateNormalizer.php',
+        'App\\Support\\DataStandards\\EmailNormalizer' => __DIR__ . '/../..' . '/app/Support/DataStandards/EmailNormalizer.php',
+        'App\\Support\\DataStandards\\NifNormalizer' => __DIR__ . '/../..' . '/app/Support/DataStandards/NifNormalizer.php',
+        'App\\Support\\DataStandards\\PersonNameNormalizer' => __DIR__ . '/../..' . '/app/Support/DataStandards/PersonNameNormalizer.php',
+        'App\\Support\\DataStandards\\PhoneNormalizer' => __DIR__ . '/../..' . '/app/Support/DataStandards/PhoneNormalizer.php',
+        'App\\Support\\DataStandards\\SlugNormalizer' => __DIR__ . '/../..' . '/app/Support/DataStandards/SlugNormalizer.php',
+        'App\\Support\\DataStandards\\TextCleanupNormalizer' => __DIR__ . '/../..' . '/app/Support/DataStandards/TextCleanupNormalizer.php',
         'App\\Support\\Filters\\AdHocFilterApplier' => __DIR__ . '/../..' . '/app/Support/Filters/AdHocFilterApplier.php',
         'App\\Support\\Filters\\WildcardPattern' => __DIR__ . '/../..' . '/app/Support/Filters/WildcardPattern.php',
         'App\\Support\\Iban' => __DIR__ . '/../..' . '/app/Support/Iban.php',
@@ -9256,12 +9277,22 @@ class ComposerStaticInit7e8c3c14ff33b199b4a0838993eb8423
         'Tests\\Feature\\Auth\\RegistrationTest' => __DIR__ . '/../..' . '/tests/Feature/Auth/RegistrationTest.php',
         'Tests\\Feature\\BrevoMarketingListExportTest' => __DIR__ . '/../..' . '/tests/Feature/BrevoMarketingListExportTest.php',
         'Tests\\Feature\\CrmContactTest' => __DIR__ . '/../..' . '/tests/Feature/CrmContactTest.php',
+        'Tests\\Feature\\CrmContactsImportAccountDedupeTest' => __DIR__ . '/../..' . '/tests/Feature/CrmContactsImportAccountDedupeTest.php',
+        'Tests\\Feature\\CrmContactsImportIdentityGateTest' => __DIR__ . '/../..' . '/tests/Feature/CrmContactsImportIdentityGateTest.php',
+        'Tests\\Feature\\CrmContactsIndexCreatedAtTest' => __DIR__ . '/../..' . '/tests/Feature/CrmContactsIndexCreatedAtTest.php',
+        'Tests\\Feature\\CrmUsersDataStandardsTest' => __DIR__ . '/../..' . '/tests/Feature/CrmUsersDataStandardsTest.php',
+        'Tests\\Feature\\CustodyIntakeIdentityTest' => __DIR__ . '/../..' . '/tests/Feature/CustodyIntakeIdentityTest.php',
         'Tests\\Feature\\DocumentGalleryTest' => __DIR__ . '/../..' . '/tests/Feature/DocumentGalleryTest.php',
+        'Tests\\Feature\\EnsureUserIsAdminTest' => __DIR__ . '/../..' . '/tests/Feature/EnsureUserIsAdminTest.php',
         'Tests\\Feature\\ExampleTest' => __DIR__ . '/../..' . '/tests/Feature/ExampleTest.php',
+        'Tests\\Feature\\MarketingListsIndexCreatedAtTest' => __DIR__ . '/../..' . '/tests/Feature/MarketingListsIndexCreatedAtTest.php',
         'Tests\\Feature\\ProfileTest' => __DIR__ . '/../..' . '/tests/Feature/ProfileTest.php',
         'Tests\\Feature\\ScheduleEventValidationTest' => __DIR__ . '/../..' . '/tests/Feature/ScheduleEventValidationTest.php',
+        'Tests\\Feature\\UsersCreateSendPasswordTest' => __DIR__ . '/../..' . '/tests/Feature/UsersCreateSendPasswordTest.php',
+        'Tests\\Feature\\UsersTableContextAwareDeleteTest' => __DIR__ . '/../..' . '/tests/Feature/UsersTableContextAwareDeleteTest.php',
         'Tests\\Feature\\WpNewsletterFormTest' => __DIR__ . '/../..' . '/tests/Feature/WpNewsletterFormTest.php',
         'Tests\\TestCase' => __DIR__ . '/../..' . '/tests/TestCase.php',
+        'Tests\\Unit\\DataStandards\\DataStandardsNormalizersTest' => __DIR__ . '/../..' . '/tests/Unit/DataStandards/DataStandardsNormalizersTest.php',
         'Tests\\Unit\\ExampleTest' => __DIR__ . '/../..' . '/tests/Unit/ExampleTest.php',
         'TheSeer\\Tokenizer\\Exception' => __DIR__ . '/..' . '/theseer/tokenizer/src/Exception.php',
         'TheSeer\\Tokenizer\\NamespaceUri' => __DIR__ . '/..' . '/theseer/tokenizer/src/NamespaceUri.php',
@@ -10779,10 +10810,10 @@ class ComposerStaticInit7e8c3c14ff33b199b4a0838993eb8423
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit7e8c3c14ff33b199b4a0838993eb8423::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit7e8c3c14ff33b199b4a0838993eb8423::$prefixDirsPsr4;
-            $loader->prefixesPsr0 = ComposerStaticInit7e8c3c14ff33b199b4a0838993eb8423::$prefixesPsr0;
-            $loader->classMap = ComposerStaticInit7e8c3c14ff33b199b4a0838993eb8423::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitbbabb2e7d7544abbb1781de811749623::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitbbabb2e7d7544abbb1781de811749623::$prefixDirsPsr4;
+            $loader->prefixesPsr0 = ComposerStaticInitbbabb2e7d7544abbb1781de811749623::$prefixesPsr0;
+            $loader->classMap = ComposerStaticInitbbabb2e7d7544abbb1781de811749623::$classMap;
 
         }, null, ClassLoader::class);
     }
