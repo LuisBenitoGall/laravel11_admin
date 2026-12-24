@@ -618,6 +618,14 @@ class UserController extends Controller{
      * Si llega user_id (autocomplete): vincula usuario existente a la cuenta CRM (user_companies + crm_contacts).
      */
     public function store(UserStoreRequest $request){
+        $activeId = (int) session('currentCompany');
+        if (in_array($request->side, ['customers', 'providers'], true)) {
+            $partnerId = $request->integer('company_id');
+            $linked = $request->side === 'customers'
+                ? CustomerProvider::isMyCustomer($activeId, $partnerId)
+                : CustomerProvider::isMyProvider($activeId, $partnerId);
+            abort_unless($linked, 403);
+        }
         if ($request->filled('user_id')) {
             return $this->storeLinkExistingUser($request);
         }
@@ -776,7 +784,7 @@ class UserController extends Controller{
             return redirect()->back()->with('alert', __('usuario_no_encontrado'));
         }
 
-        $crmAccount = CrmAccount::find($crmAccountId);
+        $crmAccount = CrmAccount::where('company_id', session('currentCompany'))->find($crmAccountId);
         if (!$crmAccount || !$crmAccount->linked_company_id) {
             return redirect()->back()->with('alert', __('cuenta_no_valida'));
         }

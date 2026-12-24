@@ -11,7 +11,13 @@ class CompanyUpdateRequest extends FormRequest{
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool{
-        return $this->user()->can('companies.update');
+        $user = $this->user();
+
+        return $user->can('companies.update') && match ($this->input('side')) {
+            'customers' => $user->can('customers.update'),
+            'providers' => $user->can('providers.update'),
+            default => true,
+        };
     }
 
     /**
@@ -21,6 +27,7 @@ class CompanyUpdateRequest extends FormRequest{
      */
     public function rules(): array{
         return [
+            'crm_account_id' => 'nullable|integer|min:1',
             'name' => 'required|string|max:255',
             'tradename' => 'nullable|string|max:255',
             'nif' => 'nullable|string|max:15',
@@ -36,6 +43,14 @@ class CompanyUpdateRequest extends FormRequest{
             'logo.max' => __('imagen_peso_max_error'),
             'logo.mime' => __('imagen_formato_error')
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        // FormData serializa el booleano false como texto en la ficha sin cuenta CRM.
+        if (in_array($this->input('crm_account_id'), [false, 'false'], true)) {
+            $this->merge(['crm_account_id' => null]);
+        }
     }
 
     protected function failedAuthorization() {

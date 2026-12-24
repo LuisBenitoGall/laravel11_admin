@@ -28,7 +28,12 @@ class UserStoreRequest extends FormRequest{
             'surname' => [Rule::requiredIf($whenCreating), 'string', 'max:255'],
             'email' => 'nullable|email|string|max:255|unique:users,email',
             'user_id' => 'nullable|integer|exists:users,id',
-            'crm_account_id' => [Rule::requiredIf($this->filled('user_id')), 'nullable', 'integer', 'exists:crm_accounts,id'],
+            'crm_account_id' => [
+                Rule::requiredIf($this->filled('user_id')), 'nullable', 'integer',
+                Rule::exists('crm_accounts', 'id')
+                    ->where('company_id', $this->session()->get('currentCompany'))
+                    ->whereNull('deleted_at'),
+            ],
         ];
     }
 

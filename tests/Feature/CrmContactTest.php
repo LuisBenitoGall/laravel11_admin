@@ -40,6 +40,20 @@ class CrmContactTest extends TestCase
         return $user;
     }
 
+    public function test_deleted_contact_disappears_from_an_already_exported_list(): void
+    {
+        auth()->user()->givePermissionTo(Permission::findOrCreate('crm-contacts.destroy', 'web'));
+        $person = $this->contact('Prueba', 'Contacto');
+        $contact = CrmContact::where('user_id', $person->id)->sole();
+        $url = route('crm-contacts.filtered-data', ['sort_field' => 'created_at']);
+        $this->getJson($url)->assertOk()->assertJsonPath('rows.0.id', $person->id);
+        $this->deleteJson(route('crm-contacts.destroy', $contact))->assertOk();
+        $this->assertSoftDeleted($contact);
+        $this->assertNotSoftDeleted($person);
+        $this->getJson($url)->assertOk()->assertJsonCount(0, 'rows');
+    }
+
+
     public function test_it_lists_contacts_even_without_email(): void
     {
         $contact = $this->contact('Jose', 'Munoz');

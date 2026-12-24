@@ -34,6 +34,7 @@ use App\Models\CompanyEmail;
 use App\Models\CompanyModule;
 use App\Models\CompanySetting;
 use App\Models\CrmAccount;
+use App\Models\CustomerProvider;
 use App\Models\UserColumnPreference;
 use App\Models\UserCompany;
 use App\Models\Workplace;
@@ -283,59 +284,58 @@ class CompanyController extends Controller{
      * 6. Actualizar empresa.
      */
     public function update(CompanyUpdateRequest $request, Company $company){
-        try {
-            $validated = $request->validated();
+        $data = $request->validated();
+        $activeId = (int) app(CompanyContext::class)->id();
+        $side = $request->input('side');
+        $accountId = $data['crm_account_id'] ?? null;
 
-            $slug = Str::slug($validated['name']);
+        return DB::transaction(function () use ($request, $company, $data, $activeId, $side, $accountId) {
+            $account = null;
+            if ($accountId !== null) {
+                $account = CrmAccount::where('company_id', $activeId)
+                    ->where('linked_company_id', $company->id)
+                    // La ficha maestra es el origen de estos datos, como en la edición anterior.
+                    ->select('id', 'tradename', 'main_email', 'cost_center_id', 'business_type')
+                    ->lockForUpdate()->find($accountId);
+                abort_unless($account, 403);
+            }
 
-            $company->name = $validated['name'];
-            $company->slug = $slug;
-            $company->tradename = $validated['tradename'];
-            //28/11/2025: los campos nif y logo se bloquean para RFT:
-            //$company->nif = $validated['nif'];
+            if (in_array($side, ['customers', 'providers'], true)) {
+                $relation = CustomerProvider::where('customer_id', $side === 'customers' ? $company->id : $activeId)
+                    ->where('provider_id', $side === 'providers' ? $company->id : $activeId)
+                    ->lockForUpdate()->first();
+                abort_unless($relation, 403);
+            } elseif (!$account) {
+                abort_unless($company->id === $activeId, 403);
+            }
 
-            //Guardando logo:
-            // $filename = Company::saveCompanyLogo($request, $company->slug);
-
-            // if($filename){
-            //     $company->logo = $filename; 
-            // }
-
+            // La edición compartida no cambia el NIF ni el logo.
+            $company->name = $data['name'];
+            $company->slug = Str::slug($data['name']);
+            $company->tradename = $data['tradename'] ?? null;
             $company->save();
 
-            if($request->crm_account_id){
-                $crm_account = CrmAccount::select('id', 'tradename', 'main_email', 'cost_center_id', 'business_type')->find($request->crm_account_id);
-
-                $crm_account->name = $request->name;
-                $crm_account->tradename = $request->tradename;
-                $crm_account->main_email = $request->email;
-                $crm_account->cost_center_id = $request->cost_center_id;
-                $crm_account->business_type = $request->business_type;
-                $crm_account->save();
+            if ($account) {
+                $account->name = $company->name;
+                $account->tradename = $company->tradename;
+                $account->main_email = $request->email;
+                $account->cost_center_id = $request->cost_center_id;
+                $account->business_type = $request->business_type;
+                $account->save();
             }
 
-            if($request->side == 'customers'){
-                return redirect()->route('customers.edit', $company->id)
-                ->with('msg', __('cliente_actualizado_msg'));    
-            }elseif($request->side == 'providers'){
-                return redirect()->route('providers.edit', $company->id)
-                ->with('msg', __('proveedor_actualizado_msg'));
-            }else{
-                //CRM accounts:
-                if($request->crm_account_id){
-                    return redirect()->route('crm-accounts.edit', $request->crm_account_id)
-                    ->with('msg', __('empresa_actualizada_msg'));
-                }else{
-                    return redirect()->route('companies.edit', $company->id)
-                    ->with('msg', __('empresa_actualizada_msg'));
-                }
+            if ($side === 'customers') {
+                return redirect()->route('customers.edit', $company->id)->with('msg', __('cliente_actualizado_msg'));
             }
-            
-        } catch (\Throwable $e) {
-            Log::error('Error en update(): ' . $e->getMessage());
-            abort(500, 'Error interno del servidor');
-        }
+            if ($side === 'providers') {
+                return redirect()->route('providers.edit', $company->id)->with('msg', __('proveedor_actualizado_msg'));
+            }
+
+            return redirect()->route($account ? 'crm-accounts.edit' : 'companies.edit', $account?->id ?? $company->id)
+                ->with('msg', __('empresa_actualizada_msg'));
+        });
     }
+
 
     /**
      * 7. Eliminar empresa.

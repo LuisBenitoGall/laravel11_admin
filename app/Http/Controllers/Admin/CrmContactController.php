@@ -196,11 +196,7 @@ class CrmContactController extends Controller{
             'leads'      => $leads,
         ]);
 
-        $cacheKey = \App\Support\CompanyResource::filterKey($request);
-
-        $users = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
-            return $this->dataQuery($request)->get();
-        });
+        $users = $this->dataQuery($request)->get();
 
         return response()->json([
             'rows' => UserResource::collection($users, 'crm-contact'),

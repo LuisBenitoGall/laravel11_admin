@@ -140,11 +140,7 @@ class CustomerProviderController extends Controller{
      * 1.1. Data para exportación clientes.
      */
     public function filteredDataCustomers(CustomerFilterRequest $request){
-        $cacheKey = \App\Support\CompanyResource::filterKey($request);
-
-        $companies = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
-            return $this->dataQueryCustomers($request)->get();
-        });
+        $companies = $this->dataQueryCustomers($request)->get();
 
         return response()->json([
             'companies' => CustomerProviderResource::collection($companies)
@@ -554,11 +550,7 @@ class CustomerProviderController extends Controller{
      * 2.1. Data para exportación proveedores.
      */
     public function filteredDataProviders(ProviderFilterRequest $request){
-        $cacheKey = \App\Support\CompanyResource::filterKey($request);
-
-        $companies = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
-            return $this->dataQueryProviders($request)->get();
-        });
+        $companies = $this->dataQueryProviders($request)->get();
 
         return response()->json([
             'companies' => CustomerProviderResource::collection($companies)
@@ -739,7 +731,7 @@ class CustomerProviderController extends Controller{
         //Relación cliente:
         $relation = CustomerProvider::where('customer_id', $customer->id)
         ->where('provider_id', $providerId)
-        ->first();
+        ->firstOrFail();
 
         //Usuarios:
         $users = UserCompany::usersByCompany($customer->id);
@@ -832,7 +824,7 @@ class CustomerProviderController extends Controller{
         //Relación proveedor:
         $relation = CustomerProvider::where('customer_id', $customerId)
         ->where('provider_id', $provider->id)
-        ->first();
+        ->firstOrFail();
 
         //Usuarios:
         $users = UserCompany::usersByCompany($provider->id);
@@ -946,6 +938,8 @@ class CustomerProviderController extends Controller{
      * 10. Eliminar relación cliente-proveedor.
      */
     public function destroy(CustomerProvider $relation, $side = false){
+        $owner = $side === 'customer' ? $relation->provider_id : $relation->customer_id;
+        abort_unless((int) $owner === (int) app(CompanyContext::class)->id(), 403);
         $relation->delete();
 
         if($side == 'customer'){
