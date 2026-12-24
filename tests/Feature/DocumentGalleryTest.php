@@ -8,6 +8,7 @@ use App\Models\Document;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -232,5 +233,142 @@ class DocumentGalleryTest extends TestCase
         $this->assertDatabaseMissing('document_variants', [
             'document_id' => $doc->id,
         ]);
+    }
+
+    private function openGallery(): void
+    {
+        $this->actingAs($this->user)->withSession(['currentCompany' => $this->companyA->id]);
+    }
+
+    public function test_search_type_order_and_pagination_stay_within_the_company(): void
+    {
+        $this->openGallery();
+        $this->createDocument(['original_name' => 'z.pdf', 'title' => 'Informe']);
+        $this->createDocument(['original_name' => 'a.pdf', 'description' => 'Informe']);
+        $this->createDocument(['original_name' => 'b.pdf', 'title' => 'Otro']);
+        $this->createDocument(['original_name' => 'Informe.jpg', 'mime_type' => 'image/jpeg', 'is_image' => true]);
+        $this->createDocument(['company_id' => $this->companyB->id, 'description' => 'Informe']);
+
+        foreach ([1 => 'a.pdf', 2 => 'z.pdf'] as $page => $file) {
+            $this->get(route('documents.index', [
+                'type' => 'pdf', 'search' => 'Informe', 'sort' => 'original_name',
+                'dir' => 'asc', 'per_page' => 1, 'page' => $page,
+            ]))->assertOk()->assertInertia(fn ($view) => $view
+                ->where('documents.total', 2)->has('documents.data', 1)
+                ->where('documents.data.0.original_name', $file));
+        }
+    }
+
+    public function test_membership_alone_grants_no_document_permissions(): void
+    {
+        $user = User::factory()->create(['isAdmin' => true]);
+        $user->companies()->attach($this->companyA->id, ['position' => 'test']);
+        $this->actingAs($user)->withSession(['currentCompany' => $this->companyA->id]);
+        $doc = $this->createDocument();
+        $this->getJson(route('documents.index'))->assertForbidden();
+        $this->postJson(route('documents.store'))->assertForbidden();
+        foreach (['show', 'download', 'preview', 'thumb'] as $action) {
+            $this->getJson(route("documents.$action", $doc))->assertForbidden();
+        }
+        $this->patchJson(route('documents.update', $doc), ['title' => 'Nuevo'])->assertForbidden();
+        $this->patchJson(route('documents.image-tools', $doc))->assertForbidden();
+        $this->deleteJson(route('documents.destroy', $doc))->assertForbidden();
+        $this->assertNotSoftDeleted($doc);
+        $this->assertNull($doc->refresh()->title);
+    }
+
+    public function test_pdf_metadata_inline_download_and_soft_delete(): void
+    {
+        $this->openGallery();
+        $doc = $this->createDocument();
+        $bytes = "%PDF-1.4\n%%EOF";
+        Storage::disk('local')->put($doc->path, $bytes);
+        $url = route('documents.update', $doc);
+        $this->patchJson($url, ['title' => str_repeat('a', 513)])->assertUnprocessable();
+        $meta = ['title' => 'Resumen', 'alt_text' => 'Texto', 'description' => 'Prueba'];
+        $this->patchJson($url, $meta + ['company_id' => $this->companyB->id, 'path' => 'otro'])
+            ->assertOk()->assertJson(['document' => $meta]);
+        $this->assertDatabaseHas('documents', $meta + ['id' => $doc->id, 'company_id' => $this->companyA->id, 'path' => $doc->path]);
+        $this->get(route('documents.preview', $doc))->assertOk()->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('Content-Disposition', 'inline; filename=test.pdf')->assertStreamedContent($bytes);
+        $download = route('documents.download', $doc);
+        $this->get($download)->assertDownload('Resumen.pdf')->assertStreamedContent($bytes);
+        $this->deleteJson(route('documents.destroy', $doc))->assertOk();
+        $this->assertSoftDeleted($doc);
+        $this->get($download)->assertNotFound();
+        $this->get(route('documents.preview', $doc))->assertNotFound();
+    }
+
+    public function test_missing_files_and_office_preview(): void
+    {
+        $this->openGallery();
+        $doc = $this->createDocument();
+        foreach (['download', 'preview', 'thumb'] as $action) {
+            $this->get(route("documents.$action", $doc))->assertNotFound();
+        }
+        $office = $this->createDocument(['mime_type' => 'application/vnd.ms-excel', 'extension' => 'xls']);
+        $this->get(route('documents.preview', $office))->assertRedirect(route('documents.download', $office));
+    }
+
+    public function test_mixed_upload_uses_session_company_and_queues_only_images(): void
+    {
+        $this->openGallery();
+        Queue::fake();
+        $files = [UploadedFile::fake()->image('foto.jpg', 64, 32),
+            UploadedFile::fake()->createWithContent('resumen.pdf', "%PDF-1.4\n%%EOF")];
+        $this->post(route('documents.store'), ['files' => $files, 'company_id' => $this->companyB->id])
+            ->assertCreated()->assertJsonCount(2, 'created');
+        $this->assertDatabaseCount('documents', 2);
+        foreach (Document::all() as $doc) {
+            $this->assertEquals($this->companyA->id, $doc->company_id);
+            $this->assertStringStartsWith("companies/{$this->companyA->id}/", $doc->path);
+            Storage::disk('local')->assertExists($doc->path);
+        }
+        Queue::assertPushed(ProcessDocumentVariants::class, 1);
+    }
+
+    public function test_rejected_batches_leave_no_files_or_records(): void
+    {
+        $this->openGallery();
+        Queue::fake();
+        config(['document_gallery.max_batch' => 1, 'document_gallery.max_file_size' => 1024]);
+        $file = UploadedFile::fake()->image('foto.jpg', 10, 10);
+        $url = route('documents.store');
+        $this->postJson($url, ['files' => [$file, $file]])->assertJsonValidationErrors('files');
+        $this->postJson($url, ['files' => [$file->size(2)]])->assertJsonValidationErrors('files.0');
+        $this->assertDatabaseCount('documents', 0);
+        $this->assertSame([], Storage::disk('local')->allFiles());
+        Queue::assertNothingPushed();
+    }
+
+    public function test_image_edit_refreshes_original_and_thumbnail(): void
+    {
+        $this->openGallery();
+        $doc = $this->createDocument([
+            'path' => "companies/{$this->companyA->id}/documents/originals/foto.jpg",
+            'original_name' => 'foto.jpg', 'stored_name' => 'foto.jpg', 'extension' => 'jpg',
+            'mime_type' => 'image/jpeg', 'is_image' => true, 'width' => 120, 'height' => 80,
+        ]);
+        $disk = Storage::disk('local');
+        $original = UploadedFile::fake()->image('foto.jpg', 120, 80)->get();
+        $disk->put($doc->path, $original);
+        $this->get(route('documents.thumb', $doc))->assertStreamedContent($original);
+        $url = route('documents.image-tools', $doc);
+        $this->patchJson($url, ['resize' => ['max_width' => 0]])->assertUnprocessable();
+        $this->assertSame($original, $disk->get($doc->path));
+        $this->patchJson($url, ['resize' => ['max_width' => 60, 'max_height' => 40]])->assertOk();
+        $this->assertSame([60, 40], array_slice(getimagesize($disk->path($doc->path)), 0, 2));
+        $thumb = $doc->documentVariants()->where('variant', 'thumb_sm')->firstOrFail();
+        $disk->assertExists($thumb->path);
+        $this->get(route('documents.thumb', $doc))->assertStreamedContent($disk->get($thumb->path));
+        $doc->refresh();
+        $this->assertEquals([60, 40, $disk->size($doc->path)], [$doc->width, $doc->height, $doc->size_bytes]);
+
+        $this->patchJson($url, ['crop' => [
+            'unit' => 'percent', 'x' => 0, 'y' => 0, 'width' => 50, 'height' => 50,
+        ]])->assertOk();
+        $doc->refresh();
+        $this->assertSame([30, 20], array_slice(getimagesize($disk->path($doc->path)), 0, 2));
+        $this->assertSame([30, 20, $disk->size($doc->path)], [$doc->width, $doc->height, $doc->size_bytes]);
     }
 }

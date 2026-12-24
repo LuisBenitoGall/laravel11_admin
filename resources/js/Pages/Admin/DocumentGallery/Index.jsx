@@ -52,6 +52,7 @@ export default function Index({ auth, title, documents, filters }) {
     const items = documents?.data ?? [];
     const selectedList = items.filter((d) => selected.has(d.uuid));
     const singleSelected = selectedList.length === 1 ? selectedList[0] : null;
+    const previewUrl = singleSelected ? route('documents.preview', singleSelected.uuid, true) : '';
 
     const applyFilters = (overrides = {}) => {
         router.get(route('documents.index'), {
@@ -471,15 +472,14 @@ export default function Index({ auth, title, documents, filters }) {
                                                 size="sm"
                                                 readOnly
                                                 className="font-monospace small"
-                                                value={typeof window !== 'undefined' ? `${window.location.origin}${route('documents.preview', singleSelected.uuid)}` : route('documents.preview', singleSelected.uuid)}
+                                                value={previewUrl}
                                             />
                                             <OverlayTrigger placement="top" overlay={<Tooltip className="ttp-top">{urlCopyFeedback ? (__('copiado') || 'Copiado') : (__('copiar') || 'Copiar URL')}</Tooltip>}>
                                                 <Button
                                                     size="sm"
                                                     variant="outline-secondary"
                                                     onClick={() => {
-                                                        const url = typeof window !== 'undefined' ? `${window.location.origin}${route('documents.preview', singleSelected.uuid)}` : route('documents.preview', singleSelected.uuid);
-                                                        navigator.clipboard?.writeText(url).then(() => {
+                                                        navigator.clipboard?.writeText(previewUrl).then(() => {
                                                             if (urlCopyFeedbackTimeoutRef.current) clearTimeout(urlCopyFeedbackTimeoutRef.current);
                                                             setUrlCopyFeedback(true);
                                                             urlCopyFeedbackTimeoutRef.current = setTimeout(() => {

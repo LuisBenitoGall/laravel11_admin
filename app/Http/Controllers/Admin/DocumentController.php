@@ -371,6 +371,8 @@ class DocumentController extends Controller
             }
         }
 
+        $width = imagesx($source);
+        $height = imagesy($source);
         $saved = $this->saveImageFromResource($source, $fullPath, $extension);
         if (is_resource($source) || $source instanceof \GdImage) {
             imagedestroy($source);
@@ -379,6 +381,12 @@ class DocumentController extends Controller
             return response()->json(['message' => __('Error al guardar la imagen')], 500);
         }
 
+        clearstatcache(true, $fullPath);
+        $document->update([
+            'width' => $width,
+            'height' => $height,
+            'size_bytes' => Storage::disk($disk)->size($path),
+        ]);
         $document->documentVariants()->delete();
         ProcessDocumentVariants::dispatchSync($document->id);
         $document->touch();
