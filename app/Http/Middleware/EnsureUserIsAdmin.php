@@ -17,15 +17,34 @@ class EnsureUserIsAdmin
     {
         $user = $request->user();
 
-        if ($user && $user->isAdmin) {
-            return $next($request);
+        $admin = $user && $user->isAdmin;
+        if ($admin) {
+            $companyId = (int) $request->session()->get('currentCompany');
+            if (!$companyId) {
+                return $next($request);
+            }
+
+            // Comprobar la vinculación actual, incluso al refrescar la sesión.
+            $ids = $user->companies()->pluck('companies.id')->map(fn ($id) => (int) $id);
+            if ($ids->containsStrict($companyId)) {
+                $companies = collect($request->session()->get('companies', []));
+                $request->session()->put('companies', $companies->whereIn('id', $ids->all())->values()->all());
+
+                return $next($request);
+            }
         }
+
+        app(\App\Support\CompanyContext::class)->set(null);
 
         Auth::guard('web')->logout();
 
         if ($request->hasSession()) {
             $request->session()->invalidate();
             $request->session()->regenerateToken();
+        }
+
+        if ($admin) {
+            return redirect()->route('login')->with('status', __('empresa_usuario_no_autorizado'));
         }
 
         return redirect()

@@ -34,6 +34,7 @@ class BrevoMarketingListExportTest extends TestCase
         $this->user = User::factory()->create(['id' => 1, 'isAdmin' => true]);
         $this->company = Company::factory()->create([
             'id'         => 1,
+            'status'     => 1,
             'created_by' => 1,
             'updated_by' => 1,
         ]);
@@ -395,6 +396,7 @@ class BrevoMarketingListExportTest extends TestCase
     #[\PHPUnit\Framework\Attributes\Test]
     public function export_route_returns_403_for_wrong_company(): void
     {
+        Queue::fake();
         $otherCompany = Company::factory()->create(['created_by' => 1, 'updated_by' => 1]);
         $list = MarketingList::factory()->create(['company_id' => $otherCompany->id]);
 
@@ -402,5 +404,6 @@ class BrevoMarketingListExportTest extends TestCase
             ->withSession(['currentCompany' => 1])
             ->post(route('marketing-lists.export-brevo', $list->id))
             ->assertForbidden();
+        Queue::assertNothingPushed();
     }
 }

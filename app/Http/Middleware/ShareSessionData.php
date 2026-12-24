@@ -19,7 +19,7 @@ class ShareSessionData{
             'sessionData' => [
                 'currentCompany' => $request->session()->get('currentCompany'),
                 'companySettings' => $request->session()->get('companySettings'),
-                'companies' => $request->session()->get('companies'),
+                'companies' => fn () => $request->session()->get('companies'),
                 'companyModules' => $request->session()->get('companyModules'),
                 'locale' => Session::get('locale', config('app.locale'))
             ],

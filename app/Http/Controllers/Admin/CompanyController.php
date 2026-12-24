@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
@@ -120,11 +119,7 @@ class CompanyController extends Controller{
      * 1.1. Data para exportación.
      */
     public function filteredData(CompanyFilterRequest $request){
-        $cacheKey = 'filtered_companies_' . md5(json_encode($request->all()));
-
-        $companies = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
-            return $this->dataQuery($request)->get();
-        });
+        $companies = $this->dataQuery($request)->get();
 
         return response()->json([
             'companies' => CompanyResource::collection($companies)
@@ -139,6 +134,7 @@ class CompanyController extends Controller{
 
         $query = Company::select('companies.*')
         ->join('user_companies', 'companies.id', '=', 'user_companies.company_id')
+        ->whereNull('user_companies.deleted_at')
         ->where('user_companies.user_id', $user->id);
 
         // Filtros dinámicos
@@ -410,10 +406,7 @@ class CompanyController extends Controller{
      */
     public function selectCompany(Request $request, Company $company, CompanyContext $ctx){
         // 1) Seguridad: que el usuario pertenezca a la empresa
-        $userId = $request->user()->id;
-        $isLinked = UserCompany::where('user_id', $userId)
-            ->where('company_id', $company->id)
-            ->exists();
+        $isLinked = $request->user()->companies()->whereKey($company->id)->exists();
 
         if (! $isLinked) {
             abort(403, __('empresa_usuario_no_autorizado'));
@@ -453,10 +446,7 @@ class CompanyController extends Controller{
         $companyId = (int) $validated['selectedCompany'];
 
         // 2) Autorización: que el usuario pertenezca a la empresa
-        $userId = $request->user()->id;
-        $linked = UserCompany::where('user_id', $userId)
-            ->where('company_id', $companyId)
-            ->exists();
+        $linked = $request->user()->companies()->whereKey($companyId)->exists();
 
         if (! $linked) {
             abort(403, __('empresa_usuario_no_autorizado'));
@@ -554,29 +544,19 @@ class CompanyController extends Controller{
                     ->with('alert', __('no_tienes_empresas_asignadas'));
             }
 
-            // 1 empresa → la fijamos y seguimos
-            if ($companies->count() === 1) {
-                $company = $companies->first();
-                $companyId = $company->id;
-
-                session(['currentCompany' => $companyId]);
-
-                // sincroniza el contexto también
-                $ctx->set($companyId);
-                $this->setCompanyModules($companyId);
-
-                return $this->redirectAfterCompany();
+            if ($companies->count() > 1) {
+                return redirect()->route('companies.select-form');
             }
 
-            // >1 empresas → mandar a selector de empresa
-            // aquí puedes usar una vista Inertia 'Companies/Select'
-            return redirect()->route('companies.select-form');
+            $companyId = $companies->first()->id;
+            $request->session()->put('currentCompany', $companyId);
         }
 
-        // Ya había empresa en sesión, solo refrescamos módulos / contexto
+        // Recargar todos los datos de la empresa, también tras una selección inicial.
         $ctx->set($companyId);
         $this->setCompanyModules($companyId);
 
+        $request->session()->put('companySettings', CompanySetting::companySettings($companyId));
         return $this->redirectAfterCompany();
     }
 
