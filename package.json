@@ -38,9 +38,9 @@
         "draftjs-to-html": "^0.9.1",
         "file-saver": "^2.0.5",
         "html-to-draftjs": "^1.5.0",
-        "i18next": "^24.0.5",
-        "jspdf": "^3.0.1",
-        "jspdf-autotable": "^5.0.2",
+        "i18next": "^26.3.4",
+        "jspdf": "^4.2.1",
+        "jspdf-autotable": "^5.0.9",
         "react-bootstrap": "^2.10.4",
         "react-color": "^2.19.3",
         "react-datepicker": "^8.1.0",
@@ -50,6 +50,14 @@
         "react-select": "^5.10.1",
         "react-tooltip": "^5.28.0",
         "sweetalert2": "^11.17.2",
-        "xlsx": "^0.18.5"
+        "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+    },
+    "overrides": {
+        "draft-js": {
+            "immutable": "3.8.4"
+        },
+        "react-draft-wysiwyg": {
+            "linkify-it": "5.0.2"
+        }
     }
 }
