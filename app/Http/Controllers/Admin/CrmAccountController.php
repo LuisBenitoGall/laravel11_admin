@@ -130,7 +130,7 @@ class CrmAccountController extends Controller{
      * 1.1. Data para exportación.
      */
     public function filteredData(CrmAccountFilterRequest $request){
-        $cacheKey = 'filtered_crm_accounts_' . md5(json_encode($request->all()));
+        $cacheKey = \App\Support\CompanyResource::filterKey($request);
 
         $accounts = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
             return $this->dataQuery($request)->get();
@@ -738,7 +738,7 @@ class CrmAccountController extends Controller{
         $account->delete();
 
         //Desvincular todos los contactos de la cuenta
-        CrmContact::where('crm_account_id', $account_id)->update(['crm_account_id' => null]);
+        CrmContact::where('company_id', $account->company_id)->where('crm_account_id', $account_id)->update(['crm_account_id' => null]);
 
         return redirect()->route('crm-accounts.index')->with('msg', __('cuenta_eliminada'));
     }
@@ -747,7 +747,7 @@ class CrmAccountController extends Controller{
      * 8. Actualizar estado.
      */
     public function status(Request $request){
-        $account = CrmAccount::find($request->id);
+        $account = CrmAccount::where('company_id', session('currentCompany'))->find($request->id);
 
         if(!$account){
             return response()->json(['error' => __('cuenta_no_encontrada')], 404);
@@ -864,7 +864,7 @@ class CrmAccountController extends Controller{
             ]);
         }
 
-        $crm_account = CrmAccount::find($request->crm_account_id);
+        $crm_account = CrmAccount::where('company_id', $currentCompanyId)->findOrFail($request->crm_account_id);
 
         //Como cliente:
         if($data['as_customer']){

@@ -10,10 +10,23 @@ class EnsureCurrentCompany
 {
     public function handle(Request $request, Closure $next)
     {
-        // Ajusta esto si tu fuente “real” es CompanyContext
         $currentCompanyId = (int) session('currentCompany', 0);
 
         if ($currentCompanyId > 0) {
+            $route = $request->route();
+            if ($route && $route->hasParameter('company_id')) {
+                abort_unless((int) $route->parameter('company_id') === $currentCompanyId, 403);
+            }
+            foreach ($route?->parameters() ?? [] as $resource) {
+                // Este controlador distingue la redirección Inertia de la respuesta JSON 404.
+                if ($resource instanceof \App\Models\CrmContact && $route->named('crm-contacts.destroy')) {
+                    continue;
+                }
+                if (\App\Support\CompanyResource::outside($resource, $currentCompanyId)) {
+                    abort($resource instanceof \App\Models\Product ? 404 : 403);
+                }
+            }
+
             return $next($request);
         }
 

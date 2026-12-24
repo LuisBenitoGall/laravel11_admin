@@ -40,7 +40,7 @@ class CrmContactsIndexCreatedAtTest extends TestCase
         Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
         Permission::firstOrCreate(['name' => 'crm-contacts.index', 'guard_name' => 'web']);
 
-        $this->actor = User::factory()->create();
+        $this->actor = User::factory()->create(['isAdmin' => true]);
         $this->actor->assignRole('Super Admin');
 
         $this->company = Company::factory()->create(['status' => 1]);
@@ -82,7 +82,7 @@ class CrmContactsIndexCreatedAtTest extends TestCase
             ->get(route('crm-contacts.index', $query));
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function index_created_at_uses_d_m_y_for_spanish_locale(): void
     {
         $response = $this->getIndex('es');
@@ -97,7 +97,7 @@ class CrmContactsIndexCreatedAtTest extends TestCase
         );
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function index_created_at_uses_y_m_d_for_english_locale(): void
     {
         $response = $this->getIndex('en');
@@ -112,7 +112,7 @@ class CrmContactsIndexCreatedAtTest extends TestCase
         );
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function date_from_date_to_filters_by_users_created_at(): void
     {
         $outside = User::factory()->create([

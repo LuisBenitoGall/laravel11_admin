@@ -27,7 +27,7 @@ class MarketingListsIndexCreatedAtTest extends TestCase
 
         Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
 
-        $this->actor = User::factory()->create();
+        $this->actor = User::factory()->create(['isAdmin' => true]);
         $this->actor->assignRole('Super Admin');
 
         $this->company = Company::factory()->create([
@@ -49,6 +49,27 @@ class MarketingListsIndexCreatedAtTest extends TestCase
         app(CompanyContext::class)->set($this->company->id);
     }
 
+    public function test_other_company_list_members_cannot_be_modified(): void
+    {
+        $other = Company::factory()->create(['created_by' => $this->actor->id]);
+        $list = MarketingList::factory()->create([
+            'company_id' => $other->id, 'owner_id' => $this->actor->id,
+            'created_by' => $this->actor->id, 'updated_by' => $this->actor->id,
+            'status' => 1, 'members_count' => 0,
+        ]);
+        $member = \App\Models\MarketingListUser::create([
+            'marketing_list_id' => $list->id, 'user_id' => $this->actor->id, 'status' => 1,
+        ]);
+
+        $this->getIndex('es')->assertOk();
+        self::assertSame(0, (int) $list->fresh()->members_count);
+        $this->postJson(route('marketing-list-users.store'), [
+            'marketing_list_id' => $list->id, 'user_id' => $this->actor->id,
+        ])->assertUnprocessable()->assertJsonValidationErrors('marketing_list_id');
+        $this->deleteJson(route('marketing-list-users.destroy', $member->id))->assertNotFound();
+        $this->assertDatabaseHas('marketing_list_users', ['id' => $member->id]);
+    }
+
     private function getIndex(string $locale)
     {
         return $this->actingAs($this->actor)
@@ -59,7 +80,7 @@ class MarketingListsIndexCreatedAtTest extends TestCase
             ->get(route('marketing-lists.index'));
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function index_created_at_uses_d_m_y_for_spanish_locale(): void
     {
         $response = $this->getIndex('es');
@@ -74,7 +95,7 @@ class MarketingListsIndexCreatedAtTest extends TestCase
         );
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function index_created_at_uses_y_m_d_for_english_locale(): void
     {
         $response = $this->getIndex('en');
@@ -89,7 +110,7 @@ class MarketingListsIndexCreatedAtTest extends TestCase
         );
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function index_filters_lists_by_created_at_date_range(): void
     {
         $outside = MarketingList::factory()->create([
@@ -126,7 +147,7 @@ class MarketingListsIndexCreatedAtTest extends TestCase
         );
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function index_date_from_only_excludes_earlier_created_lists(): void
     {
         MarketingList::factory()->create([

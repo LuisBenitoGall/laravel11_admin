@@ -1,13 +1,13 @@
 ## 1. Referencia y aislamiento
-- [ ] 1.1 Abrir el cambio de fase 4 e inventariar rutas, pantallas, comandos, integraciones y escenarios vigentes por módulo.
-- [ ] 1.2 Verificar configuración efectiva de pruebas, SQLite, MySQL desechable, servidor E2E y simulación de efectos externos antes de ejecutar.
-- [ ] 1.3 Crear datos sintéticos multiempresa y matriz de roles, módulos y accesos directos.
-- [ ] 1.4 Registrar resultados originales de PHPUnit, compilaciones cliente y SSR, Playwright y análisis PHP. Separar defectos previos.
+- [ ] 1.1 Completar el inventario de crm-regression-baseline con las integraciones y escenarios por módulo.
+- [x] 1.2 Verificar configuración efectiva de pruebas, SQLite, MySQL desechable, servidor E2E y simulación de efectos externos antes de ejecutar.
+- [x] 1.3 Crear datos sintéticos multiempresa y matriz de roles, módulos y accesos directos.
+- [x] 1.4 Registrar resultados originales de PHPUnit, compilaciones cliente y SSR, Playwright y análisis PHP. Separar defectos previos.
 - [ ] 1.5 Capturar referencias visuales y funcionales por flujo, idioma y tamaño de ventana. Registrar huecos de cobertura.
 
 ## 2. Cambios incrementales
-- [ ] 2.1 En un cambio independiente, reproducir y corregir el error sintáctico y los tres avisos. Validar Laravel 11 con PHP 8.4.
-- [ ] 2.2 Preparar y verificar Laravel 12 con pruebas de rutas, formularios, documentos y almacenamiento.
+- [x] 2.1 En un cambio independiente, reproducir y corregir el error sintáctico y los tres avisos. Validar Laravel 11 con PHP 8.4.
+- [x] 2.2 Preparar y verificar Laravel 12 con pruebas de rutas, formularios, documentos y almacenamiento.
 - [ ] 2.3 Resolver la compatibilidad de Inertia, revisar las importaciones antiguas y comparar cliente, SSR e historial.
 - [ ] 2.4 Resolver las dependencias de Laravel 13 y PHPUnit 12. Probar autenticación, CSRF, permisos, caché y trabajos.
 - [ ] 2.5 Registrar por etapa el cambio OpenSpec, las versiones, diferencias, pruebas y punto de reversión antes de continuar.
@@ -16,5 +16,5 @@
 - [ ] 3.1 Comparar todos los flujos inventariados, incluidos contactos, oportunidades, campañas, documentos, calendario y formularios externos.
 - [ ] 3.2 Verificar aislamiento, integridad en MySQL, reintentos simulados y ausencia de efectos externos reales.
 - [ ] 3.3 Comparar capturas, tiempos y consultas bajo las mismas condiciones. Investigar desviaciones y cerrar regresiones.
-- [ ] 3.4 Ensayar la reversión aislada y documentar el procedimiento de entrega sin desplegar.
+- [x] 3.4 Ensayar la reversión aislada y documentar el procedimiento de entrega sin desplegar.
 - [ ] 3.5 Revisar evidencias, validar OpenSpec en modo estricto y archivar solo tras completar los cambios asociados.

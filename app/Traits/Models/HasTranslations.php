@@ -13,7 +13,7 @@ trait HasTranslations{
             !isset($this->translatable),
             !in_array($key, $this->translatable) => parent::getAttribute($key),
             default => $this->getTranslation($key),
-        }   
+        };
     }
 
     private function getTranslation(string $key): ?string {

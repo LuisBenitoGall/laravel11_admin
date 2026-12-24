@@ -185,7 +185,7 @@ class CrmContactController extends Controller{
      */
     public function filteredData(UserFilterRequest $request)
     {
-        $company_id = $request->input('company_id', session('currentCompany'));
+        $company_id = (int) app(CompanyContext::class)->id();
 
         // /admin/crm-leads → segment(2) = 'crm-leads'
         $leads = $request->segment(2) === 'crm-leads';
@@ -196,7 +196,7 @@ class CrmContactController extends Controller{
             'leads'      => $leads,
         ]);
 
-        $cacheKey = 'filtered_contacts_' . $company_id . '_' . ($leads ? 'leads' : 'contacts') . '_' . md5(json_encode($request->all()));
+        $cacheKey = \App\Support\CompanyResource::filterKey($request);
 
         $users = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
             return $this->dataQuery($request)->get();
@@ -215,9 +215,7 @@ class CrmContactController extends Controller{
     private function dataQuery(Request $request): Builder
     {
         $ctx = app(CompanyContext::class);
-        $currentCompanyId = (int) $ctx->id();
-
-        $company_id = (int) $request->input('company_id', $currentCompanyId);
+        $company_id = (int) $ctx->id();
 
         // leads: /admin/crm-leads o parámetro "leads"
         $leads = filter_var($request->input('leads', false), FILTER_VALIDATE_BOOLEAN);
@@ -288,7 +286,16 @@ class CrmContactController extends Controller{
         $fullNameFilter = $request->input('full_name');
         $fullNameFilter = is_string($fullNameFilter) ? trim($fullNameFilter) : '';
 
-        if ($fullNameFilter !== '') {
+        if ($fullNameFilter !== '' && DB::connection()->getDriverName() === 'sqlite') {
+            // SQLite no incorpora la comparación sin acentos de MySQL.
+            DB::connection()->getPdo()->sqliteCreateFunction(
+                'crm_ascii', static fn (string $value): string => Str::ascii($value), 1
+            );
+            $query->whereRaw(
+                "crm_ascii(trim(coalesce(users.name, '')) || ' ' || trim(coalesce(users.surname, ''))) LIKE ? ESCAPE '\'",
+                [WildcardPattern::toLike(Str::ascii($fullNameFilter))]
+            );
+        } elseif ($fullNameFilter !== '') {
             $query->whereRaw("
                 CONCAT(
                     TRIM(COALESCE(users.name, '')),
@@ -997,7 +1004,7 @@ class CrmContactController extends Controller{
                 $contact->save();
 
                 // Eliminar el vínculo user_companies creado al añadir este contacto a la cuenta
-                $account = CrmAccount::find($crmAccountId);
+                $account = CrmAccount::where('company_id', $currentCompanyId)->find($crmAccountId);
                 if ($account && $account->linked_company_id && $userId) {
                     UserCompany::where('user_id', $userId)
                         ->where('company_id', $account->linked_company_id)

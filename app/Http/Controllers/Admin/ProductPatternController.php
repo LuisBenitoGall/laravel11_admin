@@ -97,7 +97,7 @@ class ProductPatternController extends Controller{
      * 1.1. Data para exportación.
      */
     public function filteredData(ProductPatternFilterRequest $request){
-        $cacheKey = 'filtered_products_' . md5(json_encode($request->all()));
+        $cacheKey = \App\Support\CompanyResource::filterKey($request);
 
         $patterns = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
             return $this->dataQuery($request)->get();
@@ -275,7 +275,7 @@ class ProductPatternController extends Controller{
      * 7. Actualizar estado.
      */
     public function status(Request $request){
-        $pattern = ProductPattern::find($request->id);
+        $pattern = ProductPattern::where('company_id', session('currentCompany'))->find($request->id);
 
         if (!$pattern) {
             return response()->json(['error' => __('patron_no_encontrado')], 404);

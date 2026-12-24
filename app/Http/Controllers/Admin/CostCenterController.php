@@ -145,7 +145,8 @@ class CostCenterController extends Controller{
      * 1.1. Data para exportación.
      */
     public function filteredData(CostCenterFilterRequest $request, ?int $company = null){
-        $cacheKey = 'filtered_cost_centers__' . ($company ?: 'session') . '_' . md5(json_encode($request->all()));
+        abort_if($company !== null && $company !== (int) session('currentCompany'), 403);
+        $cacheKey = \App\Support\CompanyResource::filterKey($request);
 
         $centers = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request, $company) {
             return $this->dataQuery($request, $company)->get();
@@ -231,7 +232,7 @@ class CostCenterController extends Controller{
         $name = $validated['name'] ?? $request->input('name');
         $slug = Str::slug($name ?? '');
 
-        $companyId = $request->company_id? $request->company_id:session('currentCompany');
+        $companyId = session('currentCompany');
 
         $center = CostCenter::create([
             'company_id' => $companyId,
@@ -305,7 +306,7 @@ class CostCenterController extends Controller{
      * 7. Actualizar estado.
      */
     public function status(Request $request){
-        $center = CostCenter::find($request->id);
+        $center = CostCenter::where('company_id', session('currentCompany'))->find($request->id);
 
         if (!$center) {
             return response()->json(['error' => __('registro_no_encontrado')], 404);

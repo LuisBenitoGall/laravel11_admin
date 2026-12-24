@@ -1,6 +1,5 @@
 import AdminAuthenticatedLayout from '@/Layouts/Admin/AdminAuthenticatedLayout';
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { Inertia } from '@inertiajs/inertia';
 import { Tooltip } from 'react-tooltip';
 import { useState } from 'react';
 

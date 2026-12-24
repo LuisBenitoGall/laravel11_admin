@@ -12,7 +12,7 @@ class ApiTownTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function it_returns_town_with_province_and_country_ids()
     {
         // Arrange: create country, province and town

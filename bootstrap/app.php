@@ -46,7 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // Validación CSRF y rutas exceptuadas:
-        $middleware->validateCsrfTokens(
+        $middleware->preventRequestForgery(
             except: [
                 'admin/companies/select',
             ]

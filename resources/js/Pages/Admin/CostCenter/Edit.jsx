@@ -1,6 +1,5 @@
 import AdminAuthenticatedLayout from '@/Layouts/Admin/AdminAuthenticatedLayout';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { Inertia } from '@inertiajs/inertia';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 

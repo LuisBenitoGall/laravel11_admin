@@ -45,7 +45,7 @@ class UsersTableContextAwareDeleteTest extends TestCase
             Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
         }
 
-        $this->actor = User::factory()->create();
+        $this->actor = User::factory()->create(['isAdmin' => true]);
         $this->actor->assignRole('Super Admin');
         $this->tenant = Company::factory()->create(['status' => 1]);
         $this->actor->companies()->attach($this->tenant->id, ['position' => 'test']);
@@ -75,7 +75,7 @@ class UsersTableContextAwareDeleteTest extends TestCase
         return $account;
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function crm_contacts_destroy_unlinks_from_account_without_deleting_user_or_other_contacts(): void
     {
         $person = User::factory()->create();
@@ -129,7 +129,7 @@ class UsersTableContextAwareDeleteTest extends TestCase
         $this->assertSoftDeleted('user_companies', ['id' => $uc->id]);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function crm_contacts_destroy_soft_deletes_contact_without_account(): void
     {
         $person = User::factory()->create();
@@ -151,7 +151,7 @@ class UsersTableContextAwareDeleteTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $person->id]);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function user_companies_destroy_removes_only_that_pivot_and_keeps_user(): void
     {
         $person = User::factory()->create();
@@ -182,7 +182,7 @@ class UsersTableContextAwareDeleteTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $person->id]);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function crm_contacts_destroy_rejects_cross_company_contact(): void
     {
         $otherTenant = Company::factory()->create(['status' => 1]);

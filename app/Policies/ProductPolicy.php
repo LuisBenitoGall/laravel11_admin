@@ -7,20 +7,22 @@ namespace App\Policies;
 use App\Models\Company;
 use App\Models\Product;
 use App\Models\User;
-use App\Services\CompanyContext;
+use App\Support\CompanyContext;
 
 class ProductPolicy
 {
-    /**
-     * Super Admin: lo permitimos todo sin hacer preguntas incómodas.
-     */
-    public function before(?User $user, string $ability): ?bool
+    public function before(?User $user, string $ability, Product|string|null $product = null): ?bool
     {
-        if ($user && method_exists($user, 'hasRole') && $user->hasRole('Super Admin')) {
-            return true;
+        if (!$user?->hasRole('Super Admin') || $ability === 'searchExternal') {
+            return null;
         }
 
-        return null; // sigue con el resto de checks
+        if ($product instanceof Product && !$this->isOwnCompanyProduct($product)) {
+            // Solo la consulta pública puede continuar por las reglas del contexto B.
+            return $ability === 'view' ? null : false;
+        }
+
+        return $this->currentCompanyId() > 0;
     }
 
     /**
@@ -189,18 +191,7 @@ class ProductPolicy
 
     private function currentCompanyId(): int
     {
-        // Preferimos tu CompanyContext; fallback a session.
-        try {
-            $ctx = app(CompanyContext::class);
-            $id = (int) $ctx->id();
-            if ($id > 0) {
-                return $id;
-            }
-        } catch (\Throwable $e) {
-            // Ignoramos; fallback
-        }
-
-        return (int) session('currentCompany', 0);
+        return (int) app(CompanyContext::class)->id();
     }
 
     /**

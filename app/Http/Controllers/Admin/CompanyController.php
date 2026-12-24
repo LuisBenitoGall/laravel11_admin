@@ -570,7 +570,7 @@ class CompanyController extends Controller{
 
             // >1 empresas → mandar a selector de empresa
             // aquí puedes usar una vista Inertia 'Companies/Select'
-            return redirect()->route('companies.select');
+            return redirect()->route('companies.select-form');
         }
 
         // Ya había empresa en sesión, solo refrescamos módulos / contexto
@@ -592,7 +592,7 @@ class CompanyController extends Controller{
             return redirect()->to($intended);
         }
 
-        return redirect()->route('dashboard'); // o ruta que tenga sentido para ti
+        return redirect()->route('dashboard.index');
     }
 
     /**

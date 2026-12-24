@@ -31,12 +31,14 @@ class BrevoMarketingListExportTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = User::factory()->create(['id' => 1]);
+        $this->user = User::factory()->create(['id' => 1, 'isAdmin' => true]);
         $this->company = Company::factory()->create([
             'id'         => 1,
             'created_by' => 1,
             'updated_by' => 1,
         ]);
+
+        $this->user->companies()->attach($this->company->id, ['position' => 'test']);
 
         // API key falsa para evitar el guard de BrevoMarketingService
         config(['brevo.api_key' => 'test-api-key-fake']);
@@ -46,7 +48,7 @@ class BrevoMarketingListExportTest extends TestCase
     // ensureRemoteList: crear lista nueva
     // -------------------------------------------------------------------------
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function creates_folder_and_list_in_brevo_when_none_exist(): void
     {
         $list = MarketingList::factory()->create(['company_id' => 1]);
@@ -68,7 +70,7 @@ class BrevoMarketingListExportTest extends TestCase
         $this->assertNull($list->brevo_sync_error);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function skips_folder_creation_when_folder_already_exists(): void
     {
         $list = MarketingList::factory()->create([
@@ -95,7 +97,7 @@ class BrevoMarketingListExportTest extends TestCase
     // ensureRemoteList: actualizar lista existente
     // -------------------------------------------------------------------------
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function updates_list_name_in_brevo_when_already_synced(): void
     {
         $list = MarketingList::factory()->syncedWithBrevo(99, 55)->create([
@@ -125,7 +127,7 @@ class BrevoMarketingListExportTest extends TestCase
         });
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function recreates_list_when_brevo_returns_404_on_update(): void
     {
         $list = MarketingList::factory()->syncedWithBrevo(99, 55)->create([
@@ -149,7 +151,7 @@ class BrevoMarketingListExportTest extends TestCase
         $this->assertEquals('ok', $list->brevo_sync_status);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function marks_error_status_when_update_fails_with_unexpected_code(): void
     {
         $list = MarketingList::factory()->syncedWithBrevo(99, 55)->create([
@@ -172,7 +174,7 @@ class BrevoMarketingListExportTest extends TestCase
         $this->assertNotNull($list->brevo_sync_error);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function skips_put_when_remote_list_name_already_matches(): void
     {
         $list = MarketingList::factory()->syncedWithBrevo(99, 55)->create([
@@ -200,7 +202,7 @@ class BrevoMarketingListExportTest extends TestCase
         });
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function tolerates_rename_no_op_error_from_brevo(): void
     {
         $list = MarketingList::factory()->syncedWithBrevo(99, 55)->create([
@@ -223,7 +225,7 @@ class BrevoMarketingListExportTest extends TestCase
         $this->assertNull($list->brevo_sync_error);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function links_to_existing_list_when_creation_rejected_as_duplicate(): void
     {
         $list = MarketingList::factory()->create([
@@ -256,7 +258,7 @@ class BrevoMarketingListExportTest extends TestCase
         $this->assertEquals('ok', $list->brevo_sync_status);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function recreates_folder_when_brevo_returns_404_on_folder_validation(): void
     {
         $list = MarketingList::factory()->create([
@@ -298,7 +300,7 @@ class BrevoMarketingListExportTest extends TestCase
     // syncListMembers: altas y bajas
     // -------------------------------------------------------------------------
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function syncs_members_to_brevo_list(): void
     {
         $list = MarketingList::factory()->syncedWithBrevo(99, 55)->create([
@@ -336,7 +338,7 @@ class BrevoMarketingListExportTest extends TestCase
         });
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function removes_contacts_from_brevo_that_are_not_in_crm(): void
     {
         $list = MarketingList::factory()->syncedWithBrevo(99, 55)->create([
@@ -369,7 +371,7 @@ class BrevoMarketingListExportTest extends TestCase
     // Controlador: dispatch del job
     // -------------------------------------------------------------------------
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function export_route_dispatches_sync_job(): void
     {
         Queue::fake();
@@ -390,7 +392,7 @@ class BrevoMarketingListExportTest extends TestCase
         $this->assertEquals('pending', $list->brevo_sync_status);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function export_route_returns_403_for_wrong_company(): void
     {
         $otherCompany = Company::factory()->create(['created_by' => 1, 'updated_by' => 1]);

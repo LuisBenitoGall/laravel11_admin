@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Inertia } from '@inertiajs/inertia';
 import { Link, router, usePage } from '@inertiajs/react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 
@@ -75,7 +74,7 @@ export default function Header({
 
     // Idioma
     const handleLanguageChange = (language) => {
-        Inertia.get(route('language', language), { language });
+        router.get(route('language', language), { language });
         setLangOpen(false);
     };
 
@@ -310,7 +309,7 @@ export default function Header({
                                 <i className="mdi mdi-account-circle text-muted fs-16 align-middle me-1"></i>
                                 <span className="align-middle">{__('perfil')}</span>
                             </Link>
-                            <button onClick={() => Inertia.post(route('logout'))} className="dropdown-item">
+                            <button onClick={() => router.post(route('logout'))} className="dropdown-item">
                                 <i className="mdi mdi-logout text-muted fs-16 align-middle me-1"></i>
                                 <span className="align-middle">Logout</span>
                             </button>

@@ -11,7 +11,7 @@
     "devDependencies": {
         "@anthropic-ai/claude-code": "^2.1.131",
         "@headlessui/react": "^2.0.0",
-        "@inertiajs/react": "^1.0.0",
+        "@inertiajs/react": "^2.0.0",
         "@playwright/test": "^1.62.1",
         "@tailwindcss/forms": "^0.5.3",
         "@vitejs/plugin-react": "^4.7.0",
@@ -33,7 +33,6 @@
         "@fullcalendar/list": "^6.1.15",
         "@fullcalendar/react": "^6.1.15",
         "@fullcalendar/timegrid": "^6.1.15",
-        "@inertiajs/inertia": "^0.11.1",
         "date-fns": "^4.1.0",
         "draft-js": "^0.11.7",
         "draftjs-to-html": "^0.9.1",

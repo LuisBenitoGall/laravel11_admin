@@ -25,7 +25,7 @@ class WpNewsletterFormTest extends TestCase
         ]);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function it_returns_400_when_email_is_missing(): void
     {
         $response = $this->postJson('/api/wp/newsletter-form', [
@@ -40,7 +40,7 @@ class WpNewsletterFormTest extends TestCase
             ]);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function it_returns_400_when_email_is_empty(): void
     {
         $response = $this->postJson('/api/wp/newsletter-form', [
@@ -54,7 +54,7 @@ class WpNewsletterFormTest extends TestCase
             ]);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function it_returns_400_when_email_is_invalid(): void
     {
         $response = $this->postJson('/api/wp/newsletter-form', [
@@ -68,7 +68,7 @@ class WpNewsletterFormTest extends TestCase
             ]);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function it_returns_200_and_creates_user_contact_and_message_when_valid(): void
     {
         $response = $this->postJson('/api/wp/newsletter-form', [
@@ -112,7 +112,7 @@ class WpNewsletterFormTest extends TestCase
         $this->assertSame('Service B', $payload['servicio'] ?? null);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function it_returns_200_and_reuses_existing_user_when_email_exists(): void
     {
         $existing = User::factory()->create([
@@ -129,17 +129,20 @@ class WpNewsletterFormTest extends TestCase
 
         $response->assertStatus(200)->assertJson(['success' => true]);
 
-        $this->assertDatabaseCount('users', 1);
+        $this->assertSame(1, User::where('email', $existing->email)->count());
+        $this->assertDatabaseHas('crm_contacts', ['user_id' => $existing->id, 'company_id' => 1]);
         $existing->refresh();
         $this->assertSame('Existing', $existing->name);
         $this->assertSame('User', $existing->surname);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function it_returns_500_when_exception_occurs(): void
     {
-        // Sin empresa id=1, la creación de CrmContact falla por FK y el catch devuelve 500.
-        Company::query()->where('id', 1)->delete();
+        // Un borrado lógico no produce un error de clave foránea.
+        CrmContact::creating(static function () {
+            throw new \RuntimeException('Simulated contact write failure');
+        });
 
         $response = $this->postJson('/api/wp/newsletter-form', [
             'field_email'     => 'newuser@example.com',

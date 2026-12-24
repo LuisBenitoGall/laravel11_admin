@@ -116,9 +116,9 @@ class CrmOpportunityController extends Controller
             return redirect($url);
         }
 
-        $company_id = $request->input('company_id', $currentCompanyId);
+        $company_id = $currentCompanyId;
 
-        $cacheKey = 'filtered_crm_opportunities_' . $company_id . '_' . md5(json_encode($request->all()));
+        $cacheKey = \App\Support\CompanyResource::filterKey($request);
 
         // Aseguramos que company_id esté en el request
         $request->merge(['company_id' => $company_id]);

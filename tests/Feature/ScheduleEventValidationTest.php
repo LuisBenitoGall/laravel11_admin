@@ -23,7 +23,7 @@ class ScheduleEventValidationTest extends TestCase
     {
         parent::setUp();
         $this->seedModulesAndRole();
-        $this->user = User::factory()->create();
+        $this->user = User::factory()->create(['isAdmin' => true]);
         $this->user->assignRole('Super Admin');
         $this->company = Company::factory()->create(['status' => 1]);
         $this->user->companies()->attach($this->company->id, ['position' => 'test']);
@@ -51,7 +51,7 @@ class ScheduleEventValidationTest extends TestCase
         Role::firstOrCreate(['name' => 'Super Admin']);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function backend_rejects_event_when_ends_at_is_before_starts_at(): void
     {
         $url = route('schedule-events.store', $this->schedule);
@@ -73,7 +73,7 @@ class ScheduleEventValidationTest extends TestCase
         $response->assertJsonValidationErrors(['ends_at']);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function backend_rejects_event_when_duration_is_less_than_15_minutes_for_timed_events(): void
     {
         $url = route('schedule-events.store', $this->schedule);
@@ -95,7 +95,7 @@ class ScheduleEventValidationTest extends TestCase
         $response->assertJsonValidationErrors(['ends_at']);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function backend_accepts_event_with_valid_dates_and_at_least_15_minutes_duration(): void
     {
         $url = route('schedule-events.store', $this->schedule);
@@ -118,7 +118,7 @@ class ScheduleEventValidationTest extends TestCase
         $this->assertDatabaseHas('schedule_events', ['title' => 'Valid Event']);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function backend_accepts_all_day_event_with_same_day_start_and_end(): void
     {
         $url = route('schedule-events.store', $this->schedule);
@@ -140,7 +140,7 @@ class ScheduleEventValidationTest extends TestCase
         $this->assertDatabaseHas('schedule_events', ['title' => 'All Day Event']);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function update_rejects_event_when_ends_at_is_before_starts_at(): void
     {
         $event = ScheduleEvent::create([
@@ -171,7 +171,7 @@ class ScheduleEventValidationTest extends TestCase
         $response->assertJsonValidationErrors(['ends_at']);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function update_rejects_event_when_duration_less_than_15_minutes(): void
     {
         $event = ScheduleEvent::create([

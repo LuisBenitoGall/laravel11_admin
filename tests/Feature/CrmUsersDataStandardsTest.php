@@ -45,7 +45,7 @@ class CrmUsersDataStandardsTest extends TestCase
         Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
 
         $this->actor = User::factory()->create([
-            'email' => 'actor@example.com',
+            'isAdmin' => true, 'email' => 'actor@example.com',
         ]);
         $this->actor->assignRole('Super Admin');
 
@@ -54,7 +54,7 @@ class CrmUsersDataStandardsTest extends TestCase
         $this->actor->companies()->attach([$this->companyA->id, $this->companyB->id], ['position' => 'test']);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function user_mutators_persist_canonical_values(): void
     {
         $user = User::factory()->create([
@@ -73,7 +73,7 @@ class CrmUsersDataStandardsTest extends TestCase
         $this->assertSame('1990-01-15', $user->birthday?->format('Y-m-d') ?? (string) $user->getAttributes()['birthday']);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function import_persists_same_canonical_as_manual_user_fields(): void
     {
         $file = $this->makeImportXlsx([[
@@ -104,7 +104,7 @@ class CrmUsersDataStandardsTest extends TestCase
         $this->assertSame('+34600112233', $account->main_phone);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function command_dry_run_does_not_write_and_apply_is_idempotent(): void
     {
         $dirty = User::factory()->create([
@@ -154,7 +154,7 @@ class CrmUsersDataStandardsTest extends TestCase
         $this->assertSame($attrs, $attrs2);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function command_skips_email_collision_and_unparseable_phone(): void
     {
         $keeper = User::factory()->create(['email' => 'taken@example.com']);
@@ -181,7 +181,7 @@ class CrmUsersDataStandardsTest extends TestCase
         $this->assertSame('garbage-phone', DB::table('phones')->where('id', $phone->id)->value('e164'));
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function command_skips_phone_collision_with_soft_deleted_sibling(): void
     {
         $user = User::factory()->create();
@@ -212,7 +212,7 @@ class CrmUsersDataStandardsTest extends TestCase
         $this->assertSame('610960330', DB::table('phones')->where('id', $active->id)->value('e164'));
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function command_company_scope_does_not_cross_and_skips_linked_master_name(): void
     {
         $userB = User::factory()->create();

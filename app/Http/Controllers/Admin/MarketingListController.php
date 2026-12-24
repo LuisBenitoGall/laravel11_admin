@@ -101,6 +101,7 @@ class MarketingListController extends Controller
     public function index(MarketingListFilterRequest $request){
         //Actualizando nº de miembros por lista:
         $list_members = MarketingList::select('id', 'members_count')
+        ->where('company_id', session('currentCompany'))
         ->where('members_count', '0')
         ->where('status', 1)
         ->get();
@@ -138,7 +139,7 @@ class MarketingListController extends Controller
      * 1.1. Data para exportación.
      */
     public function filteredData(MarketingListFilterRequest $request){
-        $cacheKey = 'filtered_lists_' . md5(json_encode($request->all()));
+        $cacheKey = \App\Support\CompanyResource::filterKey($request);
 
         $lists = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
             return $this->dataQuery($request)->get();
@@ -735,7 +736,7 @@ class MarketingListController extends Controller
      * 8. Actualizar estado.
      */
     public function status(Request $request){
-        $list = MarketingList::find($request->id);
+        $list = MarketingList::where('company_id', session('currentCompany'))->find($request->id);
 
         if(!$list){
             return response()->json(['error' => __('lista_no_encontrada')], 404);

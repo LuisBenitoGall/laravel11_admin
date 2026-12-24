@@ -115,10 +115,8 @@ class ProductController extends Controller{
      * 1.1. Data para exportación.
      */
     public function filteredData(ProductFilterRequest $request){
-        $ctx = app(CompanyContext::class);
-        $currentCompanyId = (int) $ctx->id();
 
-        $cacheKey = 'filtered_products_' . $currentCompanyId . '_' . md5(json_encode($request->all()));
+        $cacheKey = \App\Support\CompanyResource::filterKey($request);
 
         $products = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
             return $this->dataQuery($request)->get();
@@ -547,7 +545,7 @@ class ProductController extends Controller{
      * 8. Actualizar estado.
      */
     public function status(Request $request){
-        $product = Product::find($request->id);
+        $product = Product::where('company_id', app(CompanyContext::class)->id())->find($request->id);
 
         if (!$product) {
             return response()->json(['error' => __('producto_no_encontrado')], 404);

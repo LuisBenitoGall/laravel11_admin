@@ -4,7 +4,7 @@ namespace App\Policies;
 
 use App\Models\CompanySetting;
 use App\Models\User;
-use App\Services\CompanyContext;
+use App\Support\CompanyContext;
 
 class CompanySettingPolicy
 {

@@ -981,7 +981,7 @@ Route::middleware(['web', 'auth', 'admin_user', 'company', 'current_company'])->
     Route::post('/column-preferences', [UserColumnPreferenceController::class, 'store'])->name('column-preferences.store');
 
     //User Companies:
-    Route::delete('/user-companies/{user}/signature', [UserCompanyController::class, 'deleteSignature'])->name('users.signature.delete')->middleware('permission:user-companies.edit');
+    Route::delete('/user-companies/{user}/signature', [UserCompanyController::class, 'deleteSignature'])->name('user-companies.signature.delete')->middleware('permission:user-companies.edit');
     Route::delete('/user-companies/{uc}/destroy', [UserCompanyController::class, 'destroy'])->name('user-companies.destroy')->middleware('permission:user-companies.edit');
 
     //User Emails:
@@ -1069,7 +1069,7 @@ Route::middleware(['auth', 'verified', 'admin_user'])
         ->name('companies.refresh-session');
 
     Route::get('companies/select', [CompanyController::class, 'select'])
-        ->name('companies.select');
+        ->name('companies.select-form');
 
     // ...también error.no-company si lo tienes
 });

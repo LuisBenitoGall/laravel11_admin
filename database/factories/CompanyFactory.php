@@ -20,8 +20,8 @@ class CompanyFactory extends Factory
             'logo' => $this->faker->imageUrl(),
             'nif' => $this->faker->unique()->bothify('??###??'),
             'status' => $this->faker->numberBetween(0, 1),
-            'created_by' => 1, // Cambia según tu lógica de usuarios
-            'updated_by' => 1, // Cambia según tu lógica de usuarios
+            'created_by' => \App\Models\User::factory(),
+            'updated_by' => fn (array $attributes) => $attributes['created_by'],
             'deleted_at' => null, // Para no usar soft deletes en este caso
             'created_at' => now(),
             'updated_at' => now(),

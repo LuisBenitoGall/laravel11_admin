@@ -68,7 +68,7 @@ class UsersCreateSendPasswordTest extends TestCase
             ->post(route('users.store'), $payload);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function send_pwd_true_sends_password_email_on_create(): void
     {
         Notification::fake();
@@ -97,7 +97,7 @@ class UsersCreateSendPasswordTest extends TestCase
         $this->assertTrue((bool) $created->isAdmin, 'Alta con vínculo a empresa + envío de password debe marcar isAdmin');
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function send_pwd_false_does_not_send_password_email(): void
     {
         Notification::fake();
@@ -109,7 +109,7 @@ class UsersCreateSendPasswordTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function send_pwd_absent_does_not_send_password_email(): void
     {
         Notification::fake();
@@ -123,7 +123,7 @@ class UsersCreateSendPasswordTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function send_pwd_mail_failure_still_creates_user_without_500(): void
     {
         // Forzar fallo de transporte (mismo tipo de error que un SMTP mal configurado)

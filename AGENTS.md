@@ -15,6 +15,9 @@
 
 ## Invariantes del CRM
 
+- En todos los módulos, el acceso a datos de otra empresa exige cambiar antes de empresa activa, incluso para Super Admin. Los permisos del rol se conservan dentro de la empresa seleccionada.
+- Prioriza las especificaciones OpenSpec vigentes frente a pruebas antiguas. Consulta al responsable ante discrepancias de negocio. Documenta funcionalidades incompletas sin retirarlas ni completarlas hasta revisarlas con él.
+
 - Conserva reglas de negocio, datos, rutas, respuestas, validaciones, permisos y efectos externos. Respeta la empresa activa, las políticas, los roles, las excepciones de administración y los módulos contratados. Prueba accesos permitidos y denegados.
 - Conserva el aspecto y comportamiento de React, Bootstrap y SCSS, las propiedades compartidas de Inertia, navegación, SSR, filtros, formularios y mensajes. Usa las traducciones existentes y evita textos visibles codificados directamente.
 - Limita las actualizaciones al alcance acordado. Revisa manifiestos y archivos de bloqueo juntos. Evita reformatear archivos ajenos al cambio.

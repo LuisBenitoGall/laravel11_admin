@@ -147,7 +147,8 @@ class WorkplaceController extends Controller{
      * 1.1. Data para exportación.
      */
     public function filteredData(WorkplaceFilterRequest $request, ?int $company = null){
-        $cacheKey = 'filtered_workplaces_' . ($company ?: 'session') . '_' . md5(json_encode($request->all()));
+        abort_if($company !== null && $company !== (int) session('currentCompany'), 403);
+        $cacheKey = \App\Support\CompanyResource::filterKey($request);
 
         $workplaces = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request, $company) {
             return $this->dataQuery($request, $company)->get();
@@ -322,7 +323,7 @@ class WorkplaceController extends Controller{
      * 7. Actualizar estado.
      */
     public function status(Request $request){
-        $workplace = Workplace::find($request->id);
+        $workplace = Workplace::where('company_id', session('currentCompany'))->find($request->id);
 
         if(!$workplace){
             return response()->json(['error' => __('centro_no_encontrado')], 404);

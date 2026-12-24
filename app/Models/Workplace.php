@@ -52,7 +52,7 @@ class Workplace extends Model{
      * 1. Guardar centro de trabajo.
      */
     public static function saveWorkplace($request){
-        $companyId = $request->company_id? $request->company_id:session('currentCompany'); 
+        $companyId = session('currentCompany');
 
         $slug = Str::slug($request->name);
 

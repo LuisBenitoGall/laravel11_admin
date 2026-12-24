@@ -38,7 +38,7 @@ class CrmContactsImportIdentityGateTest extends TestCase
         ]);
         Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
 
-        $this->actor = User::factory()->create();
+        $this->actor = User::factory()->create(['isAdmin' => true]);
         $this->actor->assignRole('Super Admin');
         $this->company = Company::factory()->create(['status' => 1]);
         $this->actor->companies()->attach($this->company->id, ['position' => 'test']);
@@ -83,7 +83,7 @@ class CrmContactsImportIdentityGateTest extends TestCase
             ->post(route('crm-contacts.import.store'), ['file' => $file]);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function empty_name_with_user_email_creates_anonymous_user(): void
     {
         $usersBefore = User::count();
@@ -107,7 +107,7 @@ class CrmContactsImportIdentityGateTest extends TestCase
         );
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function empty_name_with_valid_person_phone_creates_anonymous_and_syncs_phone(): void
     {
         $usersBefore = User::count();
@@ -134,7 +134,7 @@ class CrmContactsImportIdentityGateTest extends TestCase
         );
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function empty_name_matching_existing_user_by_email_does_not_overwrite_name(): void
     {
         $existing = User::factory()->create([
@@ -158,7 +158,7 @@ class CrmContactsImportIdentityGateTest extends TestCase
         );
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function empty_name_email_and_unparseable_phone_fails_without_insert(): void
     {
         $usersBefore = User::count();
@@ -182,7 +182,7 @@ class CrmContactsImportIdentityGateTest extends TestCase
         );
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function company_email_or_phone_alone_does_not_open_gate(): void
     {
         $usersBefore = User::count();
@@ -205,7 +205,7 @@ class CrmContactsImportIdentityGateTest extends TestCase
         );
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function user_nif_alone_does_not_open_gate(): void
     {
         $usersBefore = User::count();
@@ -226,7 +226,7 @@ class CrmContactsImportIdentityGateTest extends TestCase
         );
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function three_empty_identity_fields_fail_with_new_reason_not_old_copy(): void
     {
         $response = $this->postImport($this->makeImportXlsx([[
@@ -244,7 +244,7 @@ class CrmContactsImportIdentityGateTest extends TestCase
         $this->assertStringNotContainsString('Fila sin nombre.', $reason);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function informed_name_is_not_forced_to_anonymous(): void
     {
         $response = $this->postImport($this->makeImportXlsx([[

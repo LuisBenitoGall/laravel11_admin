@@ -46,7 +46,7 @@ class CustodyIntakeIdentityTest extends TestCase
             ['name' => 'Free', 'rate' => 0, 'status' => 1]
         );
 
-        $this->actor = User::factory()->create();
+        $this->actor = User::factory()->create(['isAdmin' => true]);
         $this->actor->assignRole('Super Admin');
         $this->provider = Company::factory()->create(['status' => 1, 'nif' => 'B12345678']);
         $this->actor->companies()->attach($this->provider->id, ['position' => 'test']);
@@ -60,7 +60,7 @@ class CustodyIntakeIdentityTest extends TestCase
             ->withSession(['currentCompany' => $this->provider->id]);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function company_customer_provider_regression(): void
     {
         $customer = Company::factory()->create(['status' => 1, 'nif' => 'A11111111']);
@@ -78,7 +78,7 @@ class CustodyIntakeIdentityTest extends TestCase
         $this->assertTrue(CustomerProvider::isMyCustomer($this->provider->id, $customer->id));
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function user_customer_provider_xor(): void
     {
         $user = User::factory()->create(['nif' => '12345678Z']);
@@ -103,7 +103,7 @@ class CustodyIntakeIdentityTest extends TestCase
         $bad->save();
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function existing_profile_ensures_cp_without_crm_writes(): void
     {
         $nif = NifNormalizer::normalize('B87654321');
@@ -128,7 +128,7 @@ class CustodyIntakeIdentityTest extends TestCase
         $this->assertSame($contactsBefore, CrmContact::count());
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function existing_user_ensures_cp_without_crm_writes(): void
     {
         $user = User::factory()->create([
@@ -150,7 +150,7 @@ class CustodyIntakeIdentityTest extends TestCase
         $this->assertSame($contactsBefore, CrmContact::count());
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function create_company_creates_account_linked_and_cp(): void
     {
         $companiesBefore = Company::count();
@@ -180,7 +180,7 @@ class CustodyIntakeIdentityTest extends TestCase
         $this->assertNotNull($cp);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function create_user_without_user_companies_creates_contact_and_cp(): void
     {
         $usersBefore = User::count();
@@ -214,7 +214,7 @@ class CustodyIntakeIdentityTest extends TestCase
         $this->assertTrue(CustomerProvider::isMyCustomerUser($this->provider->id, $user->id));
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function conflict_when_user_and_company_share_nif_does_not_auto_choose(): void
     {
         $nif = '55667788C';
@@ -237,7 +237,7 @@ class CustodyIntakeIdentityTest extends TestCase
         $this->assertSame(0, CustomerProvider::count());
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function ensure_is_idempotent(): void
     {
         $customer = Company::factory()->create(['status' => 1, 'nif' => 'C99887766']);
@@ -260,7 +260,7 @@ class CustodyIntakeIdentityTest extends TestCase
         );
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function index_requires_company_session_and_renders(): void
     {
         $this->sessionRequest()

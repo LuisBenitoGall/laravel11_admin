@@ -10,8 +10,9 @@ use Tests\TestCase;
 class EnsureUserIsAdminTest extends TestCase
 {
     use RefreshDatabase;
+    use \Tests\Concerns\FakesLoginCaptcha;
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function non_admin_cannot_login(): void
     {
         $user = User::factory()->create([
@@ -19,8 +20,10 @@ class EnsureUserIsAdminTest extends TestCase
             'password' => bcrypt('password'),
         ]);
 
+        $this->fakeLoginCaptcha();
         $response = $this->from(route('login'))->post(route('login'), [
             'email' => $user->email,
+            'recaptcha_token' => 'synthetic',
             'password' => 'password',
         ]);
 
@@ -28,7 +31,7 @@ class EnsureUserIsAdminTest extends TestCase
         $response->assertSessionHasErrors('email');
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function non_admin_is_logged_out_from_admin_dashboard(): void
     {
         $user = User::factory()->create(['isAdmin' => false]);
@@ -44,7 +47,7 @@ class EnsureUserIsAdminTest extends TestCase
         $this->assertGuest();
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function admin_can_reach_dashboard_when_company_set(): void
     {
         $user = User::factory()->create(['isAdmin' => true]);

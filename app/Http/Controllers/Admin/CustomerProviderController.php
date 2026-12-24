@@ -140,7 +140,7 @@ class CustomerProviderController extends Controller{
      * 1.1. Data para exportación clientes.
      */
     public function filteredDataCustomers(CustomerFilterRequest $request){
-        $cacheKey = 'filtered_customers_' . md5(json_encode($request->all()));
+        $cacheKey = \App\Support\CompanyResource::filterKey($request);
 
         $companies = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
             return $this->dataQueryCustomers($request)->get();
@@ -554,7 +554,7 @@ class CustomerProviderController extends Controller{
      * 2.1. Data para exportación proveedores.
      */
     public function filteredDataProviders(ProviderFilterRequest $request){
-        $cacheKey = 'filtered_providers_' . md5(json_encode($request->all()));
+        $cacheKey = \App\Support\CompanyResource::filterKey($request);
 
         $companies = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
             return $this->dataQueryProviders($request)->get();
@@ -914,7 +914,7 @@ class CustomerProviderController extends Controller{
     /**
      * 9. Estado de cliente o proveedor.
      */
-    public function status(Request $request, $side = false, CompanyContext $ctx){
+    public function status(Request $request, $side, CompanyContext $ctx){
         if(!$side){
             return response()->json([
                 'success' => false

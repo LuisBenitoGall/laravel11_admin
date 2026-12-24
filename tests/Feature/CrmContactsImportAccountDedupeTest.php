@@ -41,7 +41,7 @@ class CrmContactsImportAccountDedupeTest extends TestCase
         ]);
         Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
 
-        $this->actor = User::factory()->create();
+        $this->actor = User::factory()->create(['isAdmin' => true]);
         $this->actor->assignRole('Super Admin');
 
         $this->companyA = Company::factory()->create(['status' => 1]);
@@ -104,7 +104,7 @@ class CrmContactsImportAccountDedupeTest extends TestCase
             ->post(route('crm-contacts.import.store'), ['file' => $file]);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function import_reuses_account_by_existing_tax_id(): void
     {
         $existing = $this->makeAccount($this->companyA, 'Empresa Alpha', 'B12345678');
@@ -131,7 +131,7 @@ class CrmContactsImportAccountDedupeTest extends TestCase
         $this->assertSame($existing->id, $contact->crm_account_id);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function import_reuses_account_by_normalized_name_when_nif_does_not_match(): void
     {
         $existing = $this->makeAccount($this->companyA, 'Viuda Vila Materiales', null);
@@ -158,7 +158,7 @@ class CrmContactsImportAccountDedupeTest extends TestCase
         $this->assertSame($existing->id, $contact->crm_account_id);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function import_reuses_account_when_company_name_differs_but_slug_matches(): void
     {
         $existing = $this->makeAccount($this->companyA, 'Viuda Vila Materiales', null);
@@ -187,7 +187,7 @@ class CrmContactsImportAccountDedupeTest extends TestCase
         $this->assertSame('viuda-vila-materiales', $existing->fresh()->normalized_name);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function import_creates_account_when_no_nif_or_name_match(): void
     {
         $before = CrmAccount::where('company_id', $this->companyA->id)->count();
@@ -218,7 +218,7 @@ class CrmContactsImportAccountDedupeTest extends TestCase
         $this->assertSame($created->id, $contact->crm_account_id);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function import_prefers_tax_id_match_over_normalized_name_conflict(): void
     {
         $accountA = $this->makeAccount($this->companyA, 'Cuenta NIF', 'B11111111');
@@ -250,7 +250,7 @@ class CrmContactsImportAccountDedupeTest extends TestCase
         $this->assertNotSame($accountB->id, $contact->crm_account_id);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function import_does_not_reuse_accounts_from_another_company(): void
     {
         $otherByTax = $this->makeAccount($this->companyB, 'Empresa Externa', 'C55555555');

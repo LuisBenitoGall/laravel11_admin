@@ -9,6 +9,7 @@ use Tests\TestCase;
 class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
+    use \Tests\Concerns\FakesLoginCaptcha;
 
     public function test_login_screen_can_be_rendered(): void
     {
@@ -24,8 +25,10 @@ class AuthenticationTest extends TestCase
             'password' => bcrypt('password'),
         ]);
 
+        $this->fakeLoginCaptcha();
         $response = $this->post('/login', [
             'email' => $user->email,
+            'recaptcha_token' => 'synthetic',
             'password' => 'password',
         ]);
 
@@ -37,8 +40,10 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
+        $this->fakeLoginCaptcha();
         $this->post('/login', [
             'email' => $user->email,
+            'recaptcha_token' => 'synthetic',
             'password' => 'wrong-password',
         ]);
 

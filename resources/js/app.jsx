@@ -18,9 +18,9 @@ createInertiaApp({
     title: (title) => `${title} - ${appName}`,
     resolve: (name) => resolvePageComponent(`./Pages/${name}.jsx`, import.meta.glob('./Pages/**/*.jsx')),
     setup({ el, App, props }) {
-        if (import.meta.env.DEV) {
+        if (!el.hasChildNodes()) {
             createRoot(el).render(<App {...props} />);
-            return
+            return;
         }
 
         hydrateRoot(el, <App {...props} />);

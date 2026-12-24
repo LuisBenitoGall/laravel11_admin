@@ -110,7 +110,7 @@ class AccountingAccountController extends Controller{
      * 1.1. Data para exportación.
      */
     public function filteredData(AccountingAccountFilterRequest $request){
-        $cacheKey = 'filtered_accounting_accounts_' . md5(json_encode($request->all()));
+        $cacheKey = \App\Support\CompanyResource::filterKey($request);
 
         $accounts = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
             return $this->dataQuery($request)->get();
@@ -429,7 +429,7 @@ class AccountingAccountController extends Controller{
      * 6. Actualizar estado.
      */
     public function status(Request $request){
-        $account = AccountingAccount::find($request->id);
+        $account = AccountingAccount::where('company_id', session('currentCompany'))->find($request->id);
 
         if(!$account){
             return response()->json(['error' => __('cuenta_no_encontrada')], 404);

@@ -25,10 +25,13 @@ class DocumentGalleryTest extends TestCase
         parent::setUp();
         Storage::fake('local');
         $this->seedDocumentPermissionsAndRole();
-        $this->user = User::factory()->create();
+        $this->user = User::factory()->create(['isAdmin' => true]);
         $this->user->assignRole('Super Admin');
-        $this->companyA = Company::factory()->create(['status' => 1]);
-        $this->companyB = Company::factory()->create(['status' => 1]);
+        [$this->companyA, $this->companyB] = Company::factory()->count(2)->create([
+            'status' => 1,
+            'created_by' => $this->user->id,
+            'updated_by' => $this->user->id,
+        ]);
         $this->user->companies()->attach([$this->companyA->id, $this->companyB->id], ['position' => 'test']);
     }
 
@@ -58,7 +61,7 @@ class DocumentGalleryTest extends TestCase
         ], $overrides));
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function list_returns_only_current_company_documents(): void
     {
         $this->createDocument([
@@ -86,7 +89,7 @@ class DocumentGalleryTest extends TestCase
         );
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function cross_company_uuid_returns_403_for_show(): void
     {
         $docB = $this->createDocument([
@@ -100,9 +103,19 @@ class DocumentGalleryTest extends TestCase
             ->getJson(route('documents.show', $docB->uuid));
 
         $response->assertStatus(403);
+        $response->assertDontSee('uuid-b-show');
+        foreach (['download', 'preview', 'thumb'] as $action) {
+            $this->getJson(route("documents.$action", $docB->uuid))->assertForbidden();
+        }
+        $this->patchJson(route('documents.image-tools', $docB->uuid), [
+            'resize' => ['max_width' => 100, 'max_height' => 100],
+        ])->assertForbidden();
+        $this->withSession(['currentCompany' => $this->companyB->id])
+            ->getJson(route('documents.show', $docB->uuid))
+            ->assertOk()->assertJsonPath('uuid', $docB->uuid);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function cross_company_uuid_returns_403_for_update(): void
     {
         $docB = $this->createDocument([
@@ -120,9 +133,10 @@ class DocumentGalleryTest extends TestCase
             ]);
 
         $response->assertStatus(403);
+        $this->assertSame($docB->title, $docB->fresh()->title);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function cross_company_uuid_returns_403_for_destroy(): void
     {
         $docB = $this->createDocument([
@@ -136,9 +150,10 @@ class DocumentGalleryTest extends TestCase
             ->deleteJson(route('documents.destroy', $docB->uuid));
 
         $response->assertStatus(403);
+        $this->assertNotSoftDeleted($docB);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function upload_valid_image_creates_document_with_company_id(): void
     {
         $file = UploadedFile::fake()->image('test.jpg', 100, 100)->size(100);
@@ -157,7 +172,7 @@ class DocumentGalleryTest extends TestCase
         ]);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function invalid_file_type_rejected(): void
     {
         $file = UploadedFile::fake()->create('bad.exe', 100, 'application/octet-stream');
@@ -172,7 +187,7 @@ class DocumentGalleryTest extends TestCase
         $response->assertSessionHasErrors();
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function process_document_variants_creates_variants_for_image(): void
     {
         $doc = $this->createDocument([
@@ -200,7 +215,7 @@ class DocumentGalleryTest extends TestCase
         ]);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function process_document_variants_does_nothing_for_non_image(): void
     {
         $doc = $this->createDocument([

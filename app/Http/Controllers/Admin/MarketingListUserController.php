@@ -102,7 +102,11 @@ class MarketingListUserController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'marketing_list_id' => ['required', 'exists:marketing_lists,id'],
+            'marketing_list_id' => [
+                'required', 'integer',
+                \Illuminate\Validation\Rule::exists('marketing_lists', 'id')
+                    ->where('company_id', session('currentCompany'))->whereNull('deleted_at'),
+            ],
             'user_id'           => ['required', 'exists:users,id'],
             'observations'      => ['nullable', 'string', 'max:500'],
         ]);
@@ -190,9 +194,10 @@ class MarketingListUserController extends Controller
      */
     public function destroy($marketing_list_user_id)
     {
-        $link = MarketingListUser::findOrFail($marketing_list_user_id);
+        $link = MarketingListUser::whereHas('marketingList', fn ($query) =>
+            $query->where('company_id', session('currentCompany'))
+        )->findOrFail($marketing_list_user_id);
 
-        // Aquí podrías validar permisos / empresa si quieres
         $link->delete();
 
         return back()->with('msg', __('miembro_eliminado'));

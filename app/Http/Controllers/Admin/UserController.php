@@ -161,9 +161,9 @@ class UserController extends Controller{
      * 1.1. Data para exportación.
      */
     public function filteredData(UserFilterRequest $request){
-        $company_id = $request->input('company_id', session('currentCompany'));
+        $company_id = session('currentCompany');
 
-        $cacheKey = 'filtered_users_' . md5(json_encode($request->all()));
+        $cacheKey = \App\Support\CompanyResource::filterKey($request);
 
         $request->merge(['company_id' => $company_id]);
 
@@ -180,7 +180,7 @@ class UserController extends Controller{
      * 1.2. Data Query.
      */
     private function dataQuery(UserFilterRequest $request): Builder{
-        $company_id = $request->input('company_id', session('currentCompany'));
+        $company_id = session('currentCompany');
 
         $query = User::query()
         ->with(['avatar', 'phones',
@@ -1516,9 +1516,9 @@ class UserController extends Controller{
      */
     public function contactsFilteredData(UserFilterRequest $request)
     {
-        $company_id = $request->input('company_id', session('currentCompany'));
+        $company_id = session('currentCompany');
 
-        $cacheKey = 'filtered_contacts_' . $company_id . '_' . md5(json_encode($request->all()));
+        $cacheKey = \App\Support\CompanyResource::filterKey($request);
 
         // Aseguramos que company_id esté en el request
         $request->merge(['company_id' => $company_id]);
@@ -1537,7 +1537,7 @@ class UserController extends Controller{
      */
     private function contactsDataQuery_DEPRECATED(UserFilterRequest $request): Builder
     {
-        $company_id = (int) $request->input('company_id', session('currentCompany'));
+        $company_id = (int) session('currentCompany');
 
         // 1) Empresas relacionadas vía customer_providers (clientes/proveedores)
         $relatedCompanyIds = CustomerProvider::query()
@@ -1698,7 +1698,7 @@ class UserController extends Controller{
 
     private function contactsDataQuery(UserFilterRequest $request): Builder
     {
-        $company_id = (int) $request->input('company_id', session('currentCompany'));
+        $company_id = (int) session('currentCompany');
 
         // 1) Empresas relacionadas (clientes/proveedores), solo el "otro lado"
         $relatedCompanyIds = CustomerProvider::query()

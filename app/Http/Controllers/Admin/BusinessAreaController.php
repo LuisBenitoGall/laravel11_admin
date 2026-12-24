@@ -92,7 +92,7 @@ class BusinessAreaController extends Controller{
      * 1.1. Data para exportación.
      */
     public function filteredData(BusinessAreaFilterRequest $request){
-        $cacheKey = 'filtered_business_areas_' . md5(json_encode($request->all()));
+        $cacheKey = \App\Support\CompanyResource::filterKey($request);
 
         $areas = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
             return $this->dataQuery($request)->get();
@@ -244,7 +244,7 @@ class BusinessAreaController extends Controller{
      * 7. Actualizar estado.
      */
     public function status(Request $request){
-        $area = BusinessArea::find($request->id);
+        $area = BusinessArea::where('company_id', session('currentCompany'))->find($request->id);
 
         if (!$area) {
             return response()->json(['error' => __('registro_no_encontrado')], 404);

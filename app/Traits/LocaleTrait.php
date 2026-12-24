@@ -13,7 +13,7 @@ trait LocaleTrait{
      * @param  string|null $lang [description]
      * @return [type]            [description]
      */
-    public static function languages(string $lang = null){
+    public static function languages(?string $lang = null){
         $languages = [
             /*
              * Key es el código de idioma en Laravel

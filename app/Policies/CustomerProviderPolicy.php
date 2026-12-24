@@ -147,10 +147,10 @@ class CustomerProviderPolicy
      */
     protected function whichSide(User $user, CustomerProvider $cp): ?string
     {
-        if ($this->userBelongsToCompany($user, (int) $cp->provider_id)) {
+        if ($this->currentCompanyId() === (int) $cp->provider_id && $this->userBelongsToCompany($user, (int) $cp->provider_id)) {
             return 'provider';
         }
-        if ($cp->customer_id && $this->userBelongsToCompany($user, (int) $cp->customer_id)) {
+        if ($this->currentCompanyId() === (int) $cp->customer_id && $this->userBelongsToCompany($user, (int) $cp->customer_id)) {
             return 'customer';
         }
 

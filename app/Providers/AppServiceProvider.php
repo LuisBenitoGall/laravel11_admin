@@ -11,6 +11,8 @@ use Inertia\Inertia;
 use Illuminate\Database\Eloquent\Builder;
 use App\Support\Filters\AdHocFilterApplier;
 use App\Models\CrmContact;
+use App\Models\Document;
+use App\Models\Product;
 use App\Models\UserCompany;
 use App\Observers\CrmContactObserver;
 use App\Observers\UserCompanyObserver;
@@ -47,7 +49,20 @@ class AppServiceProvider extends ServiceProvider{
         }
 
         //Permisos Spatie de Super-Administrador:
-        Gate::before(function ($user, $ability) {
+        Gate::before(function ($user, $ability, array $arguments) {
+            // Las políticas deben comprobar la empresa incluso para Super Admin.
+            $subject = $arguments[0] ?? null;
+            if ($subject instanceof Document || $subject === Document::class
+                || $subject instanceof Product || $subject === Product::class) {
+                return null;
+            }
+
+            foreach ($arguments as $resource) {
+                if (\App\Support\CompanyResource::outside($resource, app(CompanyContext::class)->id())) {
+                    return false;
+                }
+            }
+
             return $user->hasRole('Super Admin') ? true : null;
         });
 

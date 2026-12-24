@@ -124,7 +124,7 @@ class MarketingCampaignController extends Controller
      * 1.1. Data para exportación.
      */
     public function filteredData(MarketingCampaignFilterRequest $request){
-        $cacheKey = 'filtered_campaigns_' . md5(json_encode($request->all()));
+        $cacheKey = \App\Support\CompanyResource::filterKey($request);
 
         $campaigns = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
             return $this->dataQuery($request)->get();
@@ -511,7 +511,7 @@ class MarketingCampaignController extends Controller
      * 6. Actualizar estado.
      */
     public function status(Request $request){
-        $campaign = MarketingCampaign::find($request->id);
+        $campaign = MarketingCampaign::where('company_id', session('currentCompany'))->find($request->id);
 
         if(!$campaign){
             return response()->json(['error' => __('campanya_no_encontrada')], 404);

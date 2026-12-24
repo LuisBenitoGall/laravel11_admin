@@ -6,15 +6,14 @@
 /yarn-error.log
 /pnpm-lock.yaml
 /velzon
-package-lock.json
 
 # Vite build
+/bootstrap/ssr/
 
 # --------------------------------
 # Composer / PHP
 # --------------------------------
 /vendor/
-/composer.lock
 
 # --------------------------------
 # Laravel

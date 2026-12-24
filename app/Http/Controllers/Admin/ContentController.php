@@ -73,7 +73,7 @@ class ContentController extends Controller{
     }   
 
     //0.1. Validar content code:
-    protected function validateCode(array $arrCode, int $ignoreId = null){
+    protected function validateCode(array $arrCode, ?int $ignoreId = null){
         return Validator::make($arrCode, [
             'code' => [
                 Rule::unique('contents')
