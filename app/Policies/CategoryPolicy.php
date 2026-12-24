@@ -178,7 +178,7 @@ class CategoryPolicy{
      */
     protected function assertCompanyContext(int $companyId, ?Category $category = null): bool
     {
-        $currentCompanyId = (int) (session('company_id') ?? 0);
+        $currentCompanyId = (int) (session('currentCompany') ?? 0);
         if ($currentCompanyId <= 0 || $currentCompanyId !== (int) $companyId) {
             return false;
         }

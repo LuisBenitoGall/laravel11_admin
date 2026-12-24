@@ -66,16 +66,8 @@ class CompanySettingController extends Controller{
 
         $company = Company::select('id', 'name', 'tradename')->find($currentCompanyId);
 
-        $setting = CompanySetting::firstOrCreate(
-            ['company_id' => $currentCompanyId],
-            [] // defaults ya en migration
-        );
-
-        if (!$setting) {
-            abort(404, __('empresa_no_encontrada'));
-        }
-
-        $this->authorize('view', $setting);
+        $this->authorize('index', CompanySetting::class);
+        $setting = CompanySetting::firstOrCreate(['company_id' => $currentCompanyId]);
 
         //Formateo de datos:
         $setting->formatted_created_at = Carbon::parse($setting->created_at)->format($locale[4].' H:i:s');
@@ -108,7 +100,7 @@ class CompanySettingController extends Controller{
         $ctx = app(CompanyContext::class);
         $currentCompanyId = (int) $ctx->id();
 
-        $setting = CompanySetting::firstOrCreate(['company_id' => $currentCompanyId], []);
+        $setting = CompanySetting::firstOrNew(['company_id' => $currentCompanyId]);
 
         $this->authorize('update', $setting);
 
@@ -161,6 +153,7 @@ class CompanySettingController extends Controller{
         $setting->emails = $data['emails'];
 
         $setting->save();
+        $request->session()->put('companySettings', CompanySetting::companySettings($currentCompanyId));
 
         return redirect()->route('company-settings.index')
             ->with('msg', __('configuracion_actualizada'));

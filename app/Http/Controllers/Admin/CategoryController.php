@@ -136,7 +136,9 @@ class CategoryController extends Controller{
         $nodes = Category::select('id','parent_id','name','slug','path','depth','position','status')
             ->where('company_id', $ctx->id())
             ->where('module', $moduleSlug)
-            ->orderByRaw("name COLLATE utf8mb4_spanish_ci ASC")
+            ->orderByRaw(DB::connection()->getDriverName() === 'sqlite'
+                ? 'name COLLATE NOCASE ASC'
+                : 'name COLLATE utf8mb4_spanish_ci ASC')
             ->orderBy('depth')
             ->orderBy('position')
             ->get();
@@ -219,7 +221,8 @@ class CategoryController extends Controller{
      * 4. Editar categoría.
      */
     public function edit(CompanyContext $ctx, string $environment, Category $category){
-        // Si quieres, valida que category->module == $environment
+        abort_unless($category->module === $this->moduleSlugFor($environment), 404);
+        $this->authorize('update', [$category, $ctx->id(), $environment]);
         return Inertia::render('Admin/Category/Upsert', [
             'mode'        => 'edit',
             'environment' => $environment,
@@ -231,6 +234,7 @@ class CategoryController extends Controller{
      * 5. Actualizar categoría.
      */
     public function update(CategoryUpdateRequest $request, CompanyContext $ctx, string $environment, Category $category){
+        abort_unless($category->module === $this->moduleSlugFor($environment), 404);
         $this->authorize('update', [$category, $ctx->id(), $environment]);
 
         $moduleSlug = $this->moduleSlugFor($environment);
@@ -281,8 +285,12 @@ class CategoryController extends Controller{
     /**
      * 7. Actualizar estado.
      */
-    public function status(Request $request){
-        $category = Category::select('id', 'status')->find($request->id);
+    public function status(Request $request, CompanyContext $ctx, string $environment){
+        $id = $request->validate(['id' => ['required', 'integer']])['id'];
+        $category = Category::where('company_id', $ctx->id())
+            ->where('module', $this->moduleSlugFor($environment))
+            ->findOrFail($id);
+        $this->authorize('toggle', [$category, $ctx->id(), $environment]);
 
         $category->status = !$category->status;
         $category->save();
@@ -298,6 +306,7 @@ class CategoryController extends Controller{
      * 
      */
     public function move(Request $request, CompanyContext $ctx, string $environment, Category $category){
+        abort_unless($category->module === $this->moduleSlugFor($environment), 404);
         $this->authorize('update', [$category, $ctx->id(), $environment]);
 
         $request->validate([
@@ -310,6 +319,7 @@ class CategoryController extends Controller{
     }
 
     public function destroy(CompanyContext $ctx, string $environment, Category $category){
+        abort_unless($category->module === $this->moduleSlugFor($environment), 404);
         $this->authorize('delete', [$category, $ctx->id(), $environment]);
 
         // si tiene hijos o asignaciones, aquí decidir: archivar o impedir
@@ -326,6 +336,7 @@ class CategoryController extends Controller{
     }
 
     public function updateTranslations(Request $request, CompanyContext $ctx, string $environment, Category $category){
+        abort_unless($category->module === $this->moduleSlugFor($environment), 404);
         $this->authorize('update', [$category, $ctx->id(), $environment]);
         $request->validate(['translations' => 'array']);
         $category->update(['translations' => $request->input('translations')]);
@@ -340,6 +351,14 @@ class CategoryController extends Controller{
             $parent = $newParentId
                 ? Category::where('company_id', $companyId)->where('module', $moduleSlug)->findOrFail($newParentId)
                 : null;
+
+            if ($parent && ($parent->is($node) || ($node->path && str_starts_with($parent->path, $node->path.'/')))) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'parent_id' => __($parent->is($node)
+                        ? 'categoria_no_puede_ser_su_propia_padre'
+                        : 'categoria_no_puede_moverse_a_su_descendiente'),
+                ]);
+            }
 
             // actualizar el propio nodo
             $oldPath = $node->path;

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
@@ -116,11 +115,7 @@ class ProductController extends Controller{
      */
     public function filteredData(ProductFilterRequest $request){
 
-        $cacheKey = \App\Support\CompanyResource::filterKey($request);
-
-        $products = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
-            return $this->dataQuery($request)->get();
-        });
+        $products = $this->dataQuery($request)->get();
 
         return response()->json([
             'products' => ProductResource::collection($products)
@@ -496,33 +491,15 @@ class ProductController extends Controller{
      * 6. Actualizar producto.
      */
     public function update(ProductUpdateRequest $request, Product $product){
-        try {
-            $validated = $request->validated();
-
-            $slug = Str::slug($validated['name']);
-
-            $product->name = $validated['name'];
-            $product->slug = $slug;
-            $product->description = $validated['description'];
-            $product->long_description = $validated['long_description'];
-            $product->production_status = $request->production_status;
-            
-            
-            $product->iva = $request->iva;
-            $product->batch = $request->batch? true:false;
-            $product->stock_management = $request->stock_management? true:false;
-            $product->on_sale = $request->on_sale? true:false;
-            $product->status = $request->status? true:false;
-            $product->updated_by = Auth::user()->id; 
-            $product->save();
-
-            return redirect()->route('products.edit', $product->id)
-            ->with('msg', __('producto_actualizado_msg'));
-            
-        } catch (\Throwable $e) {
-            Log::error('Error en update(): ' . $e->getMessage());
-            abort(500, 'Error interno del servidor');
+        $product->fill($request->validated());
+        if ($product->isDirty('name')) {
+            $product->slug = Product::availableSlug($product->name, $product->company_id, $product->id);
         }
+        $product->updated_by = $request->user()->id;
+        $product->save();
+
+        return redirect()->route('products.edit', $product->id)
+            ->with('msg', __('producto_actualizado_msg'));
     }
 
     /**

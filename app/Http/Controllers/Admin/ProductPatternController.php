@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
@@ -97,11 +96,7 @@ class ProductPatternController extends Controller{
      * 1.1. Data para exportación.
      */
     public function filteredData(ProductPatternFilterRequest $request){
-        $cacheKey = \App\Support\CompanyResource::filterKey($request);
-
-        $patterns = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
-            return $this->dataQuery($request)->get();
-        });
+        $patterns = $this->dataQuery($request)->get();
 
         return response()->json([
             'patterns' => ProductPatternResource::collection($patterns)
@@ -124,8 +119,8 @@ class ProductPatternController extends Controller{
                 if (is_numeric($v)) {
                     // Try to match padded digits in JSON
                     $padded = str_pad($v, 3, '0', STR_PAD_LEFT); // 3 is a common ndigits, adjust if needed
-                    $q->where('pattern', 'like', "%$padded%")
-                      ->orWhere('pattern', 'like', "%$v%") ;
+                    $q->where(fn ($preview) => $preview->where('pattern', 'like', "%$padded%")
+                        ->orWhere('pattern', 'like', "%$v%"));
                 } else {
                     // Try to match text or year in JSON
                     $q->where('pattern', 'like', "%$v%") ;

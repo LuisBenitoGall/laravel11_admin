@@ -70,25 +70,27 @@ class Product extends Model{
     /**
      * 3. Guardar producto.
      */
+    public static function availableSlug(string $name, int $companyId, ?int $except = null): string
+    {
+        $base = Str::slug($name);
+        $base = $base === '' ? Str::random(8) : Str::substr($base, 0, 191);
+        $slug = $base;
+        $i = 0;
+        while (static::where('company_id', $companyId)->where('slug', $slug)
+            ->when($except, fn ($query) => $query->whereKeyNot($except))->exists()) {
+            $suffix = '-'.(++$i);
+            $slug = Str::substr($base, 0, 191 - strlen($suffix)).$suffix;
+        }
+
+        return $slug;
+    }
+
     public static function saveProduct($request, int $companyId){
         if ($companyId <= 0) {
             throw new \InvalidArgumentException('companyId inválido.');
         }
 
-        $baseSlug  = Str::slug($request->name ?? '');
-        $slug      = $baseSlug !== '' ? $baseSlug : Str::random(8);
-
-        // Garantiza slug único por empresa (vivo)
-        $i = 0;
-        do {
-            $try = $i === 0 ? $slug : "{$slug}-{$i}";
-            $exists = static::where('company_id', $companyId)
-                ->where('slug', $try)
-                ->whereNull('deleted_at')
-                ->exists();
-            if (!$exists) { $slug = $try; break; }
-            $i++;
-        } while ($i < 1000); // si llegas a 1000, tenemos otros problemas
+        $slug = self::availableSlug($request->name, $companyId);
 
         $p = new self();
         $p->company_id            = $companyId;

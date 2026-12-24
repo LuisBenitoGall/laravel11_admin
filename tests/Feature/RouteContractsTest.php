@@ -18,6 +18,7 @@ class RouteContractsTest extends TestCase
         $this->assertSame($names, array_unique($names));
 
         foreach ([
+            'products.update' => ['PUT', 'admin/products/{product}'],
             'companies.select' => ['POST', 'admin/companies/select'],
             'companies.select-form' => ['GET', 'admin/companies/select'],
             'users.signature.delete' => ['DELETE', 'admin/users/{user}/signature'],
