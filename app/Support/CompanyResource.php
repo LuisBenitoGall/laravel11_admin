@@ -47,6 +47,11 @@ final class CompanyResource
             return false;
         }
 
+        if ($resource instanceof \Spatie\Permission\Models\Role) {
+            // Los roles globales no tienen empresa propietaria.
+            return $resource->company_id !== null && (int) $resource->company_id !== $companyId;
+        }
+
         if ($resource instanceof Models\CustomerProvider) {
             return !$companyId || !in_array($companyId, [
                 (int) $resource->provider_id, (int) $resource->customer_id,

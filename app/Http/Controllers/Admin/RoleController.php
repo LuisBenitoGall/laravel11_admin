@@ -108,7 +108,7 @@ class RoleController extends Controller{
      * 1.1. Data para exportación.
      */
     public function filteredData(RoleFilterRequest $request){
-        $cacheKey = 'filtered_roles_' . md5(json_encode($request->all()));
+        $cacheKey = \App\Support\CompanyResource::filterKey($request);
 
         $roles = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
             return $this->dataQuery($request)->get();

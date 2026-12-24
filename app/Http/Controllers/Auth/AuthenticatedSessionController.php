@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -51,11 +52,13 @@ class AuthenticatedSessionController extends Controller{
      */
     public function store(LoginRequest $request): RedirectResponse
     {
+        $request->ensureIsNotRateLimited();
         $data = $request->validated();
 
         $user = User::where('email', $data['email'])->first();
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
+            RateLimiter::hit($request->throttleKey(), 60);
             throw ValidationException::withMessages([
                 'email' => [trans('auth.failed')],
             ]);
@@ -66,6 +69,8 @@ class AuthenticatedSessionController extends Controller{
                 'email' => [__('usuario_sin_acceso_admin')],
             ]);
         }
+
+        RateLimiter::clear($request->throttleKey());
 
         //Verificación email:
         if($user && !$user->email_verified_at){
