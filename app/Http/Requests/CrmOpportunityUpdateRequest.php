@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Requests;
+use Illuminate\Validation\Rule;
 
 use Illuminate\Foundation\Http\FormRequest;
 use App\Exceptions\CustomAuthorizationException;
@@ -24,6 +25,10 @@ class CrmOpportunityUpdateRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
+            'crm_account_id' => ['nullable', 'integer', Rule::exists('crm_accounts', 'id')
+                ->where('company_id', session('currentCompany'))->withoutTrashed()],
+            'status' => ['nullable', 'integer'],
+            'observations' => ['nullable', 'string'],
         ];
     }
 

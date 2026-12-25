@@ -529,7 +529,7 @@ Route::middleware(['web', 'auth', 'admin_user', 'company', 'current_company'])->
         Route::get('/crm-opportunities/filtered-data', [CrmOpportunityController::class, 'filteredData'])->name('crm-opportunities.filtered-data');
         Route::get('/crm-opportunities/create', [CrmOpportunityController::class, 'create'])->name('crm-opportunities.create')->middleware('permission:crm-opportunities.create');
         Route::post('/crm-opportunities', [CrmOpportunityController::class, 'store'])->name('crm-opportunities.store')->middleware('permission:crm-opportunities.create');
-        Route::get('crm-opportunities/{opportunity}/show', [CrmOpportunityController::class, 'show'])->name('crm-opportunities.show');
+        Route::get('crm-opportunities/{opportunity}/show', [CrmOpportunityController::class, 'show'])->name('crm-opportunities.show')->middleware('permission:crm-opportunities.index');
         Route::get('crm-opportunities/{opportunity}/edit/{tab?}', [CrmOpportunityController::class, 'edit'])->name('crm-opportunities.edit')->middleware('permission:crm-opportunities.edit');
         Route::put('crm-opportunities/{opportunity}', [CrmOpportunityController::class, 'update'])->name('crm-opportunities.update')->middleware('permission:crm-opportunities.update');
         Route::delete('crm-opportunities/{opportunity}', [CrmOpportunityController::class, 'destroy'])->name('crm-opportunities.destroy')->middleware('permission:crm-opportunities.destroy');

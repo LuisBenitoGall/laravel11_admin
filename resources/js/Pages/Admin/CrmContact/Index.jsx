@@ -577,6 +577,7 @@ export default function Index({
                 />
 
                 <ModalMarketingListFromContacts
+                    source={slug}
                     show={showModalListFromContacts}
                     onClose={handleCloseModalListFromContacts}
                     filters={tableQueryParams}

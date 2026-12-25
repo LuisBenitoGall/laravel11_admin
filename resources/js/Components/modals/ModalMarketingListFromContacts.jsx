@@ -8,7 +8,7 @@ import InputError from '@/Components/InputError';
 // Hooks
 import { useTranslation } from '@/Hooks/useTranslation';
 
-export default function ModalMarketingListFromContacts({ show, onClose, filters = {}, getFiltersForRedirect }) {
+export default function ModalMarketingListFromContacts({ show, onClose, filters = {}, source = 'crm-contacts', getFiltersForRedirect }) {
     const __ = useTranslation();
 
     const [form, setForm] = useState({
@@ -56,6 +56,7 @@ export default function ModalMarketingListFromContacts({ show, onClose, filters 
             {
                 name: form.name,
                 observations: form.observations || null,
+                source,
                 redirect_filters: filtersToSend,
             },
             {

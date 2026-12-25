@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
@@ -116,16 +115,7 @@ class CrmOpportunityController extends Controller
             return redirect($url);
         }
 
-        $company_id = $currentCompanyId;
-
-        $cacheKey = \App\Support\CompanyResource::filterKey($request);
-
-        // Aseguramos que company_id esté en el request
-        $request->merge(['company_id' => $company_id]);
-
-        $opportunities = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
-            return $this->dataQuery($request)->get();
-        });
+        $opportunities = $this->dataQuery($request)->get();
 
         return response()->json([
             'users' => CrmOpportunityResource::collection($opportunities),
@@ -153,14 +143,12 @@ class CrmOpportunityController extends Controller
         }
 
         $query = CrmOpportunity::select('crm_opportunities.*')
-        ->join('users', 'crm_opportunities.user_id', '=', 'users.id')
-        ->leftJoin('crm_accounts', 'crm_opportunities.crm_account_id', '=', 'crm_accounts.id')
         ->where('crm_opportunities.company_id', $currentCompanyId);
 
         // Filtros dinámicos
         $filters = [
-            'name' => fn($q, $v) => $q->where('name', 'like', "%$v%"),
-            'observations' => fn($q, $v) => $q->where('observations', 'like', "%$v%")
+            'name' => fn($q, $v) => $q->where('crm_opportunities.name', 'like', "%$v%"),
+            'observations' => fn($q, $v) => $q->where('crm_opportunities.observations', 'like', "%$v%")
         ];
 
         foreach($filters as $key => $callback){
@@ -171,7 +159,7 @@ class CrmOpportunityController extends Controller
 
         // Filtros por rangos de fechas dinámicos
         $dateFilters = [
-            'created_at' => ['date_from', 'date_to']
+            'crm_opportunities.created_at' => ['date_from', 'date_to']
         ];
 
         foreach ($dateFilters as $column => [$fromKey, $toKey]) {
@@ -189,7 +177,7 @@ class CrmOpportunityController extends Controller
 
         // Ordenación
         $sortField = $request->input('sort_field', 'name');
-        $sortDirection = $request->input('sort_direction', 'ASC');
+        $sortDirection = strtolower((string) $request->input('sort_direction')) === 'desc' ? 'desc' : 'asc';
         $allowedSortFields = ['name'];
 
         if (!in_array($sortField, $allowedSortFields)) {
@@ -263,11 +251,30 @@ class CrmOpportunityController extends Controller
         $op->crm_account_id = $request->crm_account_id;
         $op->owner_id = Auth::id();
         $op->observations = $request->observations;
-        $op->status = $request->status;
+        $op->status = $request->status ?? 1;
         $op->save();
 
         return redirect()->route('crm-opportunities.edit', $op->id)
             ->with('msg', __('oportunidad_creada_msg'));
+    }
+
+    public function show(CrmOpportunity $opportunity)
+    {
+        $contact = User::select('name', 'surname')->find($opportunity->user_id);
+        $account = $opportunity->crm_account_id
+            ? CrmAccount::where('company_id', $opportunity->company_id)
+                ->whereKey($opportunity->crm_account_id)->value('name')
+            : null;
+
+        return response()->json(['data' => [
+            'id' => $opportunity->id,
+            'name' => $opportunity->name,
+            'status' => $opportunity->status,
+            'contact' => $contact ? trim($contact->name.' '.$contact->surname) : null,
+            'account' => $account,
+            'observations' => $opportunity->observations,
+            'can_edit' => Auth::user()->can('crm-opportunities.edit'),
+        ]]);
     }
 
     /**
@@ -352,7 +359,7 @@ class CrmOpportunityController extends Controller
         // El contacto (user_id) no se modifica en edición
         $opportunity->crm_account_id = $request->crm_account_id;
         $opportunity->observations = $request->observations;
-        $opportunity->status = $request->status;
+        $opportunity->status = $request->status ?? $opportunity->status;
         $opportunity->save();
 
         return redirect()

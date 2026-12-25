@@ -111,11 +111,12 @@ class UserResource extends JsonResource
             'contact_type'    => $contact_type ?? null,
             'contact_subtype' => $contactSubtypeName,
 
-            'companies' => $this->whenLoaded('companies', function () {
+            'companies' => $this->whenLoaded('companies', function () use ($companyId) {
                 // Contexto: listado de contactos CRM → devolvemos cuentas CRM asociadas
                 if (self::$origin === 'crm-contact') {
-                    return $this->companies->map(function ($company) {
-                        $account = CrmAccount::where('linked_company_id', $company->id)->first();
+                    return $this->companies->map(function ($company) use ($companyId) {
+                        $account = CrmAccount::where('company_id', $companyId)
+                            ->where('linked_company_id', $company->id)->first();
 
                         if (! $account) {
                             // Sin vínculo de cuenta, no devolvemos nada para esta empresa

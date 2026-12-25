@@ -73,6 +73,7 @@ export default function Index({ auth, session, title, subtitle, opportunities, q
         indexRoute: 'crm-opportunities.index',
         destroyRoute: 'crm-opportunities.destroy',
         filteredDataRoute: 'crm-opportunities.filtered-data',
+        filteredDataKey: 'users',
         labelName: 'oportunidad',
         queryParams
     });

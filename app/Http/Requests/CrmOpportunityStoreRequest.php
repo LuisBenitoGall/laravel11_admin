@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Requests;
+use Illuminate\Validation\Rule;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -24,7 +25,11 @@ class CrmOpportunityStoreRequest extends FormRequest
     public function rules(): array{
         return [
             'name' => 'required|string|max:255',
-            'user_id' => 'required|integer'
+            'crm_account_id' => ['nullable', 'integer', Rule::exists('crm_accounts', 'id')
+                ->where('company_id', session('currentCompany'))->withoutTrashed()],
+            'status' => ['nullable', 'integer'],
+            'observations' => ['nullable', 'string'],
+            'user_id' => ['required', 'integer', Rule::exists('users', 'id')->withoutTrashed()],
         ];
     }
 

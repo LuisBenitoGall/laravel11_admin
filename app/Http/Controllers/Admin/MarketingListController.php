@@ -363,6 +363,7 @@ class MarketingListController extends Controller
         $data = $request->validate([
             'name'             => ['required', 'string', 'max:255'],
             'observations'     => ['nullable', 'string'],
+            'source' => ['nullable', 'in:crm-contacts,crm-leads'],
             'redirect_filters' => ['nullable', 'array'],   // 👈 aquí entran los filtros del listado
         ]);
 
@@ -410,7 +411,7 @@ class MarketingListController extends Controller
         ]);
 
         return redirect()
-            ->route('crm-contacts.index', $merged)
+            ->route(($data['source'] ?? null) === 'crm-leads' ? 'crm-leads.index' : 'crm-contacts.index', $merged)
             ->with('msg', __('lista_creada_msg'));
     }
 
