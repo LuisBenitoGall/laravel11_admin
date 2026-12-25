@@ -1,0 +1,488 @@
+metodos	uri	nombre	accion	resolucion13	resolucion11	peticiones_phpunit	estados_http	middleware
+GET|HEAD	sanctum/csrf-cookie	sanctum.csrf-cookie	Laravel\Sanctum\Http\Controllers\CsrfCookieController@show	ok	ok	0		web
+GET|HEAD	api/admin/content/{code}		App\Http\Controllers\Admin\ContentController@info	ok	ok	0		api,web,auth
+GET|HEAD	api/provinces		Closure	ok	ok	0		api
+GET|HEAD	api/towns		Closure	ok	ok	0		api
+GET|HEAD	api/town/{id}		Closure	ok	ok	1	200	api
+POST	api/wp/contact-es	wp.contact-es	App\Http\Controllers\Admin\WpFormController@contact	ok	ok	5	200,400,500	api
+POST	api/wp/contact-en	wp.contact-en	App\Http\Controllers\Admin\WpFormController@contact	ok	ok	3	200,400	api
+POST	api/wp/newsletter-es	wp.newsletter-es	App\Http\Controllers\Admin\WpFormController@newsletter	ok	ok	6	200,400	api
+POST	api/wp/newsletter-en	wp.newsletter-en	App\Http\Controllers\Admin\WpFormController@newsletter	ok	ok	6	200,400,500	api
+POST	api/wp/felipao	wp.felipao	App\Http\Controllers\Admin\WpFormController@felipao	ok	ok	4	200,500	api
+POST	api/wp/newsletter-form	wp.newsletter-form	App\Http\Controllers\Admin\WpFormController@newsletterForm	ok	ok	16	200,400,500	api
+GET|HEAD	up		Illuminate\Foundation\Http\HealthCheck	ok	ok	0		-
+GET|HEAD	language/{language}	language	Closure	ok	ok	0		web
+GET|HEAD	secondary-menu		App\Http\Controllers\Admin\SecondaryMenuController@__invoke	ok	ok	0		web,auth
+GET|HEAD	csrf-cookie		Closure	ok	ok	0		web
+GET|HEAD	/	home	App\Http\Controllers\Frontend\HomeController@index	ok	ok	1	302	web
+GET|HEAD	login	login	App\Http\Controllers\Auth\AuthenticatedSessionController@create	ok	ok	3	200	web,guest
+POST	login		App\Http\Controllers\Auth\AuthenticatedSessionController@store	ok	ok	32	302	web,guest
+GET|HEAD	login/verify	login.verify.show	App\Http\Controllers\Auth\LoginVerificationController@create	ok	ok	0		web,guest
+POST	login/verify	login.verify.store	App\Http\Controllers\Auth\LoginVerificationController@store	ok	ok	3	302	web,guest
+GET|HEAD	admin/accounting-account-types	accounting-account-types.index	App\Http\Controllers\Admin\AccountingAccountTypeController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-account-types.index
+GET|HEAD	admin/accounting-account-types/filtered-data	accounting-account-types.filtered-data	App\Http\Controllers\Admin\AccountingAccountTypeController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-account-types.index
+GET|HEAD	admin/accounting-account-types/create	accounting-account-types.create	App\Http\Controllers\Admin\AccountingAccountTypeController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-account-types.create
+POST	admin/accounting-account-types/store	accounting-account-types.store	App\Http\Controllers\Admin\AccountingAccountTypeController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-account-types.create
+GET|HEAD	admin/accounting-account-types/{type}/edit	accounting-account-types.edit	App\Http\Controllers\Admin\AccountingAccountTypeController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-account-types.edit
+PUT	admin/accounting-account-types/{type}	accounting-account-types.update	App\Http\Controllers\Admin\AccountingAccountTypeController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-account-types.update
+DELETE	admin/accounting-account-types/{type}	accounting-account-types.destroy	App\Http\Controllers\Admin\AccountingAccountTypeController@destroy	method	method	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-account-types.destroy
+GET|HEAD	admin/accounting-account-types/{type}/select	accounting-account-types.select	App\Http\Controllers\Admin\AccountingAccountTypeController@select	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting
+GET|HEAD	admin/accounting-accounts	accounting-accounts.index	App\Http\Controllers\Admin\AccountingAccountController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-accounts.index
+GET|HEAD	admin/accounting-accounts/create	accounting-accounts.create	App\Http\Controllers\Admin\AccountingAccountController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-accounts.create
+POST	admin/accounting-accounts/store	accounting-accounts.store	App\Http\Controllers\Admin\AccountingAccountController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-accounts.create
+GET|HEAD	admin/accounting-accounts/{account}/edit	accounting-accounts.edit	App\Http\Controllers\Admin\AccountingAccountController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-accounts.edit
+PUT	admin/accounting-accounts/{account}	accounting-accounts.update	App\Http\Controllers\Admin\AccountingAccountController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-accounts.update
+DELETE	admin/accounting-accounts/{account}	accounting-accounts.destroy	App\Http\Controllers\Admin\AccountingAccountController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-accounts.destroy
+POST	admin/accounting-accounts/status	accounting-accounts.status	App\Http\Controllers\Admin\AccountingAccountController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-accounts.edit
+GET|HEAD	admin/accounting-accounts/parent-options	accounting-accounts.parent-options	App\Http\Controllers\Admin\AccountingAccountController@parentOptions	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting
+GET|HEAD	admin/accounting-accounts/iva-accounts	accounting-accounts.iva-accounts	App\Http\Controllers\Admin\AccountingAccountController@ivaAccounts	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-accounts.index
+POST	admin/accounting-accounts/store-auto-account	accounting-accounts.store-auto-account	App\Http\Controllers\Admin\AccountingAccountController@storeAutoAccount	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-accounts.create
+POST	admin/accounting-accounts/iva-bulk-generate	accounting-accounts.iva-bulk-generate	App\Http\Controllers\Admin\AccountingAccountController@bulkGenerateIva	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-accounts.create
+DELETE	admin/accounting-accounts-usages/{usage}	accounting-accounts-usages.destroy	App\Http\Controllers\Admin\AccountingAccountUsageController@unlinkUsage	method	method	0		web,web,auth,admin_user,company,current_company,module_setted:accounting
+GET|HEAD	admin/accounting-concepts	accounting-concepts.index	App\Http\Controllers\Admin\AccountingConceptController@index	method	method	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-concepts.index
+GET|HEAD	admin/accounting-options	accounting-options.index	App\Http\Controllers\Admin\AccountingOptionController@index	method	method	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:accounting-options.index
+GET|HEAD	admin/accounts	accounts.index	App\Http\Controllers\Admin\AccountController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:account,permission:accounts.index
+GET|HEAD	admin/accounts/filtered-data	accounts.filtered-data	App\Http\Controllers\Admin\AccountController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:account,permission:accounts.index
+GET|HEAD	admin/accounts/create	accounts.create	App\Http\Controllers\Admin\AccountController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:account,permission:accounts.create
+POST	admin/accounts/store	accounts.store	App\Http\Controllers\Admin\AccountController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:account,permission:accounts.create
+GET|HEAD	admin/accounts/{account}/edit	accounts.edit	App\Http\Controllers\Admin\AccountController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:account,permission:accounts.edit
+PUT	admin/accounts/{account}	accounts.update	App\Http\Controllers\Admin\AccountController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:account,permission:accounts.update
+DELETE	admin/accounts/{account}	accounts.destroy	App\Http\Controllers\Admin\AccountController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:account,permission:accounts.destroy
+POST	admin/accounts/status	accounts.status	App\Http\Controllers\Admin\AccountController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:account,permission:accounts.edit
+GET|HEAD	admin/agencies	agencies.index	App\Http\Controllers\Admin\AgencyController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:agencies.index
+GET|HEAD	admin	dashboard.index	App\Http\Controllers\Admin\DashboardController@index	ok	ok	3	200,302	web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/amortizations	amortizations.index	App\Http\Controllers\Admin\AmortizationController@index	method	method	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:amortizations.index
+GET|HEAD	admin/attributes	attributes.index	App\Http\Controllers\Admin\AttributeController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:attributes.index
+GET|HEAD	admin/bank-accounts	bank-accounts.index	App\Http\Controllers\Admin\BankAccountController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:bank-accounts.index
+GET|HEAD	admin/bank-accounts/filtered-data	bank-accounts.filtered-data	App\Http\Controllers\Admin\BankAccountController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:bank-accounts.index
+GET|HEAD	admin/bank-accounts/create	bank-accounts.create	App\Http\Controllers\Admin\BankAccountController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:bank-accounts.create
+POST	admin/bank-accounts/store	bank-accounts.store	App\Http\Controllers\Admin\BankAccountController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:bank-accounts.create
+GET|HEAD	admin/bank-accounts/{account}/edit	bank-accounts.edit	App\Http\Controllers\Admin\BankAccountController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:bank-accounts.edit
+PUT	admin/bank-accounts/{account}	bank-accounts.update	App\Http\Controllers\Admin\BankAccountController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:bank-accounts.update
+POST	admin/bank-accounts/status	bank-accounts.status	App\Http\Controllers\Admin\BankAccountController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:bank-accounts.edit
+DELETE	admin/bank-accounts/{account}	bank-accounts.destroy	App\Http\Controllers\Admin\BankAccountController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:bank-accounts.destroy
+GET|HEAD	admin/banks	banks.index	App\Http\Controllers\Admin\BankController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:banks.index
+GET|HEAD	admin/banks/filtered-data	banks.filtered-data	App\Http\Controllers\Admin\BankController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:banks.index
+GET|HEAD	admin/banks/create	banks.create	App\Http\Controllers\Admin\BankController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:banks.create
+POST	admin/banks/store	banks.store	App\Http\Controllers\Admin\BankController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:banks.create
+GET|HEAD	admin/banks/{bank}/edit	banks.edit	App\Http\Controllers\Admin\BankController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:banks.edit
+PUT	admin/banks/{bank}	banks.update	App\Http\Controllers\Admin\BankController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:banks.update
+POST	admin/banks/status	banks.status	App\Http\Controllers\Admin\BankController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:banks.edit
+DELETE	admin/banks/{bank}	banks.destroy	App\Http\Controllers\Admin\BankController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:banks.destroy
+GET|HEAD	admin/batch-patterns	batch-patterns.index	App\Http\Controllers\Admin\BatchPatternController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:batch-patterns.index
+GET|HEAD	admin/briefings	briefings.index	App\Http\Controllers\Admin\BriefingController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:briefings.index
+GET|HEAD	admin/briefing-items	briefing-items.index	App\Http\Controllers\Admin\BriefingItemController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:briefing-items.index
+GET|HEAD	admin/briefing-templates	briefing-templates.index	App\Http\Controllers\Admin\BriefingTemplateController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:briefing-templates.index
+GET|HEAD	admin/briefing-templates-items	briefing-templates-items.index	App\Http\Controllers\Admin\BriefingTemplateItemController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:briefing-templates-items.index
+GET|HEAD	admin/budget-forms	budget-forms.index	App\Http\Controllers\Admin\BudgetFormController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:budget-forms.index
+GET|HEAD	admin/budget-patterns	budget-patterns.index	App\Http\Controllers\Admin\BudgetPatternController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:budget-patterns.index
+GET|HEAD	admin/budget-settings	budget-settings.index	App\Http\Controllers\Admin\BudgetSettingController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:budget-settings.index
+GET|HEAD	admin/budgets	budgets.index	App\Http\Controllers\Admin\BudgetController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:budgets.index
+GET|HEAD	admin/budgets-from-providers	budgets-from-providers.index	App\Http\Controllers\Admin\BudgetController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:budgets-from-providers.index
+GET|HEAD	admin/business-areas	business-areas.index	App\Http\Controllers\Admin\BusinessAreaController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:business-areas.index
+GET|HEAD	admin/business-areas/filtered-data	business-areas.filtered-data	App\Http\Controllers\Admin\BusinessAreaController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:business-areas.index
+GET|HEAD	admin/business-areas/create	business-areas.create	App\Http\Controllers\Admin\BusinessAreaController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:business-areas.create
+POST	admin/business-areas/store	business-areas.store	App\Http\Controllers\Admin\BusinessAreaController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:business-areas.create
+GET|HEAD	admin/business-areas/{business_area}/edit	business-areas.edit	App\Http\Controllers\Admin\BusinessAreaController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:business-areas.edit
+PUT	admin/business-areas/{business_area}/update	business-areas.update	App\Http\Controllers\Admin\BusinessAreaController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:business-areas.update
+DELETE	admin/business-areas/{business_area}	business-areas.destroy	App\Http\Controllers\Admin\BusinessAreaController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:business-areas.destroy
+POST	admin/business-areas/status	business-areas.status	App\Http\Controllers\Admin\BusinessAreaController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:business-areas.status
+GET|HEAD	admin/{environment}/categories	categories.index	App\Http\Controllers\Admin\CategoryController@index	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/{environment}/categories/create	categories.create	App\Http\Controllers\Admin\CategoryController@create	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/{environment}/categories/{category}/edit	categories.edit	App\Http\Controllers\Admin\CategoryController@edit	ok	ok	1	404	web,web,auth,admin_user,company,current_company
+POST	admin/{environment}/categories	categories.store	App\Http\Controllers\Admin\CategoryController@store	ok	ok	2	302,422	web,web,auth,admin_user,company,current_company
+PUT	admin/{environment}/categories/{category}	categories.update	App\Http\Controllers\Admin\CategoryController@update	ok	ok	1	302	web,web,auth,admin_user,company,current_company
+DELETE	admin/{environment}/categories/{category}	categories.destroy	App\Http\Controllers\Admin\CategoryController@destroy	ok	ok	2	302,404	web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/{environment}/categories/tree	categories.tree	App\Http\Controllers\Admin\CategoryController@tree	ok	ok	1	200	web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/{environment}/categories/siblings	categories.siblings	App\Http\Controllers\Admin\CategoryController@siblings	ok	ok	0		web,web,auth,admin_user,company,current_company
+POST	admin/{environment}/categories/status	categories.status	App\Http\Controllers\Admin\CategoryController@status	ok	ok	4	200,403,404	web,web,auth,admin_user,company,current_company
+PATCH	admin/{environment}/categories/{category}/move	categories.move	App\Http\Controllers\Admin\CategoryController@move	ok	ok	3	404,422	web,web,auth,admin_user,company,current_company
+POST	admin/{environment}/categories/bulk	categories.bulk	App\Http\Controllers\Admin\CategoryController@bulk	ok	ok	0		web,web,auth,admin_user,company,current_company
+PUT	admin/{environment}/categories/{category}/translations	categories.translations.update	App\Http\Controllers\Admin\CategoryController@updateTranslations	ok	ok	0		web,web,auth,admin_user,company,current_company
+POST	admin/categorizables/assign	categorizables.assign	App\Http\Controllers\Admin\CategorizableController@assign	ok	ok	0		web,web,auth,admin_user,company,current_company
+POST	admin/categorizables/unassign	categorizables.unassign	App\Http\Controllers\Admin\CategorizableController@unassign	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/categorizables/list	categorizables.list	App\Http\Controllers\Admin\CategorizableController@list	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/companies	companies.index	App\Http\Controllers\Admin\CompanyController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:companies.index
+GET|HEAD	admin/companies/filtered-data	companies.filtered-data	App\Http\Controllers\Admin\CompanyController@filteredData	ok	ok	5	200,302	web,web,auth,admin_user,company,current_company,permission:companies.index
+GET|HEAD	admin/companies/sectors	companies.sectors	App\Http\Controllers\Admin\CompanyController@sectors	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:companies.index
+GET|HEAD	admin/companies/sectors/search	companies.sectors.search	App\Http\Controllers\Admin\CompanyController@sectorsSearch	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:companies.index
+GET|HEAD	admin/companies/create	companies.create	App\Http\Controllers\Admin\CompanyController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:companies.create
+POST	admin/companies/store	companies.store	App\Http\Controllers\Admin\CompanyController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:companies.store
+GET|HEAD	admin/companies/{company}/show	companies.show	App\Http\Controllers\Admin\CompanyController@show	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:companies.show
+GET|HEAD	admin/companies/{company}/edit/{tab?}	companies.edit	App\Http\Controllers\Admin\CompanyController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:companies.edit
+PUT	admin/companies/{company}	companies.update	App\Http\Controllers\Admin\CompanyController@update	ok	ok	15	302,403	web,web,auth,admin_user,company,current_company
+DELETE	admin/companies/{company}	companies.destroy	App\Http\Controllers\Admin\CompanyController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:companies.destroy
+DELETE	admin/companies/{company}/logo	companies.logo.delete	App\Http\Controllers\Admin\CompanyController@deleteLogo	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:companies.edit
+POST	admin/companies/status	companies.status	App\Http\Controllers\Admin\CompanyController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:companies.edit
+GET|HEAD	admin/companies/{company}/select	companies.select-get	App\Http\Controllers\Admin\CompanyController@selectCompany	ok	ok	4	302,403	web,web,auth,admin_user,company,current_company,permission:companies.index
+POST	admin/companies/select	companies.select	App\Http\Controllers\Admin\CompanyController@selectCompanyPost	ok	ok	4	302,403	web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/company-accounts	company-accounts.index	App\Http\Controllers\Admin\CompanyAccountController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:company-accounts.index
+GET|HEAD	admin/company-accounts/filtered-data	company-accounts.filtered-data	App\Http\Controllers\Admin\CompanyAccountController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:company-accounts.index
+GET|HEAD	admin/company-accounts/create	company-accounts.create	App\Http\Controllers\Admin\CompanyAccountController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:company-accounts.create
+DELETE	admin/company-accounts/{account}	company-accounts.destroy	App\Http\Controllers\Admin\CompanyAccountController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:company-accounts.destroy
+GET|HEAD	admin/company-emails/{company}	company-emails.get	App\Http\Controllers\Admin\CompanyEmailController@getByCompany	ok	ok	0		web,web,auth,admin_user,company,current_company
+POST	admin/company-emails	company-emails.store	App\Http\Controllers\Admin\CompanyEmailController@store	ok	ok	0		web,web,auth,admin_user,company,current_company
+PUT	admin/company-emails/{companyEmail}	company-emails.update	App\Http\Controllers\Admin\CompanyEmailController@update	ok	ok	0		web,web,auth,admin_user,company,current_company
+DELETE	admin/company-emails/{companyEmail}	company-emails.destroy	App\Http\Controllers\Admin\CompanyEmailController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company
+POST	admin/company-emails/featured	company-emails.featured	App\Http\Controllers\Admin\CompanyEmailController@featured	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/company-modules	company-modules.index	App\Http\Controllers\Admin\CompanyModuleController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:company-modules.index
+POST	admin/company-modules/toggle/{module_id}	company-modules.toggle	App\Http\Controllers\Admin\CompanyModuleController@toggle	ok	ok	0		web,web,auth,admin_user,company,current_company
+POST	admin/company-notes/store	company-notes.store	App\Http\Controllers\Admin\CompanyNoteController@store	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/company-notes/{company}/show	company-notes.show	App\Http\Controllers\Admin\CompanyNoteController@show	ok	ok	0		web,web,auth,admin_user,company,current_company
+PUT	admin/company-notes/{note}/reminder	company-notes.update-reminder	App\Http\Controllers\Admin\CompanyNoteController@updateReminder	ok	ok	0		web,web,auth,admin_user,company,current_company
+PUT	admin/company-notes/{note}	company-notes.update	App\Http\Controllers\Admin\CompanyNoteController@update	ok	ok	0		web,web,auth,admin_user,company,current_company
+PUT	admin/company-notes/{note}/relevance	company-notes.update-relevance	App\Http\Controllers\Admin\CompanyNoteController@updateRelevance	ok	ok	0		web,web,auth,admin_user,company,current_company
+PUT	admin/company-notes/{note}/pin	company-notes.toggle-pin	App\Http\Controllers\Admin\CompanyNoteController@togglePin	ok	ok	0		web,web,auth,admin_user,company,current_company
+PUT	admin/company-notes/{note}/archive	company-notes.toggle-archive	App\Http\Controllers\Admin\CompanyNoteController@toggleArchive	ok	ok	0		web,web,auth,admin_user,company,current_company
+DELETE	admin/company-notes/{note}	company-notes.destroy	App\Http\Controllers\Admin\CompanyNoteController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/company-notes/owner-reminders	company-notes.owner-reminders	App\Http\Controllers\Admin\CompanyNoteController@ownerReminders	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/company-sectors	company-sectors.index	App\Http\Controllers\Admin\CategoryController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:companies.create
+GET|HEAD	admin/company-settings	company-settings.index	App\Http\Controllers\Admin\CompanySettingController@index	ok	ok	1	200	web,web,auth,admin_user,company,current_company,module_setted:companies,permission:company-settings.index
+PUT	admin/company-settings	company-settings.update	App\Http\Controllers\Admin\CompanySettingController@update	ok	ok	3	302,403,422	web,web,auth,admin_user,company,current_company,module_setted:companies
+GET|HEAD	admin/concourse-patterns	concourse-patterns.index	App\Http\Controllers\Admin\ConcoursePatternController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:concourse-patterns.index
+GET|HEAD	admin/contents	contents.index	App\Http\Controllers\Admin\ContentController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:contents.index
+GET|HEAD	admin/contents/create	contents.create	App\Http\Controllers\Admin\ContentController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:contents.create
+POST	admin/contents/store	contents.store	App\Http\Controllers\Admin\ContentController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:contents.create
+GET|HEAD	admin/contents/{content}/edit	contents.edit	App\Http\Controllers\Admin\ContentController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:contents.edit
+PUT	admin/contents/{content}/update	contents.update	App\Http\Controllers\Admin\ContentController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:contents.update
+DELETE	admin/contents/{content}	contents.destroy	App\Http\Controllers\Admin\ContentController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:contents.destroy
+POST	admin/contents/status	contents.status	App\Http\Controllers\Admin\ContentController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:contents.edit
+GET|HEAD	admin/contracts	contracts.index	App\Http\Controllers\Admin\ContractController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:contracts.index
+GET|HEAD	admin/cost-centers/{company_id?}	cost-centers.index	App\Http\Controllers\Admin\CostCenterController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:cost-centers.index
+GET|HEAD	admin/cost-centers/filtered-data/{company?}	cost-centers.filtered-data	App\Http\Controllers\Admin\CostCenterController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:cost-centers.index
+GET|HEAD	admin/cost-centers/create/{company_id?}	cost-centers.create	App\Http\Controllers\Admin\CostCenterController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:cost-centers.create
+POST	admin/cost-centers/store	cost-centers.store	App\Http\Controllers\Admin\CostCenterController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:cost-centers.create
+GET|HEAD	admin/cost-centers/{cost_center}/edit	cost-centers.edit	App\Http\Controllers\Admin\CostCenterController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:cost-centers.edit
+PUT	admin/cost-centers/{cost_center}/update	cost-centers.update	App\Http\Controllers\Admin\CostCenterController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:cost-centers.update
+DELETE	admin/cost-centers/{cost_center}	cost-centers.destroy	App\Http\Controllers\Admin\CostCenterController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:cost-centers.destroy
+POST	admin/cost-centers/status	cost-centers.status	App\Http\Controllers\Admin\CostCenterController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:cost-centers.edit
+GET|HEAD	admin/countries	countries.index	App\Http\Controllers\Admin\CountryController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:countries.index
+GET|HEAD	admin/countries/filtered-data	countries.filtered-data	App\Http\Controllers\Admin\CountryController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:countries.index
+GET|HEAD	admin/countries/create	countries.create	App\Http\Controllers\Admin\CountryController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:countries.create
+POST	admin/countries	countries.store	App\Http\Controllers\Admin\CountryController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:countries.create
+GET|HEAD	admin/countries/{country}/edit	countries.edit	App\Http\Controllers\Admin\CountryController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:countries.edit
+PUT	admin/countries/{country}	countries.update	App\Http\Controllers\Admin\CountryController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:countries.update
+DELETE	admin/countries/{country}	countries.delete	App\Http\Controllers\Admin\CountryController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:countries.delete
+POST	admin/countries/status	countries.status	App\Http\Controllers\Admin\CountryController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:countries.edit
+GET|HEAD	admin/crm-accounts	crm-accounts.index	App\Http\Controllers\Admin\CrmAccountController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-accounts.index
+GET|HEAD	admin/crm-accounts/filtered-data	crm-accounts.filtered-data	App\Http\Controllers\Admin\CrmAccountController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-accounts.index
+GET|HEAD	admin/crm-accounts/search	search	App\Http\Controllers\Admin\CrmAccountController@search	method	method	0		web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-accounts.search
+GET|HEAD	admin/crm-accounts/create	crm-accounts.create	App\Http\Controllers\Admin\CrmAccountController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-accounts.create
+POST	admin/crm-accounts	crm-accounts.store	App\Http\Controllers\Admin\CrmAccountController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-accounts.create
+GET|HEAD	admin/crm-accounts/{account}/show	crm-accounts.show	App\Http\Controllers\Admin\CrmAccountController@show	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-accounts.show
+GET|HEAD	admin/crm-accounts/{account}/edit/{tab?}	crm-accounts.edit	App\Http\Controllers\Admin\CrmAccountController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-accounts.edit
+GET|HEAD	admin/crm-accounts/{account}/users/filtered-data	crm-accounts.users.filtered-data	App\Http\Controllers\Admin\CrmAccountController@crmAccountUsersFilteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-accounts.edit
+PUT	admin/crm-accounts/{account}	crm-accounts.update	App\Http\Controllers\Admin\CrmAccountController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-accounts.update|crm-accounts.update.own
+DELETE	admin/crm-accounts/{account}	crm-accounts.destroy	App\Http\Controllers\Admin\CrmAccountController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-accounts.destroy|crm-accounts.destroy.own
+POST	admin/crm-accounts/status	crm-accounts.status	App\Http\Controllers\Admin\CrmAccountController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-accounts.edit
+POST	admin/crm-accounts/{account}/convert	crm-accounts.convert	App\Http\Controllers\Admin\CrmAccountController@convertToCustomerProvider	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:crm
+GET|HEAD	admin/crm-contacts	crm-contacts.index	App\Http\Controllers\Admin\CrmContactController@index	ok	ok	8	200	web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-contacts.index
+GET|HEAD	admin/crm-contacts/filtered-data	crm-contacts.filtered-data	App\Http\Controllers\Admin\CrmContactController@filteredData	ok	ok	5	200	web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-contacts.index
+GET|HEAD	admin/crm-contacts/new-contacts	crm-contacts.new	App\Http\Controllers\Admin\CrmContactController@newContacts	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:crm
+GET|HEAD	admin/crm-contacts/import	crm-contacts.import	App\Http\Controllers\Admin\CrmContactController@import	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-contacts.create
+POST	admin/crm-contacts/import	crm-contacts.import.store	App\Http\Controllers\Admin\CrmContactController@importStore	ok	ok	15	302	web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-contacts.create
+GET|HEAD	admin/crm-contacts/import/template	crm-contacts.import.template	App\Http\Controllers\Admin\CrmContactController@importTemplate	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-contacts.create
+GET|HEAD	admin/crm-contacts/import/sample	crm-contacts.import.sample	App\Http\Controllers\Admin\CrmContactController@importSample	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-contacts.create
+DELETE	admin/crm-contacts/{contact}	crm-contacts.destroy	App\Http\Controllers\Admin\CrmContactController@destroy	ok	ok	4	200,303,404	web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-contacts.destroy
+GET|HEAD	admin/crm-opportunities	crm-opportunities.index	App\Http\Controllers\Admin\CrmOpportunityController@index	ok	ok	1	200	web,web,auth,admin_user,company,current_company,module_setted:crm
+GET|HEAD	admin/crm-opportunities/filtered-data	crm-opportunities.filtered-data	App\Http\Controllers\Admin\CrmOpportunityController@filteredData	ok	ok	4	200	web,web,auth,admin_user,company,current_company,module_setted:crm
+GET|HEAD	admin/crm-opportunities/create	crm-opportunities.create	App\Http\Controllers\Admin\CrmOpportunityController@create	ok	ok	1	200	web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-opportunities.create
+POST	admin/crm-opportunities	crm-opportunities.store	App\Http\Controllers\Admin\CrmOpportunityController@store	ok	ok	6	302,422	web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-opportunities.create
+GET|HEAD	admin/crm-opportunities/{opportunity}/show	crm-opportunities.show	App\Http\Controllers\Admin\CrmOpportunityController@show	ok	method	4	200,403	web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-opportunities.index
+GET|HEAD	admin/crm-opportunities/{opportunity}/edit/{tab?}	crm-opportunities.edit	App\Http\Controllers\Admin\CrmOpportunityController@edit	ok	ok	1	200	web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-opportunities.edit
+PUT	admin/crm-opportunities/{opportunity}	crm-opportunities.update	App\Http\Controllers\Admin\CrmOpportunityController@update	ok	ok	4	302,403,422	web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-opportunities.update
+DELETE	admin/crm-opportunities/{opportunity}	crm-opportunities.destroy	App\Http\Controllers\Admin\CrmOpportunityController@destroy	ok	ok	2	302,403	web,web,auth,admin_user,company,current_company,module_setted:crm,permission:crm-opportunities.destroy
+GET|HEAD	admin/currencies	currencies.index	App\Http\Controllers\Admin\CurrencyController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:currencies.index
+GET|HEAD	admin/currencies/filtered-data	currencies.filtered-data	App\Http\Controllers\Admin\CurrencyController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:currencies.index
+GET|HEAD	admin/currencies/create	currencies.create	App\Http\Controllers\Admin\CurrencyController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:currencies.create
+POST	admin/currencies	currencies.store	App\Http\Controllers\Admin\CurrencyController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:currencies.create
+GET|HEAD	admin/currencies/{currency}/edit	currencies.edit	App\Http\Controllers\Admin\CurrencyController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:currencies.edit
+PUT	admin/currencies/{currency}/update	currencies.update	App\Http\Controllers\Admin\CurrencyController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:currencies.update
+DELETE	admin/currencies/{currency}	currencies.destroy	App\Http\Controllers\Admin\CurrencyController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:currencies.destroy
+POST	admin/currencies/status	currencies.status	App\Http\Controllers\Admin\CurrencyController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:currencies.status
+GET|HEAD	admin/customers	customers.index	App\Http\Controllers\Admin\CustomerProviderController@customers	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:customers.index
+GET|HEAD	admin/customers/filtered-data	customers.filtered-data	App\Http\Controllers\Admin\CustomerProviderController@filteredDataCustomers	ok	ok	3	200	web,web,auth,admin_user,company,current_company,permission:customers.index
+GET|HEAD	admin/customers/create	customers.create	App\Http\Controllers\Admin\CustomerProviderController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:customers.create
+GET|HEAD	admin/customers/import	customers.import	App\Http\Controllers\Admin\CustomerProviderController@import	method	method	0		web,web,auth,admin_user,company,current_company,permission:customers.create
+POST	admin/customers	customers.store	App\Http\Controllers\Admin\CustomerProviderController@storeCustomer	ok	ok	1	302	web,web,auth,admin_user,company,current_company,permission:customers.create
+POST	admin/customer-provider/store-by-list	customer-provider.store-by-list	App\Http\Controllers\Admin\CustomerProviderController@storeByList	ok	ok	6	302	web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/customers/{customer}	customers.show	App\Http\Controllers\Admin\CustomerProviderController@showCustomer	method	method	0		web,web,auth,admin_user,company,current_company,permission:customers.show
+GET|HEAD	admin/customers/{customer}/edit/{tab?}	customers.edit	App\Http\Controllers\Admin\CustomerProviderController@editCustomer	ok	ok	3	200,404	web,web,auth,admin_user,company,current_company,permission:customers.edit
+PUT	admin/customers/{relation}	customers.update	App\Http\Controllers\Admin\CustomerProviderController@update	method	method	0		web,web,auth,admin_user,company,current_company,permission:customers.update
+DELETE	admin/customers/{relation}	customers.destroy	App\Http\Controllers\Admin\CustomerProviderController@destroy	ok	ok	3	302,403	web,web,auth,admin_user,company,current_company,permission:customers.destroy
+POST	admin/customers/status	customers.status	App\Http\Controllers\Admin\CustomerProviderController@status	ok	ok	1	200	web,web,auth,admin_user,company,current_company,permission:customers.edit
+GET|HEAD	admin/documents	documents.index	App\Http\Controllers\Admin\DocumentController@index	ok	ok	4	200,403	web,web,auth,admin_user,company,current_company,permission:documents.viewAny
+POST	admin/documents	documents.store	App\Http\Controllers\Admin\DocumentController@store	ok	ok	6	201,302,403,422	web,web,auth,admin_user,company,current_company,permission:documents.create
+GET|HEAD	admin/documents/{document}/download	documents.download	App\Http\Controllers\Admin\DocumentController@download	ok	ok	5	200,403,404	web,web,auth,admin_user,company,current_company,permission:documents.view
+GET|HEAD	admin/documents/{document}/preview	documents.preview	App\Http\Controllers\Admin\DocumentController@preview	ok	ok	6	200,302,403,404	web,web,auth,admin_user,company,current_company,permission:documents.view
+GET|HEAD	admin/documents/{document}/thumb	documents.thumb	App\Http\Controllers\Admin\DocumentController@thumb	ok	ok	5	200,403,404	web,web,auth,admin_user,company,current_company,permission:documents.view
+PATCH	admin/documents/{document}/image-tools	documents.image-tools	App\Http\Controllers\Admin\DocumentController@imageTools	ok	ok	5	200,403,422	web,web,auth,admin_user,company,current_company,permission:documents.update
+GET|HEAD	admin/documents/{document}	documents.show	App\Http\Controllers\Admin\DocumentController@show	ok	ok	5	200,403	web,web,auth,admin_user,company,current_company,permission:documents.view
+PATCH	admin/documents/{document}	documents.update	App\Http\Controllers\Admin\DocumentController@update	ok	ok	5	200,403,422	web,web,auth,admin_user,company,current_company,permission:documents.update
+DELETE	admin/documents/{document}	documents.destroy	App\Http\Controllers\Admin\DocumentController@destroy	ok	ok	4	200,403	web,web,auth,admin_user,company,current_company,permission:documents.destroy
+GET|HEAD	admin/deliveries	deliveries.index	App\Http\Controllers\Admin\DeliveryController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:deliveries.index
+GET|HEAD	admin/delivery-patterns	delivery-patterns.index	App\Http\Controllers\Admin\DeliveryPatternController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:delivery-patterns.index
+GET|HEAD	admin/effects	effects.index	App\Http\Controllers\Admin\EffectController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:effects.index
+GET|HEAD	admin/employees	employees.index	App\Http\Controllers\Admin\EmployeeController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:employees.index
+GET|HEAD	admin/forbidden	error.403	Closure	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/expenses	expenses.index	App\Http\Controllers\Admin\ExpenseController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:expenses.index
+GET|HEAD	admin/functionalities	functionalities.index	App\Http\Controllers\Admin\FunctionalityController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:functionalities.index
+GET|HEAD	admin/functionalities/filtered-data	functionalities.filtered-data	App\Http\Controllers\Admin\FunctionalityController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:functionalities.index
+POST	admin/functionalities/store	functionalities.store	App\Http\Controllers\Admin\FunctionalityController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:functionalities.create
+GET|HEAD	admin/functionalities/{functionality}/edit	functionalities.edit	App\Http\Controllers\Admin\FunctionalityController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:functionalities.edit
+PUT	admin/functionalities/{functionality}/update	functionalities.update	App\Http\Controllers\Admin\FunctionalityController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:functionalities.update
+DELETE	admin/functionalities/{functionality}	functionalities.destroy	App\Http\Controllers\Admin\FunctionalityController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:functionalities.destroy
+GET|HEAD	admin/integrations/google/status	admin.integrations.google.status	App\Http\Controllers\Admin\GoogleCalendarController@status	ok	ok	2	200	web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/integrations/google/connect	admin.integrations.google.connect	App\Http\Controllers\Admin\GoogleCalendarController@redirect	ok	ok	2	302	web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/integrations/google/callback	admin.integrations.google.callback	App\Http\Controllers\Admin\GoogleCalendarController@callback	ok	ok	2	302,403	web,web,auth,admin_user,company,current_company
+POST	admin/integrations/google/disconnect	admin.integrations.google.disconnect	App\Http\Controllers\Admin\GoogleCalendarController@disconnect	ok	ok	2	200	web,web,auth,admin_user,company,current_company
+POST	admin/integrations/google/sync	admin.integrations.google.sync	App\Http\Controllers\Admin\GoogleCalendarController@sync	ok	ok	5	200,403,409	web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/groups	groups.index	App\Http\Controllers\Admin\GroupController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:groups.index
+GET|HEAD	admin/incidence-patterns	incidence-patterns.index	App\Http\Controllers\Admin\IncidencePatternController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:incidence-patterns.index
+GET|HEAD	admin/incidences	incidences.index	App\Http\Controllers\Admin\IncidenceController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:incidences.index
+GET|HEAD	admin/inventory	inventory.index	App\Http\Controllers\Admin\InventoryController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:inventory.index
+GET|HEAD	admin/invoice-patterns	invoice-patterns.index	App\Http\Controllers\Admin\InvoicePatternController@index	method	method	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:invoice-patterns.index
+GET|HEAD	admin/invoice-queries	invoice-queries.index	App\Http\Controllers\Admin\InvoiceQueryController@index	method	method	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:invoice-queries.index
+GET|HEAD	admin/invoice-settings	invoice-settings.index	App\Http\Controllers\Admin\InvoiceSettingController@index	method	method	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:invoice-settings.index
+GET|HEAD	admin/invoices	invoices.index	App\Http\Controllers\Admin\InvoiceController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:invoices.index
+GET|HEAD	admin/iva-types	iva-types.index	App\Http\Controllers\Admin\IvaTypeController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:iva-types.index
+GET|HEAD	admin/iva-types/filtered-data	iva-types.filtered-data	App\Http\Controllers\Admin\IvaTypeController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:iva-types.index
+GET|HEAD	admin/iva-types/create	iva-types.create	App\Http\Controllers\Admin\IvaTypeController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:iva-types.create
+POST	admin/iva-types/store	iva-types.store	App\Http\Controllers\Admin\IvaTypeController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:iva-types.create
+GET|HEAD	admin/iva-types/{type}/edit	iva-types.edit	App\Http\Controllers\Admin\IvaTypeController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:iva-types.edit
+PUT	admin/iva-types/{type}/update	iva-types.update	App\Http\Controllers\Admin\IvaTypeController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:iva-types.update
+DELETE	admin/iva-types/{type}	iva-types.destroy	App\Http\Controllers\Admin\IvaTypeController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:iva-types.destroy
+POST	admin/iva-types/status	iva-types.status	App\Http\Controllers\Admin\IvaTypeController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:iva-types.edit
+GET|HEAD	admin/crm-leads	crm-leads.index	App\Http\Controllers\Admin\CrmContactController@index	ok	ok	4	200,403	web,web,auth,admin_user,company,current_company,permission:leads
+GET|HEAD	admin/crm-leads/filtered-data	crm-leads.filtered-data	App\Http\Controllers\Admin\CrmContactController@filteredData	ok	ok	3	200	web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/marketing	marketing.index	App\Http\Controllers\Admin\MarketingController@index	class	class	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:marketing
+GET|HEAD	admin/marketing-campaigns	marketing-campaigns.index	App\Http\Controllers\Admin\MarketingCampaignController@index	ok	ok	1	200	web,web,auth,admin_user,company,current_company,permission:marketing
+GET|HEAD	admin/marketing-campaigns/create	marketing-campaigns.create	App\Http\Controllers\Admin\MarketingCampaignController@create	ok	ok	1	200	web,web,auth,admin_user,company,current_company,permission:marketing-campaigns.create
+POST	admin/marketing-campaigns/store	marketing-campaigns.store	App\Http\Controllers\Admin\MarketingCampaignController@store	ok	ok	6	302,403,422	web,web,auth,admin_user,company,current_company,permission:marketing-campaigns.create
+GET|HEAD	admin/marketing-campaigns/{campaign}/show	marketing-campaigns.show	App\Http\Controllers\Admin\MarketingCampaignController@show	method	method	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/marketing-campaigns/{campaign}/edit/{tab?}	marketing-campaigns.edit	App\Http\Controllers\Admin\MarketingCampaignController@edit	ok	ok	2	200	web,web,auth,admin_user,company,current_company,permission:marketing-campaigns.edit
+PUT	admin/marketing-campaigns/{campaign}	marketing-campaigns.update	App\Http\Controllers\Admin\MarketingCampaignController@update	ok	ok	3	302,403,422	web,web,auth,admin_user,company,current_company,permission:marketing-campaigns.edit
+DELETE	admin/marketing-campaigns/{campaign}	marketing-campaigns.destroy	App\Http\Controllers\Admin\MarketingCampaignController@destroy	ok	ok	3	302,403	web,web,auth,admin_user,company,current_company,permission:marketing-campaigns.destroy
+POST	admin/marketing-campaigns/status	marketing-campaigns.status	App\Http\Controllers\Admin\MarketingCampaignController@status	ok	ok	2	200,404	web,web,auth,admin_user,company,current_company,permission:marketing-campaigns.edit
+GET|HEAD	admin/marketing-campaigns/{campaign}/lists/filtered-data	marketing-campaigns.lists.filtered-data	App\Http\Controllers\Admin\MarketingCampaignController@listsFilteredData	ok	ok	3	200	web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/marketing-campaigns/{campaign}/lists/search	marketing-campaigns.lists.search	App\Http\Controllers\Admin\MarketingCampaignController@availableListsSearch	ok	ok	2	200	web,web,auth,admin_user,company,current_company
+POST	admin/marketing-campaigns/{campaign}/lists/{list}/attach	marketing-campaigns.lists.attach	App\Http\Controllers\Admin\MarketingCampaignController@attachList	ok	ok	5	200,403,422	web,web,auth,admin_user,company,current_company,permission:marketing-campaigns.edit
+DELETE	admin/marketing-campaigns/{campaign}/lists/{list}	marketing-campaigns.lists.detach	App\Http\Controllers\Admin\MarketingCampaignController@detachList	ok	ok	1	200	web,web,auth,admin_user,company,current_company,permission:marketing-campaigns.edit
+GET|HEAD	admin/marketing-lists	marketing-lists.index	App\Http\Controllers\Admin\MarketingListController@index	ok	ok	5	200	web,web,auth,admin_user,company,current_company,permission:marketing
+GET|HEAD	admin/marketing-lists/create	marketing-lists.create	App\Http\Controllers\Admin\MarketingListController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:marketing-lists.create
+POST	admin/marketing-lists/store	marketing-lists.store	App\Http\Controllers\Admin\MarketingListController@store	ok	ok	1	302	web,web,auth,admin_user,company,current_company,permission:marketing-lists.create
+POST	admin/marketing-lists/from-contacts	marketing-lists.store-from-contacts	App\Http\Controllers\Admin\MarketingListController@storeFromContacts	ok	ok	2	302	web,web,auth,admin_user,company,current_company,permission:marketing-lists.create
+GET|HEAD	admin/marketing-lists/{list}/show	marketing-lists.show	App\Http\Controllers\Admin\MarketingListController@show	ok	ok	2	200,403	web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/marketing-lists/{list}/edit/{tab?}	marketing-lists.edit	App\Http\Controllers\Admin\MarketingListController@edit	ok	ok	2	200	web,web,auth,admin_user,company,current_company,permission:marketing-lists.edit
+PUT	admin/marketing-lists/{list}	marketing-lists.update	App\Http\Controllers\Admin\MarketingListController@update	ok	ok	1	302	web,web,auth,admin_user,company,current_company,permission:marketing-lists.edit
+DELETE	admin/marketing-lists/{list}	marketing-lists.destroy	App\Http\Controllers\Admin\MarketingListController@destroy	ok	ok	2	302,403	web,web,auth,admin_user,company,current_company,permission:marketing-lists.destroy
+POST	admin/marketing-lists/status	marketing-lists.status	App\Http\Controllers\Admin\MarketingListController@status	ok	ok	1	200	web,web,auth,admin_user,company,current_company,permission:marketing-lists.edit
+GET|HEAD	admin/marketing-lists/{list}/members/filtered-data	marketing-lists.members.filtered-data	App\Http\Controllers\Admin\MarketingListController@membersFilteredData	ok	ok	2	200,403	web,web,auth,admin_user,company,current_company
+POST	admin/marketing-lists/{list}/export-brevo	marketing-lists.export-brevo	App\Http\Controllers\Admin\MarketingListController@exportToBrevo	ok	ok	4	302,403	web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/marketing-list-users/{list}/search	marketing-list-users.search	App\Http\Controllers\Admin\MarketingListUserController@search	ok	ok	1	200	web,web,auth,admin_user,company,current_company
+POST	admin/marketing-lists-users	marketing-list-users.store	App\Http\Controllers\Admin\MarketingListUserController@store	ok	ok	4	200,422	web,web,auth,admin_user,company,current_company
+DELETE	admin/marketing-list-users/{marketing_list_user_id}	marketing-list-users.destroy	App\Http\Controllers\Admin\MarketingListUserController@destroy	ok	ok	2	302,404	web,web,auth,admin_user,company,current_company
+POST	admin/marketing-list-users/{list}/clone	marketing-list-users.clone	App\Http\Controllers\Admin\MarketingListUserController@cloneFromLists	ok	ok	1	302	web,web,auth,admin_user,company,current_company
+POST	admin/marketing-list-users/{list}/from-contacts	marketing-list-users.store-from-contacts	App\Http\Controllers\Admin\MarketingListUserController@storeFromContacts	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/modules	modules.index	App\Http\Controllers\Admin\ModuleController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:modules.index
+GET|HEAD	admin/modules/filtered-data	modules.filtered-data	App\Http\Controllers\Admin\ModuleController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:modules.index
+GET|HEAD	admin/modules/create	modules.create	App\Http\Controllers\Admin\ModuleController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:modules.create
+POST	admin/modules/store	modules.store	App\Http\Controllers\Admin\ModuleController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:modules.create
+GET|HEAD	admin/modules/{module}/edit/{tab?}	modules.edit	App\Http\Controllers\Admin\ModuleController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:modules.edit
+PUT	admin/modules/{module}/update	modules.update	App\Http\Controllers\Admin\ModuleController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:modules.update
+DELETE	admin/modules/{module}	modules.destroy	App\Http\Controllers\Admin\ModuleController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:modules.destroy
+POST	admin/modules/status	modules.status	App\Http\Controllers\Admin\ModuleController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:modules.edit
+GET|HEAD	admin/order-patterns	order-patterns.index	App\Http\Controllers\Admin\OrderPatternController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:order-patterns.index
+GET|HEAD	admin/order-settings	order-settings.index	App\Http\Controllers\Admin\OrderSettingController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:order-settings.index
+GET|HEAD	admin/orders	orders.index	App\Http\Controllers\Admin\OrderController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:orders.index
+GET|HEAD	admin/payment-methods	payment-methods.index	App\Http\Controllers\Admin\PaymentMethodController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:payment-methods.index
+GET|HEAD	admin/permissions	permissions.index	App\Http\Controllers\Admin\PermissionController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:permissions.index
+GET|HEAD	admin/permissions/filtered-data	permissions.filtered-data	App\Http\Controllers\Admin\PermissionController@filteredData	ok	ok	2	200,403	web,web,auth,admin_user,company,current_company,module_setted:settings,permission:permissions.index
+GET|HEAD	admin/permissions/create	permissions.create	App\Http\Controllers\Admin\PermissionController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:permissions.create
+POST	admin/permissions/store	permissions.store	App\Http\Controllers\Admin\PermissionController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:permissions.create
+GET|HEAD	admin/permissions/{permission}/edit	permissions.edit	App\Http\Controllers\Admin\PermissionController@edit	method	method	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:permissions.edit
+DELETE	admin/permissions/{permission}	permissions.destroy	App\Http\Controllers\Admin\PermissionController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:permissions.destroy
+GET|HEAD	admin/phones/{id}/get/{model}	phones.get	App\Http\Controllers\Admin\PhoneController@getBy	ok	ok	0		web,web,auth,admin_user,company,current_company
+POST	admin/phones/store	phones.store	App\Http\Controllers\Admin\PhoneController@store	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/phones/{phone}/edit	phones.edit	App\Http\Controllers\Admin\PhoneController@edit	method	method	0		web,web,auth,admin_user,company,current_company
+PUT	admin/phones/{phone}	phones.update	App\Http\Controllers\Admin\PhoneController@update	ok	ok	0		web,web,auth,admin_user,company,current_company
+DELETE	admin/phones/{phone}	phones.destroy	App\Http\Controllers\Admin\PhoneController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company
+POST	admin/phones/primary	phones.primary	App\Http\Controllers\Admin\PhoneController@primary	ok	ok	0		web,web,auth,admin_user,company,current_company
+POST	admin/phones/verify	phones.verify	App\Http\Controllers\Admin\PhoneController@verify	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/planning	planning.index	App\Http\Controllers\Admin\PlanningController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:planning.index
+GET|HEAD	admin/procedure-patterns	procedure-patterns.index	App\Http\Controllers\Admin\ProcedurePatternController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:procedure-patterns.index
+GET|HEAD	admin/procedures	procedures.index	App\Http\Controllers\Admin\ProcedureController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:procedures.index
+GET|HEAD	admin/product-categories	product-categories.index	App\Http\Controllers\Admin\CategoryController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:products,permission:product-categories.index
+GET|HEAD	admin/product-docs	product-docs.index	App\Http\Controllers\Admin\ProductDocController@index	method	method	0		web,web,auth,admin_user,company,current_company,module_setted:products
+GET|HEAD	admin/product-docs/{product}/show	product-docs.show	App\Http\Controllers\Admin\ProductDocController@show	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:products
+GET|HEAD	admin/product-patterns	product-patterns.index	App\Http\Controllers\Admin\ProductPatternController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:products,permission:product-patterns.index
+GET|HEAD	admin/product-patterns/filtered-data	product-patterns.filtered-data	App\Http\Controllers\Admin\ProductPatternController@filteredData	ok	ok	4	200	web,web,auth,admin_user,company,current_company,module_setted:products,permission:product-patterns.index
+GET|HEAD	admin/product-patterns/create	product-patterns.create	App\Http\Controllers\Admin\ProductPatternController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:products,permission:product-patterns.create
+POST	admin/product-patterns/store	product-patterns.store	App\Http\Controllers\Admin\ProductPatternController@store	ok	ok	3	302,422	web,web,auth,admin_user,company,current_company,module_setted:products,permission:product-patterns.create
+GET|HEAD	admin/product-patterns/{pattern}/edit	product-patterns.edit	App\Http\Controllers\Admin\ProductPatternController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:products,permission:product-patterns.edit
+PUT	admin/product-patterns/{pattern}	product-patterns.update	App\Http\Controllers\Admin\ProductPatternController@update	ok	ok	1	302	web,web,auth,admin_user,company,current_company,module_setted:products,permission:product-patterns.update
+DELETE	admin/product-patterns/{pattern}	product-patterns.destroy	App\Http\Controllers\Admin\ProductPatternController@destroy	ok	ok	2	302,403	web,web,auth,admin_user,company,current_company,module_setted:products,permission:product-patterns.destroy
+POST	admin/product-patterns/status	product-patterns.status	App\Http\Controllers\Admin\ProductPatternController@status	ok	ok	1	404	web,web,auth,admin_user,company,current_company,module_setted:products,permission:product-patterns.edit
+GET|HEAD	admin/products	products.index	App\Http\Controllers\Admin\ProductController@index	ok	ok	1	302	web,web,auth,admin_user,company,current_company,module_setted:products,permission:products.index
+GET|HEAD	admin/products/filtered-data	products.filtered-data	App\Http\Controllers\Admin\ProductController@filteredData	ok	ok	3	200,403	web,web,auth,admin_user,company,current_company,module_setted:products,permission:products.index
+GET|HEAD	admin/products/create	products.create	App\Http\Controllers\Admin\ProductController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:products,permission:products.create
+POST	admin/products/store	products.store	App\Http\Controllers\Admin\ProductController@store	ok	ok	1	302	web,web,auth,admin_user,company,current_company,module_setted:products,permission:products.create
+GET|HEAD	admin/products/{product}/show	products.show	App\Http\Controllers\Admin\ProductController@show	ok	ok	4	200,403,404	web,web,auth,admin_user,company,current_company,module_setted:products,permission:products.index
+GET|HEAD	admin/products/{product}/edit	products.edit	App\Http\Controllers\Admin\ProductController@edit	ok	ok	1	404	web,web,auth,admin_user,company,current_company,module_setted:products,permission:products.edit
+PUT	admin/products/{product}	products.update	App\Http\Controllers\Admin\ProductController@update	ok	nueva	5	302,403,404,422	web,web,auth,admin_user,company,current_company,module_setted:products,permission:products.update
+DELETE	admin/products/{product}	products.destroy	App\Http\Controllers\Admin\ProductController@destroy	ok	ok	2	302,404	web,web,auth,admin_user,company,current_company,module_setted:products,permission:products.destroy
+POST	admin/products/status	products.status	App\Http\Controllers\Admin\ProductController@status	ok	ok	2	200,404	web,web,auth,admin_user,company,current_company,module_setted:products,permission:products.edit
+GET|HEAD	admin/project-categories	project-categories.index	App\Http\Controllers\Admin\CategoryController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:project-categories.index
+GET|HEAD	admin/project-patterns	project-patterns.index	App\Http\Controllers\Admin\ProjectPatternController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:project-patterns.index
+GET|HEAD	admin/projects	projects.index	App\Http\Controllers\Admin\ProjectController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:projects.index
+GET|HEAD	admin/protocols	protocols.index	App\Http\Controllers\Admin\ProtocolController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:protocols.index
+GET|HEAD	admin/providers	providers.index	App\Http\Controllers\Admin\CustomerProviderController@providers	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:providers.index
+GET|HEAD	admin/providers/filtered-data	providers.filtered-data	App\Http\Controllers\Admin\CustomerProviderController@filteredDataProviders	ok	ok	3	200	web,web,auth,admin_user,company,current_company,permission:providers.index
+GET|HEAD	admin/providers/create	providers.create	App\Http\Controllers\Admin\CustomerProviderController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:providers.create
+GET|HEAD	admin/providers/import	providers.import	App\Http\Controllers\Admin\CustomerProviderController@import	method	method	0		web,web,auth,admin_user,company,current_company,permission:providers.create
+POST	admin/providers	providers.store	App\Http\Controllers\Admin\CustomerProviderController@storeProvider	ok	ok	2	302	web,web,auth,admin_user,company,current_company,permission:providers.create
+GET|HEAD	admin/providers/{provider}	providers.showProvider	App\Http\Controllers\Admin\CustomerProviderController@show	method	method	0		web,web,auth,admin_user,company,current_company,permission:providers.show
+GET|HEAD	admin/providers/{provider}/edit/{tab?}	providers.edit	App\Http\Controllers\Admin\CustomerProviderController@editProvider	ok	ok	3	200,404	web,web,auth,admin_user,company,current_company,permission:providers.edit
+PUT	admin/providers/{relation}	providers.update	App\Http\Controllers\Admin\CustomerProviderController@update	method	method	0		web,web,auth,admin_user,company,current_company,permission:providers.update
+DELETE	admin/providers/{relation}	providers.destroy	App\Http\Controllers\Admin\CustomerProviderController@destroy	ok	ok	3	302,403	web,web,auth,admin_user,company,current_company,permission:providers.destroy
+POST	admin/providers/status	providers.status	App\Http\Controllers\Admin\CustomerProviderController@status	ok	ok	1	200	web,web,auth,admin_user,company,current_company,permission:providers.edit
+GET|HEAD	admin/provinces/{country}	provinces.index	App\Http\Controllers\Admin\ProvinceController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:provinces.index
+GET|HEAD	admin/provinces/filtered-data/{country}	provinces.filtered-data	App\Http\Controllers\Admin\ProvinceController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:provinces.index
+GET|HEAD	admin/provinces/{country}/create	provinces.create	App\Http\Controllers\Admin\ProvinceController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:provinces.create
+POST	admin/provinces	provinces.store	App\Http\Controllers\Admin\ProvinceController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:provinces.create
+GET|HEAD	admin/provinces/{province}/edit	provinces.edit	App\Http\Controllers\Admin\ProvinceController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:provinces.edit
+PUT	admin/provinces/{province}	provinces.update	App\Http\Controllers\Admin\ProvinceController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:provinces.update
+DELETE	admin/provinces/{province}	provinces.destroy	App\Http\Controllers\Admin\ProvinceController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:provinces.destroy
+POST	admin/provinces/status	provinces.status	App\Http\Controllers\Admin\ProvinceController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:provinces.edit
+GET|HEAD	admin/purchase-patterns	purchase-patterns.index	App\Http\Controllers\Admin\PurchasePatternController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:purchase-patterns.index
+GET|HEAD	admin/purchase-products	purchase-products.index	App\Http\Controllers\Admin\PurchaseProductController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:purchase-products.index
+GET|HEAD	admin/receiving	receiving.index	App\Http\Controllers\Admin\ReceivingController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:receiving.index
+GET|HEAD	admin/remittance-patterns	remittance-patterns.index	App\Http\Controllers\Admin\RemittancePatternController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:remittance-patterns.index
+GET|HEAD	admin/remittances	remittances.index	App\Http\Controllers\Admin\RemittanceController@index	method	method	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:remittances.index
+GET|HEAD	admin/roles	roles.index	App\Http\Controllers\Admin\RoleController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:roles.index
+GET|HEAD	admin/roles/filtered-data	roles.filtered-data	App\Http\Controllers\Admin\RoleController@filteredData	ok	ok	6	200,403	web,web,auth,admin_user,company,current_company,module_setted:settings,permission:roles.index
+GET|HEAD	admin/roles/create	roles.create	App\Http\Controllers\Admin\RoleController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:roles.create
+POST	admin/roles	roles.store	App\Http\Controllers\Admin\RoleController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:roles.create
+GET|HEAD	admin/roles/{role}/edit	roles.edit	App\Http\Controllers\Admin\RoleController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:roles.edit
+PUT	admin/roles/{role}/update	roles.update	App\Http\Controllers\Admin\RoleController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:roles.update
+DELETE	admin/roles/{role}	roles.destroy	App\Http\Controllers\Admin\RoleController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:roles.destroy
+POST	admin/roles/{role}/set-permission	roles.set-permission	App\Http\Controllers\Admin\RoleController@setPermission	ok	ok	6	302,403	web,web,auth,admin_user,company,current_company,module_setted:settings,permission:roles.update
+POST	admin/roles/{role}/set-multiple-permissions	roles.set-multiple-permissions	App\Http\Controllers\Admin\RoleController@setMultiplePermissions	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:roles.update
+GET|HEAD	admin/sat	sat.index	App\Http\Controllers\Admin\SatController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:sat.index
+GET|HEAD	admin/sat-patterns	sat-patterns.index	App\Http\Controllers\Admin\SatPatternController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:sat-patterns.index
+GET|HEAD	admin/schedule-event-types	schedule-event-types.index	App\Http\Controllers\Admin\ScheduleEventTypeController@index	method	method	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/schedules	schedules.index	App\Http\Controllers\Admin\ScheduleController@index	ok	ok	1	200	web,web,auth,admin_user,company,current_company,module_setted:schedule,permission:schedules.index
+POST	admin/schedules	schedules.store	App\Http\Controllers\Admin\ScheduleController@store	ok	ok	1	302	web,web,auth,admin_user,company,current_company,module_setted:schedule,permission:schedules.create
+PUT	admin/schedules/{schedule}	schedules.update	App\Http\Controllers\Admin\ScheduleController@update	ok	ok	1	302	web,web,auth,admin_user,company,current_company,module_setted:schedule,permission:schedules.update
+DELETE	admin/schedules/{schedule}	schedules.destroy	App\Http\Controllers\Admin\ScheduleController@destroy	ok	ok	2	302,403	web,web,auth,admin_user,company,current_company,module_setted:schedule,permission:schedules.destroy
+PUT	admin/schedules/{schedule}/authorized-users	schedules.authorized-users.update	App\Http\Controllers\Admin\ScheduleController@updateAuthorizedUsers	ok	ok	7	302,403,422	web,web,auth,admin_user,company,current_company,module_setted:schedule,permission:schedules.update
+GET|HEAD	admin/schedule-events	schedule-events.index	App\Http\Controllers\Admin\ScheduleEventController@index	ok	ok	2	200	web,web,auth,admin_user,company,current_company,module_setted:schedule,permission:schedule-events.index
+POST	admin/schedules/{schedule}/events	schedule-events.store	App\Http\Controllers\Admin\ScheduleEventController@store	ok	ok	6	200,403,422	web,web,auth,admin_user,company,current_company,module_setted:schedule,permission:schedule-events.create
+PUT	admin/schedule-events/{event}	schedule-events.update	App\Http\Controllers\Admin\ScheduleEventController@update	ok	ok	4	200,403,422	web,web,auth,admin_user,company,current_company,module_setted:schedule,permission:schedule-events.update
+DELETE	admin/schedule-events/{event}	schedule-events.destroy	App\Http\Controllers\Admin\ScheduleEventController@destroy	ok	ok	6	200,403	web,web,auth,admin_user,company,current_company,module_setted:schedule,permission:schedule-events.destroy
+GET|HEAD	admin/seats	seats.index	App\Http\Controllers\Admin\SeatController@index	method	method	0		web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:seats.index
+GET|HEAD	admin/shipment-patterns	shipment-patterns.index	App\Http\Controllers\Admin\ShipmentPatternController@index	method	method	0		web,web,auth,admin_user,company,current_company,module_setted:logistics,permission:shipment-patterns.index
+GET|HEAD	admin/shipments	shipments.index	App\Http\Controllers\Admin\ShipmentController@index	method	method	0		web,web,auth,admin_user,company,current_company,module_setted:logistics,permission:shipments.index
+GET|HEAD	admin/logistics/intake-identity	logistics.intake-identity	App\Http\Controllers\Admin\CustodyIntakeIdentityController@index	ok	ok	1	200	web,web,auth,admin_user,company,current_company,module_setted:logistics
+POST	admin/logistics/intake-identity/search	logistics.intake-identity.search	App\Http\Controllers\Admin\CustodyIntakeIdentityController@search	ok	ok	1	200	web,web,auth,admin_user,company,current_company,module_setted:logistics
+POST	admin/logistics/intake-identity/ensure	logistics.intake-identity.ensure	App\Http\Controllers\Admin\CustodyIntakeIdentityController@ensure	ok	ok	4	302	web,web,auth,admin_user,company,current_company,module_setted:logistics
+POST	admin/logistics/intake-identity/store	logistics.intake-identity.store	App\Http\Controllers\Admin\CustodyIntakeIdentityController@store	ok	ok	2	302	web,web,auth,admin_user,company,current_company,module_setted:logistics
+GET|HEAD	admin/staff-pick	staff-pick.index	App\Http\Controllers\Admin\StaffPickController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:staff-pick.index
+GET|HEAD	admin/stock-movements	stock-movements.index	App\Http\Controllers\Admin\StockMovementController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:stocks,permission:stock-movements.index
+GET|HEAD	admin/stock-movements/filtered-data	stock-movements.filtered-data	App\Http\Controllers\Admin\StockMovementController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:stocks,permission:stock-movements.index
+GET|HEAD	admin/stock-movements/create	stock-movements.create	App\Http\Controllers\Admin\StockMovementController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:stocks,permission:stock-movements.create
+POST	admin/stock-movements/store	stock-movements.store	App\Http\Controllers\Admin\StockMovementController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:stocks,permission:stock-movements.create
+GET|HEAD	admin/stock-movements/{movement}/edit	stock-movements.edit	App\Http\Controllers\Admin\StockMovementController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:stocks,permission:stock-movements.edit
+PUT	admin/stock-movements/{movement}/update	stock-movements.update	App\Http\Controllers\Admin\StockMovementController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:stocks,permission:stock-movements.update
+DELETE	admin/stock-movements/{movement}	stock-movements.destroy	App\Http\Controllers\Admin\StockMovementController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:stocks,permission:stock-movements.destroy
+POST	admin/stock-movements/status	stock-movements.status	App\Http\Controllers\Admin\StockMovementController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:stocks,permission:stock-movements.edit
+GET|HEAD	admin/stocks	stocks.index	App\Http\Controllers\Admin\StockController@index	method	method	0		web,web,auth,admin_user,company,current_company,module_setted:stocks,permission:stocks.index
+GET|HEAD	admin/stores	stores.index	App\Http\Controllers\Admin\StoreController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:stores.index
+GET|HEAD	admin/teams	teams.index	App\Http\Controllers\Admin\TeamController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:teams.index
+GET|HEAD	admin/towns/{province}	towns.index	App\Http\Controllers\Admin\TownController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:towns.index
+GET|HEAD	admin/towns/filtered-data/{province}	towns.filtered-data	App\Http\Controllers\Admin\TownController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:towns.index
+GET|HEAD	admin/towns/{province}/create	towns.create	App\Http\Controllers\Admin\TownController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:towns.create
+POST	admin/towns	towns.store	App\Http\Controllers\Admin\TownController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:towns.create
+GET|HEAD	admin/towns/{town}/edit	towns.edit	App\Http\Controllers\Admin\TownController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:towns.edit
+PUT	admin/towns/{town}	towns.update	App\Http\Controllers\Admin\TownController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:towns.update
+DELETE	admin/towns/{town}	towns.destroy	App\Http\Controllers\Admin\TownController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:towns.destroy
+POST	admin/towns/status	towns.status	App\Http\Controllers\Admin\TownController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:settings,permission:towns.edit
+GET|HEAD	admin/units	units.index	App\Http\Controllers\Admin\UnitController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:units.index
+GET|HEAD	admin/units/filtered-data	units.filtered-data	App\Http\Controllers\Admin\UnitController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:units.index
+GET|HEAD	admin/units/create	units.create	App\Http\Controllers\Admin\UnitController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:units.create
+POST	admin/units/store	units.store	App\Http\Controllers\Admin\UnitController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:units.create
+GET|HEAD	admin/units/{unit}/edit	units.edit	App\Http\Controllers\Admin\UnitController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:units.edit
+PUT	admin/units/{unit}/update	units.update	App\Http\Controllers\Admin\UnitController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:units.update
+DELETE	admin/units/{unit}	units.destroy	App\Http\Controllers\Admin\UnitController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:units.destroy
+POST	admin/units/status	units.status	App\Http\Controllers\Admin\UnitController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:units.edit
+POST	admin/user-addresses	user-addresses.store	App\Http\Controllers\Admin\UserAddressController@store	ok	ok	0		web,web,auth,admin_user,company,current_company
+PUT	admin/user-addresses/{address}	user-addresses.update	App\Http\Controllers\Admin\UserAddressController@update	ok	ok	0		web,web,auth,admin_user,company,current_company
+DELETE	admin/user-addresses/{address}	user-addresses.destroy	App\Http\Controllers\Admin\UserAddressController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company
+POST	admin/user-addresses/primary	user-addresses.primary	App\Http\Controllers\Admin\UserAddressController@primary	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/column-preferences	column-preferences.index	App\Http\Controllers\Admin\UserColumnPreferenceController@index	ok	ok	0		web,web,auth,admin_user,company,current_company
+POST	admin/column-preferences	column-preferences.store	App\Http\Controllers\Admin\UserColumnPreferenceController@store	ok	ok	0		web,web,auth,admin_user,company,current_company
+DELETE	admin/user-companies/{user}/signature	user-companies.signature.delete	App\Http\Controllers\Admin\UserCompanyController@deleteSignature	method	method	0		web,web,auth,admin_user,company,current_company,permission:user-companies.edit
+DELETE	admin/user-companies/{uc}/destroy	user-companies.destroy	App\Http\Controllers\Admin\UserCompanyController@destroy	ok	ok	1	303	web,web,auth,admin_user,company,current_company,permission:user-companies.edit
+GET|HEAD	admin/user-emails/{user}	user-emails.get	App\Http\Controllers\Admin\UserEmailController@index	ok	ok	0		web,web,auth,admin_user,company,current_company
+POST	admin/user-emails	user-emails.store	App\Http\Controllers\Admin\UserEmailController@store	ok	ok	0		web,web,auth,admin_user,company,current_company
+PUT	admin/user-emails/{email}	user-emails.update	App\Http\Controllers\Admin\UserEmailController@update	ok	ok	0		web,web,auth,admin_user,company,current_company
+DELETE	admin/user-emails/{email}	user-emails.destroy	App\Http\Controllers\Admin\UserEmailController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company
+POST	admin/user-images/store	user-images.store	App\Http\Controllers\Admin\UserImageController@store	ok	ok	0		web,web,auth,admin_user,company,current_company
+DELETE	admin/user-images/{image}	user-images.delete	App\Http\Controllers\Admin\UserImageController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company
+POST	admin/user-images/set-featured	user-images.set-featured	App\Http\Controllers\Admin\UserImageController@setFeatured	ok	ok	0		web,web,auth,admin_user,company,current_company
+POST	admin/user-notes/store	user-notes.store	App\Http\Controllers\Admin\UserNoteController@store	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/user-notes/{user}/show	user-notes.show	App\Http\Controllers\Admin\UserNoteController@show	ok	ok	0		web,web,auth,admin_user,company,current_company
+PUT	admin/user-notes/{note}/reminder	user-notes.update-reminder	App\Http\Controllers\Admin\UserNoteController@updateReminder	ok	ok	0		web,web,auth,admin_user,company,current_company
+PUT	admin/user-notes/{note}	user-notes.update	App\Http\Controllers\Admin\UserNoteController@update	ok	ok	0		web,web,auth,admin_user,company,current_company
+PUT	admin/user-notes/{note}/relevance	user-notes.update-relevance	App\Http\Controllers\Admin\UserNoteController@updateRelevance	ok	ok	0		web,web,auth,admin_user,company,current_company
+PUT	admin/user-notes/{note}/pin	user-notes.toggle-pin	App\Http\Controllers\Admin\UserNoteController@togglePin	ok	ok	0		web,web,auth,admin_user,company,current_company
+PUT	admin/user-notes/{note}/archive	user-notes.toggle-archive	App\Http\Controllers\Admin\UserNoteController@toggleArchive	ok	ok	0		web,web,auth,admin_user,company,current_company
+DELETE	admin/user-notes/{note}	user-notes.destroy	App\Http\Controllers\Admin\UserNoteController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/user-notes/owner-reminders	user-notes.owner-reminders	App\Http\Controllers\Admin\UserNoteController@ownerReminders	ok	ok	0		web,web,auth,admin_user,company,current_company
+POST	admin/user-preferences/store	user-preferences.store	App\Http\Controllers\Admin\UserPreferenceController@store	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/user-preferences/destroy/{preference}	user-preferences.destroy	App\Http\Controllers\Admin\UserPreferenceController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/users/{company_id?}	users.index	App\Http\Controllers\Admin\UserController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:users.index
+GET|HEAD	admin/users/filtered-data	users.filtered-data	App\Http\Controllers\Admin\UserController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:users.index
+GET|HEAD	admin/users/contacts	users.contacts	App\Http\Controllers\Admin\UserController@contacts	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:users.index
+GET|HEAD	admin/users/contacts-filtered-data	users.contacts-filtered-data	App\Http\Controllers\Admin\UserController@contactsFilteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:users.index
+GET|HEAD	admin/users/create	users.create	App\Http\Controllers\Admin\UserController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:users.create
+POST	admin/users/store	users.store	App\Http\Controllers\Admin\UserController@store	ok	ok	13	302,403,422	web,web,auth,admin_user,company,current_company,permission:users.create
+GET|HEAD	admin/users/{user}/show	users.show	App\Http\Controllers\Admin\UserController@show	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/users/{user}/edit/{profile?}	users.edit	App\Http\Controllers\Admin\UserController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:users.edit
+PUT	admin/users/{user}	users.update	App\Http\Controllers\Admin\UserController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:users.update
+DELETE	admin/users/{user}	users.destroy	App\Http\Controllers\Admin\UserController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:users.destroy
+POST	admin/users/status	users.status	App\Http\Controllers\Admin\UserController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:users.edit
+DELETE	admin/users/{user}/signature	users.signature.delete	App\Http\Controllers\Admin\UserController@deleteSignature	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:users.edit
+PUT	admin/users/{user}/update-pwd	users.pwd-update	App\Http\Controllers\Admin\UserController@updatePwd	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:users.edit
+GET|HEAD	admin/users/search	users.search	App\Http\Controllers\Admin\UserController@search	ok	ok	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/users-categories	users.categories	App\Http\Controllers\Admin\UserController@categories	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:users.index
+GET|HEAD	admin/users-categories/search	users.categories.search	App\Http\Controllers\Admin\UserController@usersByCategorySearch	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:users.index
+GET|HEAD	admin/profile	profile.edit	App\Http\Controllers\Admin\UserController@editProfile	ok	ok	1	302	web,web,auth,admin_user,company,current_company,permission:users.edit
+GET|HEAD	admin/vehicles	vehicles.index	App\Http\Controllers\Admin\VehicleController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:vehicles.index
+GET|HEAD	admin/work-order-patterns	work-order-patterns.index	App\Http\Controllers\Admin\WorkOrderPatternController@index	method	method	0		web,web,auth,admin_user,company,current_company,permission:work-order-patterns.index
+GET|HEAD	admin/work-orders	work-orders.index	App\Http\Controllers\Admin\WorkOrderController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,permission:work-orders.index
+GET|HEAD	admin/workplaces/{company_id?}	workplaces.index	App\Http\Controllers\Admin\WorkplaceController@index	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:workplaces.index
+GET|HEAD	admin/workplaces/filtered-data/{company?}	workplaces.filtered-data	App\Http\Controllers\Admin\WorkplaceController@filteredData	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:workplaces.index
+GET|HEAD	admin/workplaces/create/{company_id?}	workplaces.create	App\Http\Controllers\Admin\WorkplaceController@create	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:workplaces.create
+POST	admin/workplaces/store	workplaces.store	App\Http\Controllers\Admin\WorkplaceController@store	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:workplaces.create
+GET|HEAD	admin/workplaces/{workplace}/edit	workplaces.edit	App\Http\Controllers\Admin\WorkplaceController@edit	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:workplaces.edit
+PUT	admin/workplaces/{workplace}/update	workplaces.update	App\Http\Controllers\Admin\WorkplaceController@update	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:workplaces.update
+DELETE	admin/workplaces/{workplace}	workplaces.destroy	App\Http\Controllers\Admin\WorkplaceController@destroy	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:workplaces.destroy
+DELETE	admin/workplaces/{workplace}/logo	workplaces.logo.delete	App\Http\Controllers\Admin\WorkplaceController@deleteLogo	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:workplaces.edit
+POST	admin/workplaces/status	workplaces.status	App\Http\Controllers\Admin\WorkplaceController@status	ok	ok	0		web,web,auth,admin_user,company,current_company,module_setted:companies,permission:workplaces.edit
+GET|HEAD	admin/test1	test1.index	App\Http\Controllers\Admin\WorkplaceController@test	method	method	0		web,web,auth,admin_user,company,current_company
+GET|HEAD	admin/companies/refresh-session	companies.refresh-session	App\Http\Controllers\Admin\CompanyController@refreshSession	ok	ok	3	302	web,auth,verified,admin_user
+GET|HEAD	admin/companies/select	companies.select-form	App\Http\Controllers\Admin\CompanyController@select	method	method	0		web,auth,verified,admin_user
+GET|HEAD	register	register	App\Http\Controllers\Auth\RegisteredUserController@create	ok	ok	1	302	web,guest
+POST	register		App\Http\Controllers\Auth\RegisteredUserController@store	ok	ok	1	302	web,guest
+GET|HEAD	forgot-password	password.request	App\Http\Controllers\Auth\PasswordResetLinkController@create	ok	ok	1	200	web,guest
+POST	forgot-password	password.email	App\Http\Controllers\Auth\PasswordResetLinkController@store	ok	ok	3	302	web,guest
+GET|HEAD	reset-password/{token}	password.reset	App\Http\Controllers\Auth\NewPasswordController@create	ok	ok	1	200	web,guest
+POST	reset-password	password.store	App\Http\Controllers\Auth\NewPasswordController@store	ok	ok	1	302	web,guest
+GET|HEAD	verify-email	verification.notice	App\Http\Controllers\Auth\EmailVerificationPromptController	ok	ok	1	200	web,auth
+GET|HEAD	verify-email/{id}/{hash}	verification.verify	App\Http\Controllers\Auth\VerifyEmailController	ok	ok	1	403	web,auth,signed,throttle:6,1
+POST	email/verification-notification	verification.send	App\Http\Controllers\Auth\EmailVerificationNotificationController@store	ok	ok	0		web,auth,throttle:6,1
+GET|HEAD	confirm-password	password.confirm	App\Http\Controllers\Auth\ConfirmablePasswordController@show	ok	ok	1	200	web,auth
+POST	confirm-password		App\Http\Controllers\Auth\ConfirmablePasswordController@store	ok	ok	2	302	web,auth
+PUT	password	password.update	App\Http\Controllers\Auth\PasswordController@update	ok	ok	2	302	web,auth
+POST	logout	logout	App\Http\Controllers\Auth\AuthenticatedSessionController@destroy	ok	ok	4	302	web,auth
