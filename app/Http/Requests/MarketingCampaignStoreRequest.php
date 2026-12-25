@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Requests;
+use Illuminate\Validation\Rule;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -25,6 +26,10 @@ class MarketingCampaignStoreRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
+            'owner_id' => ['nullable', 'integer', Rule::exists('user_companies', 'user_id')
+                ->where('company_id', session('currentCompany'))->withoutTrashed()],
+            'cost_center_id' => ['nullable', 'integer', Rule::exists('cost_centers', 'id')
+                ->where('company_id', session('currentCompany'))->withoutTrashed()],
         ];
     }
 

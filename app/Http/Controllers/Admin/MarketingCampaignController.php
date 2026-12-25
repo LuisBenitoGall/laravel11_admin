@@ -227,6 +227,7 @@ class MarketingCampaignController extends Controller
         $owners = User::select('users.id', 'users.name', 'users.surname')
         ->join('user_companies', 'users.id', '=', 'user_companies.user_id')
         ->where('user_companies.company_id', $currentCompanyId)
+        ->whereNull('user_companies.deleted_at')
         ->where('users.status', 1)
         ->orderBy('users.name', 'ASC')
         ->get();
@@ -337,6 +338,7 @@ class MarketingCampaignController extends Controller
         $owners = User::select('users.id', 'users.name', 'users.surname')
         ->join('user_companies', 'users.id', '=', 'user_companies.user_id')
         ->where('user_companies.company_id', $campaign->company_id)
+        ->whereNull('user_companies.deleted_at')
         ->where('users.status', 1)
         ->orderBy('users.name', 'ASC')
         ->get();
@@ -472,12 +474,14 @@ class MarketingCampaignController extends Controller
     public function listsFilteredData(Request $request, MarketingCampaign $campaign){
         $perPage = $request->input('per_page', config('constants.RECORDS_PER_PAGE_DEFAULT_'));
 
-        $query = MarketingList::whereIn('id', function ($sub) use ($campaign) {
-            $sub->select('marketing_list_id')
-                ->from('marketing_campaign_lists')
-                ->where('marketing_campaign_id', $campaign->id)
-                ->whereNull('deleted_at');
-        });
+        $query = MarketingList::where('company_id', $campaign->company_id)
+            ->whereIn('id', function ($sub) use ($campaign) {
+                $sub->select('marketing_list_id')
+                    ->from('marketing_campaign_lists')
+                    ->where('company_id', $campaign->company_id)
+                    ->where('marketing_campaign_id', $campaign->id)
+                    ->whereNull('deleted_at');
+            });
 
         if ($request->filled('name')) {
             $query->where('name', 'like', '%' . $request->input('name') . '%');

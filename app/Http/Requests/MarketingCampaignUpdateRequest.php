@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Requests;
+use Illuminate\Validation\Rule;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -24,7 +25,8 @@ class MarketingCampaignUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'owner_id'        => 'nullable|exists:users,id',
+            'owner_id' => ['nullable', 'integer', Rule::exists('user_companies', 'user_id')
+                ->where('company_id', session('currentCompany'))->withoutTrashed()],
             'name'            => 'required|string|max:255',
             'campaign_code'   => 'nullable|string|max:255',
             'campaign_type'   => 'nullable|string|max:50',
@@ -35,7 +37,8 @@ class MarketingCampaignUpdateRequest extends FormRequest
             'promote_code'    => 'nullable|string|max:255',
             'start_at'        => 'nullable|date',
             'finish_at'       => 'nullable|date|after_or_equal:start_at',
-            'cost_center_id'  => 'nullable|exists:cost_centers,id',
+            'cost_center_id' => ['nullable', 'integer', Rule::exists('cost_centers', 'id')
+                ->where('company_id', session('currentCompany'))->withoutTrashed()],
             'status'          => 'nullable|integer|min:0|max:9',
             'is_quick'        => 'nullable|boolean',
             'action'          => 'nullable|string|max:255',

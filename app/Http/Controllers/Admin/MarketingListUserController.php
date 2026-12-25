@@ -199,6 +199,9 @@ class MarketingListUserController extends Controller
         )->findOrFail($marketing_list_user_id);
 
         $link->delete();
+        MarketingList::whereKey($link->marketing_list_id)->update([
+            'members_count' => MarketingListUser::countForList($link->marketing_list_id),
+        ]);
 
         return back()->with('msg', __('miembro_eliminado'));
     }

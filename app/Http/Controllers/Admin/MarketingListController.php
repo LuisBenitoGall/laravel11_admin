@@ -575,7 +575,9 @@ class MarketingListController extends Controller
                 'users.email',
                 // aquí viene del CRM, no de users:
                 DB::raw('MIN(cc.position) AS position'),
-                DB::raw("GROUP_CONCAT(DISTINCT CONCAT(ca.id, CHAR(1), ca.name) ORDER BY ca.name SEPARATOR '\x1e') AS accounts_raw"),
+                DB::raw(DB::getDriverName() === 'sqlite'
+                    ? "GROUP_CONCAT(ca.id || CHAR(1) || ca.name, CHAR(30) ORDER BY ca.name) AS accounts_raw"
+                    : "GROUP_CONCAT(DISTINCT CONCAT(ca.id, CHAR(1), ca.name) ORDER BY ca.name SEPARATOR '\x1e') AS accounts_raw"),
                 'marketing_list_users.id AS mlu_id',
                 'marketing_list_users.observations',
                 'marketing_list_users.status AS mlu_status',
@@ -583,14 +585,19 @@ class MarketingListController extends Controller
                 'user_companies.company_id'
             )
             ->join('marketing_list_users', 'users.id', '=', 'marketing_list_users.user_id')
-            ->leftJoin('user_companies', 'users.id', '=', 'user_companies.user_id')
+            ->leftJoin('user_companies', function ($j) use ($companyId) {
+                $j->on('users.id', '=', 'user_companies.user_id')
+                  ->where('user_companies.company_id', $companyId)
+                  ->whereNull('user_companies.deleted_at');
+            })
             ->leftJoin('crm_contacts AS cc', function ($j) use ($companyId) {
                 $j->on('cc.user_id', '=', 'users.id')
                   ->where('cc.company_id', '=', $companyId)
                   ->whereNull('cc.deleted_at');
             })
-            ->leftJoin('crm_accounts AS ca', function ($j) {
+            ->leftJoin('crm_accounts AS ca', function ($j) use ($companyId) {
                 $j->on('ca.id', '=', 'cc.crm_account_id')
+                  ->where('ca.company_id', $companyId)
                   ->whereNull('ca.deleted_at');
             })
             ->where('marketing_list_users.marketing_list_id', $list->id)
@@ -773,10 +780,10 @@ class MarketingListController extends Controller
                     foreach (explode("\x1e", $raw) as $item) {
                         $parts = explode("\x01", $item, 2);
                         if (count($parts) === 2) {
-                            $accounts[] = ['id' => (int) $parts[0], 'name' => $parts[1]];
+                            $accounts[(int) $parts[0]] = ['id' => (int) $parts[0], 'name' => $parts[1]];
                         }
                     }
-                    return $accounts;
+                    return array_values($accounts);
                 })(),
                 'created_at'    => Carbon::parse($u->created_at)->format($locale[4]),
                 'email'         => $u->email,
