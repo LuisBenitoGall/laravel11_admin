@@ -26,7 +26,7 @@ class ScheduleEventPolicy
             return false;
         }
 
-        return $user->can('schedule_events.index');
+        return $user->can('schedule-events.index');
     }
 
     public function view(User $user, ScheduleEvent $event): bool
@@ -35,7 +35,7 @@ class ScheduleEventPolicy
             return false;
         }
 
-        if (!$user->can('schedule_events.show')) {
+        if (!$user->can('schedule-events.show')) {
             return false;
         }
 
@@ -52,7 +52,7 @@ class ScheduleEventPolicy
             return false;
         }
 
-        if (!$user->can('schedule_events.create')) {
+        if (!$user->can('schedule-events.create')) {
             return false;
         }
 
@@ -65,7 +65,7 @@ class ScheduleEventPolicy
             return false;
         }
 
-        if (!$user->can('schedule_events.update')) {
+        if (!$user->can('schedule-events.update')) {
             return false;
         }
 
@@ -83,7 +83,7 @@ class ScheduleEventPolicy
             return false;
         }
 
-        if (!$user->can('schedule_events.destroy')) {
+        if (!$user->can('schedule-events.destroy')) {
             return false;
         }
 

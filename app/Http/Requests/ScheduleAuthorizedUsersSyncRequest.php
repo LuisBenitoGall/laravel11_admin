@@ -23,14 +23,14 @@ class ScheduleAuthorizedUsersSyncRequest extends FormRequest
         $currentCompanyId = app(CompanyContext::class)->id() ?? session('currentCompany', 0);
 
         return [
-            'authorized_users' => ['required', 'array'],
+            'authorized_users' => ['present', 'array'],
             'authorized_users.*.user_id' => [
                 'required',
                 'integer',
                 'exists:users,id',
                 // Validar que el usuario pertenece a la empresa actual
                 Rule::exists('user_companies', 'user_id')
-                    ->where('company_id', $currentCompanyId),
+                    ->where('company_id', $currentCompanyId)->withoutTrashed(),
             ],
             'authorized_users.*.role' => [
                 'required',
@@ -48,7 +48,7 @@ class ScheduleAuthorizedUsersSyncRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'authorized_users.required' => __('campo_requerido'),
+            'authorized_users.present' => __('campo_requerido'),
             'authorized_users.*.user_id.required' => __('campo_requerido'),
             'authorized_users.*.user_id.exists' => __('usuario_no_existe'),
             'authorized_users.*.role.required' => __('campo_requerido'),

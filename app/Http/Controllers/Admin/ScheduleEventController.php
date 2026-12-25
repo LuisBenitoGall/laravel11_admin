@@ -168,7 +168,9 @@ class ScheduleEventController extends Controller
 
         $event->delete();
 
-        if ($googleEventId && $googleCalendarId) {
+        if ($googleEventId && $googleCalendarId
+            && $event->schedule?->google_calendar_id === $googleCalendarId
+            && (int) $event->schedule->company_id === (int) $companyId) {
             $integration = GoogleCalendarIntegration::query()
                 ->where('user_id', $request->user()->id)
                 ->where('company_id', $companyId)

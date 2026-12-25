@@ -147,6 +147,7 @@ export default function Index({
     // --- Google Calendar Integration (modal + toggle) ---
     const [showGoogleCalendarModal, setShowGoogleCalendarModal] = useState(false);
     const [googleCalendarLoading, setGoogleCalendarLoading] = useState(false);
+    const [syncIncomplete, setSyncIncomplete] = useState(false);
     const [googleCalendarSyncLoading, setGoogleCalendarSyncLoading] = useState(false);
     const [googleCalendarConnected, setGoogleCalendarConnected] = useState(false);
     const [googleCalendarEmail, setGoogleCalendarEmail] = useState('');
@@ -273,6 +274,7 @@ export default function Index({
 
     // Abrir modal de conexión a Google Calendar
     const handleConnectGoogleCalendar = async () => {
+        setSyncIncomplete(false);
         setShowGoogleCalendarModal(true);
         await fetchGoogleCalendarStatus();
     };
@@ -332,6 +334,7 @@ export default function Index({
         const url = (typeof route === 'function')
             ? route('admin.integrations.google.sync')
             : '/admin/integrations/google/sync';
+        setSyncIncomplete(false);
         setGoogleCalendarSyncLoading(true);
         try {
             await axios.post(url);
@@ -340,7 +343,7 @@ export default function Index({
                 fetchEvents(calendarApi.view.activeStart, calendarApi.view.activeEnd);
             }
         } catch (e) {
-            console.error('Error sincronizando con Google Calendar:', e);
+            setSyncIncomplete(true);
         } finally {
             setGoogleCalendarSyncLoading(false);
         }
@@ -790,6 +793,11 @@ export default function Index({
                             : (__('google_no_conectado') || 'No hay conexión activa con Google Calendar')}
                     </div>
 
+                    {syncIncomplete && (
+                        <div className="alert alert-warning mx-0" role="alert">
+                            {__('google_sync_incomplete')}
+                        </div>
+                    )}
                     {googleCalendarLastSync && (
                         <div className="text-muted small">
                             {__('ultima_sync') || 'Última sincronización'}: {googleCalendarLastSync}

@@ -45,7 +45,7 @@ class GoogleCalendarService
         ]);
 
         if (! $response->successful()) {
-            throw new \RuntimeException('Google Calendar: no se pudo refrescar el token. ' . $response->body());
+            throw new \RuntimeException('Google Calendar: no se pudo refrescar el token. ' . $response->status());
         }
 
         $data = $response->json();
@@ -73,7 +73,7 @@ class GoogleCalendarService
         ]);
 
         if (! $response->successful()) {
-            throw new \RuntimeException('Google Calendar list events failed: ' . $response->body());
+            throw new \RuntimeException('Google Calendar list events failed: ' . $response->status());
         }
 
         $data = $response->json();
@@ -92,7 +92,7 @@ class GoogleCalendarService
         $response = Http::withToken($token)->post($url, $eventData);
 
         if (! $response->successful()) {
-            throw new \RuntimeException('Google Calendar create event failed: ' . $response->body());
+            throw new \RuntimeException('Google Calendar create event failed: ' . $response->status());
         }
 
         $data = $response->json();
@@ -111,7 +111,7 @@ class GoogleCalendarService
         $response = Http::withToken($token)->put($url, $eventData);
 
         if (! $response->successful()) {
-            throw new \RuntimeException('Google Calendar update event failed: ' . $response->body());
+            throw new \RuntimeException('Google Calendar update event failed: ' . $response->status());
         }
     }
 
@@ -125,7 +125,7 @@ class GoogleCalendarService
         $response = Http::withToken($token)->delete($url);
 
         if (! $response->successful() && $response->status() !== 404) {
-            throw new \RuntimeException('Google Calendar delete event failed: ' . $response->body());
+            throw new \RuntimeException('Google Calendar delete event failed: ' . $response->status());
         }
     }
 

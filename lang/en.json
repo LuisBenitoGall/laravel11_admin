@@ -1,4 +1,5 @@
 {
+    "google_sync_incomplete": "Sync incomplete. Some events could not be synced. The last successful sync date has been preserved.",
     "acciones": "Actions",
     "aceptar": "Accept",
     "activa": "Active",

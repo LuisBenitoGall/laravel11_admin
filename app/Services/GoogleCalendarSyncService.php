@@ -6,7 +6,6 @@ use App\Models\GoogleCalendarIntegration;
 use App\Models\Schedule;
 use App\Models\ScheduleEvent;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class GoogleCalendarSyncService
 {
@@ -23,97 +22,120 @@ class GoogleCalendarSyncService
      * @param Carbon $timeMin
      * @param Carbon $timeMax
      */
-    public function sync(int $companyId, int $userId, Carbon $timeMin, Carbon $timeMax): void
+    public function sync(int $companyId, int $userId, Carbon $timeMin, Carbon $timeMax): bool
     {
-        $calendarService = new GoogleCalendarService($this->integration);
-        $timeMinStr = $timeMin->toRfc3339String();
-        $timeMaxStr = $timeMax->toRfc3339String();
+        if (!$this->integration->is_enabled || (int) $this->integration->user_id !== $userId
+            || (int) $this->integration->company_id !== $companyId) {
+            return false;
+        }
 
-        $schedules = Schedule::query()
-            ->forCompany($companyId)
-            ->visibleTo(\App\Models\User::find($userId))
+        $service = new GoogleCalendarService($this->integration);
+        $schedules = Schedule::query()->forCompany($companyId)
+            ->where(fn ($query) => $query->where('owner_id', $userId)
+                ->orWhereHas('authorizedUsers', fn ($users) => $users->whereKey($userId)
+                    ->where('schedule_user.role', Schedule::ROLE_EDITOR)))
             ->whereNotNull('google_calendar_id')
             ->where('google_calendar_id', '!=', '')
             ->get();
 
+        $complete = true;
         foreach ($schedules as $schedule) {
-            $calendarId = $schedule->google_calendar_id;
             try {
-                $items = $calendarService->listEvents($calendarId, $timeMinStr, $timeMaxStr);
+                $items = $service->listEvents($schedule->google_calendar_id, $timeMin->toRfc3339String(), $timeMax->toRfc3339String());
+                if (!$this->syncSchedule($service, $schedule, $userId, $items)) {
+                    $complete = false;
+                }
             } catch (\Throwable $e) {
                 report($e);
+                $complete = false;
+            }
+        }
+
+        if ($complete) {
+            $this->integration->update(['last_synced_at' => now()]);
+        }
+
+        return $complete;
+    }
+
+    private function syncSchedule(GoogleCalendarService $service, Schedule $schedule, int $userId, array $items): bool
+    {
+        $calendarId = $schedule->google_calendar_id;
+        $companyId = (int) $schedule->company_id;
+        $complete = true;
+        $seen = [];
+        foreach ($items as $item) {
+            $id = $item['id'] ?? null;
+            if (!$id) {
+                $complete = false;
                 continue;
             }
 
-            foreach ($items as $item) {
-                $googleId = $item['id'] ?? null;
-                if (! $googleId) {
-                    continue;
-                }
-                $updatedGoogle = isset($item['updated']) ? Carbon::parse($item['updated']) : null;
-                $local = ScheduleEvent::query()->where('google_event_id', $googleId)->first();
-                if ($local) {
-                    if ($updatedGoogle && $local->updated_at && $updatedGoogle->gt($local->updated_at)) {
-                        $this->applyGoogleEventToScheduleEvent($local, $item);
-                        $local->save();
-                    }
-                    continue;
-                }
-                $this->createScheduleEventFromGoogle($companyId, $schedule->id, $userId, $calendarId, $item);
+            $seen[$id] = true;
+            $local = $schedule->events()->forCompany($companyId)
+                ->where('google_calendar_id', $calendarId)->where('google_event_id', $id)->first();
+            if ($local) {
+                $this->reconcile($service, $local, $item);
+                continue;
             }
+
+            // El índice global también reserva los identificadores de bajas lógicas.
+            if (ScheduleEvent::withTrashed()->where('google_event_id', $id)->exists()) {
+                $complete = false;
+                continue;
+            }
+            $this->createScheduleEventFromGoogle($companyId, $schedule->id, $userId, $calendarId, $item);
         }
 
-        foreach ($schedules as $schedule) {
-            $calendarId = $schedule->google_calendar_id;
-            $localsWithoutGoogle = ScheduleEvent::query()
-                ->where('schedule_id', $schedule->id)
-                ->where(function ($q) {
-                    $q->whereNull('google_event_id')->orWhere('google_event_id', '');
-                })
-                ->get();
-            foreach ($localsWithoutGoogle as $ev) {
-                try {
-                    $payload = $this->scheduleEventToGooglePayload($ev);
-                    $newId = $calendarService->createEvent($calendarId, $payload);
-                    $ev->google_event_id = $newId;
-                    $ev->google_calendar_id = $calendarId;
-                    $ev->save();
-                } catch (\Throwable $e) {
-                    report($e);
+        foreach ($schedule->events()->forCompany($companyId)->get() as $event) {
+            if ($event->google_calendar_id && $event->google_calendar_id !== $calendarId) {
+                $complete = false;
+                continue;
+            }
+            if (!$event->google_event_id) {
+                $id = $service->createEvent($calendarId, $this->scheduleEventToGooglePayload($event));
+                if ($id === '' || ScheduleEvent::withTrashed()->where('google_event_id', $id)->exists()) {
+                    $complete = false;
+                    continue;
                 }
+                $event->update(['google_event_id' => $id, 'google_calendar_id' => $calendarId]);
+                continue;
+            }
+            if (!$event->google_calendar_id) {
+                $complete = false;
+                continue;
+            }
+            if (isset($seen[$event->google_event_id])) {
+                continue;
             }
 
-            $localsWithGoogle = ScheduleEvent::query()
-                ->where('schedule_id', $schedule->id)
-                ->whereNotNull('google_event_id')
-                ->where('google_event_id', '!=', '')
-                ->get();
-            foreach ($localsWithGoogle as $ev) {
-                try {
-                    $items = $calendarService->listEvents($calendarId, $ev->starts_at->copy()->subDay()->toRfc3339String(), $ev->ends_at->copy()->addDay()->toRfc3339String());
-                    $googleEvent = null;
-                    foreach ($items as $it) {
-                        if (($it['id'] ?? '') === $ev->google_event_id) {
-                            $googleEvent = $it;
-                            break;
-                        }
-                    }
-                    if (! $googleEvent) {
-                        continue;
-                    }
-                    $updatedGoogle = isset($googleEvent['updated']) ? Carbon::parse($googleEvent['updated']) : null;
-                    if ($updatedGoogle && $ev->updated_at && $ev->updated_at->gt($updatedGoogle)) {
-                        $payload = $this->scheduleEventToGooglePayload($ev);
-                        $calendarService->updateEvent($calendarId, $ev->google_event_id, $payload);
-                    }
-                } catch (\Throwable $e) {
-                    report($e);
+            // Conservar la comprobación de eventos locales fuera del intervalo inicial.
+            $nearby = $service->listEvents($calendarId, $event->starts_at->copy()->subDay()->toRfc3339String(),
+                $event->ends_at->copy()->addDay()->toRfc3339String());
+            foreach ($nearby as $item) {
+                if (($item['id'] ?? null) === $event->google_event_id) {
+                    $this->reconcile($service, $event, $item);
+                    break;
                 }
             }
         }
 
-        $this->integration->last_synced_at = now();
-        $this->integration->save();
+        return $complete;
+    }
+
+    private function reconcile(GoogleCalendarService $service, ScheduleEvent $event, array $item): void
+    {
+        if (!isset($item['updated']) || !$event->updated_at) {
+            return;
+        }
+
+        $updated = Carbon::parse($item['updated']);
+        if ($updated->gt($event->updated_at)) {
+            $this->applyGoogleEventToScheduleEvent($event, $item);
+            $event->save();
+        } elseif ($event->updated_at->gt($updated)) {
+            $service->updateEvent($event->google_calendar_id, $event->google_event_id, $this->scheduleEventToGooglePayload($event));
+        }
     }
 
     private function createScheduleEventFromGoogle(int $companyId, int $scheduleId, int $userId, string $calendarId, array $item): void

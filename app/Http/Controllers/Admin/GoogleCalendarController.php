@@ -85,10 +85,15 @@ class GoogleCalendarController extends Controller
         $timeMax = Carbon::now()->addYear();
         try {
             $syncService = new GoogleCalendarSyncService($integration);
-            $syncService->sync($companyId, $user->id, $timeMin, $timeMax);
+            if (!$syncService->sync($companyId, $user->id, $timeMin, $timeMax)) {
+                return response()->json([
+                    'incomplete' => true,
+                    'error' => __('google_sync_incomplete'),
+                ], 409);
+            }
         } catch (\Throwable $e) {
             report($e);
-            return response()->json(['error' => $e->getMessage()], 500);
+            return response()->json(['error' => __('google_sync_incomplete')], 500);
         }
 
         return response()->json([
@@ -111,6 +116,11 @@ class GoogleCalendarController extends Controller
                 ->with('alert', __('google_credenciales_no_configuradas') ?: 'Google Calendar: faltan GOOGLE_CLIENT_ID o GOOGLE_CLIENT_SECRET en la configuración del servidor. Configúralos en el .env y, si usas caché, ejecuta php artisan config:clear.');
         }
 
+        $request->session()->put('google_calendar_context', [
+            'user' => (int) $request->user()->id,
+            'company' => (int) $request->session()->get('currentCompany'),
+        ]);
+
         return Socialite::driver('google')
             ->scopes([
                 'https://www.googleapis.com/auth/calendar',
@@ -125,10 +135,12 @@ class GoogleCalendarController extends Controller
     public function callback(Request $request)
     {
         $user = $request->user();
-        $companyId = session('currentCompany'); // puede ser null si aún no hay empresa activa
-
-        // Si estás detrás de proxies o tienes líos de sesión, stateless() evita fallos de "Invalid state".
-        // Úsalo solo si lo necesitas. Por defecto, mejor con state.
+        $companyId = (int) $request->session()->get('currentCompany');
+        $context = $request->session()->pull('google_calendar_context');
+        abort_unless($companyId > 0 && $context === [
+            'user' => (int) $user->id,
+            'company' => $companyId,
+        ], 403);
         $googleUser = Socialite::driver('google')->user();
 
         $expiresIn = (int) ($googleUser->expiresIn ?? 0);
@@ -144,7 +156,8 @@ class GoogleCalendarController extends Controller
                 ->first();
 
             // Si ya existía y Google no manda refresh_token, conservamos el anterior.
-            $finalRefreshToken = $refreshToken ?: ($integration?->refresh_token);
+            $sameAccount = $integration?->google_sub && $integration->google_sub === (string) $googleUser->getId();
+            $finalRefreshToken = $refreshToken ?: ($sameAccount ? $integration->refresh_token : null);
 
             GoogleCalendarIntegration::updateOrCreate(
                 [
@@ -154,7 +167,7 @@ class GoogleCalendarController extends Controller
                 [
                     'google_sub' => $googleUser->getId(),
                     'google_email' => $googleUser->getEmail(),
-                    'calendar_id' => $integration?->calendar_id ?? 'primary',
+                    'calendar_id' => $sameAccount ? $integration->calendar_id : 'primary',
 
                     'access_token' => $googleUser->token,
                     'refresh_token' => $finalRefreshToken,

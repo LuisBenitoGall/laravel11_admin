@@ -25,7 +25,7 @@ export default function AuthorizedUsersModal({ show, onClose, schedule, onSaved 
         }
     }, [schedule]);
 
-    const { data, setData, put, processing, errors } = useForm({
+    const { transform, put, processing, errors } = useForm({
         authorized_users: [],
     });
 
@@ -47,7 +47,7 @@ export default function AuthorizedUsersModal({ show, onClose, schedule, onSaved 
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        setData('authorized_users', authorizedUsers);
+        transform(() => ({ authorized_users: authorizedUsers }));
 
         put(route('schedules.authorized-users.update', schedule.id), {
             preserveScroll: true,
