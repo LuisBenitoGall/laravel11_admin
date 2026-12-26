@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use Carbon\Carbon;
@@ -100,7 +101,7 @@ class TownController extends Controller{
      * 1.1. Data para exportación.
      */
     public function filteredData(TownFilterRequest $request, Province $province){
-        $cacheKey = 'filtered_towns_' . md5(json_encode($request->all()));
+        $cacheKey = 'filtered_towns:'.$province->id.':'.md5(json_encode($request->all()));
 
         $towns = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request, $province) {
             return $this->dataQuery($request, $province->id)->get();

@@ -97,7 +97,7 @@ class ProvinceController extends Controller{
      * 1.1. Data para exportación.
      */
     public function filteredData(ProvinceFilterRequest $request, Country $country){
-        $cacheKey = 'filtered_provinces_' . md5(json_encode($request->all()));
+        $cacheKey = 'filtered_provinces:'.$country->id.':'.md5(json_encode($request->all()));
 
         $provinces = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request, $country) {
             return $this->dataQuery($request, $country->id)->get();

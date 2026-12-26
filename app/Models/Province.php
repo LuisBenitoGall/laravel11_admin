@@ -42,12 +42,6 @@ class Province extends Model{
     public static function saveProvince($request){
         $slug = Str::slug($request->name);
 
-        if (static::where('country_id', $request->country)
-                ->where('slug', $slug)->exists()) {
-            $alert = __('valor_repetido');
-            return redirect()->route('provinces.create')->with(compact('alert'));
-        }
-
         $p = new static();
         $p->name       = $request->name;
         $p->slug       = $slug;

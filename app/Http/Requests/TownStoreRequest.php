@@ -1,7 +1,9 @@
 <?php
 
 namespace App\Http\Requests;
-use Illuminate\Auth\Access\AuthorizationException;
+use App\Models\Town;
+use App\Rules\UniqueGeographicName;
+use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 
 use App\Exceptions\CustomAuthorizationException;
@@ -21,8 +23,11 @@ class TownStoreRequest extends FormRequest{
      */
     public function rules(): array{
         return [
-            'province' => 'required|integer',
-            'name' => 'required|string|max:255'
+            'province' => ['bail', 'required', 'integer', Rule::exists('provinces', 'id')->withoutTrashed()],
+            'name' => [
+                'bail', 'required', 'string', 'max:255',
+                new UniqueGeographicName(Town::where('province_id', $this->integer('province'))),
+            ],
         ];
     }
 

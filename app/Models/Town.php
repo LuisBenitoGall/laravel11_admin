@@ -34,12 +34,6 @@ class Town extends Model{
     public static function saveTown($request){
         $slug = Str::slug($request->name);
 
-        if (static::where('province_id', $request->province)
-                ->where('slug', $slug)->exists()) {
-            $alert = __('valor_repetido');
-            return redirect()->route('towns.create')->with(compact('alert'));
-        }
-
         $t = new static();
         $t->name        = $request->name;
         $t->slug        = $slug;

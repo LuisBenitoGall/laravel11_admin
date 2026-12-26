@@ -1,7 +1,8 @@
 <?php
 
 namespace App\Http\Requests;
-use Illuminate\Auth\Access\AuthorizationException;
+use App\Models\Country;
+use App\Rules\UniqueGeographicName;
 use Illuminate\Foundation\Http\FormRequest;
 
 use App\Exceptions\CustomAuthorizationException;
@@ -21,7 +22,10 @@ class CountryStoreRequest extends FormRequest{
      */
     public function rules(): array{
         return [
-            'name' => 'required|string|max:255'
+            'name' => [
+                'bail', 'required', 'string', 'max:255',
+                new UniqueGeographicName(Country::withTrashed()),
+            ],
         ];
     }
 

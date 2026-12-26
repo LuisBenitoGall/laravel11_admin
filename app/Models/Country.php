@@ -42,11 +42,6 @@ class Country extends Model{
     public static function saveCountry($request){
         $slug = Str::slug($request->name);
 
-        if (static::where('slug',$slug)->exists()) {
-            $alert = __('valor_repetido');
-            return redirect()->route('countries.create')->with(compact('alert'));
-        }
-
         $p = new static();
         $p->name   = $request->name;
         $p->slug   = $slug;

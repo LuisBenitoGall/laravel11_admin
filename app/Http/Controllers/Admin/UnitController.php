@@ -176,7 +176,7 @@ class UnitController extends Controller{
         $u = new Unit();
         $u->name = $request->name;
         $u->slug = $slug;
-        $u->symbol = $request->symbol;
+        $u->symbol = $request->input('symbol') ?? '';
         $u->status = filter_var($request->status, FILTER_VALIDATE_BOOLEAN) ? 1 : 0;
         $u->save();
 
@@ -218,7 +218,9 @@ class UnitController extends Controller{
 
             $unit->name = $validated['name'];
             $unit->slug = $slug;
-            $unit->symbol = $request->symbol;
+            if (array_key_exists('symbol', $validated)) {
+                $unit->symbol = $validated['symbol'] ?? '';
+            }
             $unit->status = filter_var($request->status, FILTER_VALIDATE_BOOLEAN) ? 1 : 0;
             $unit->save();
 
