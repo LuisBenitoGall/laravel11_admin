@@ -14,6 +14,14 @@ class AccountingAccountUpdateRequest extends FormRequest{
         return $this->user()->can('accounting-accounts.update');
     }
 
+    protected function prepareForValidation(): void
+    {
+        // FormData serializa los booleanos del formulario como texto.
+        if (in_array($this->input('status'), ['true', 'false'], true)) {
+            $this->merge(['status' => $this->input('status') === 'true']);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -21,7 +29,8 @@ class AccountingAccountUpdateRequest extends FormRequest{
      */
     public function rules(): array{
         return [
-            //
+            'name' => ['required', 'string', 'max:255'],
+            'status' => ['sometimes', 'boolean'],
         ];
     }
 

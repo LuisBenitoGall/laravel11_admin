@@ -36,7 +36,10 @@ class AccountingAccountStoreAutoRequest extends FormRequest{
             // Clientes/Proveedores
             'entity_id'   => [
                 Rule::requiredIf(fn() => in_array($this->input('profile'), ['customer','supplier'], true)),
-                'integer'
+                'integer',
+                Rule::when(in_array($this->input('profile'), ['customer', 'supplier'], true),
+                    Rule::exists('crm_accounts', 'id')->where('company_id', $companyId)->withoutTrashed()
+                ),
             ],
 
             // Bancos/Caja (ajusta si usas tablas propias)

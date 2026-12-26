@@ -340,7 +340,7 @@ class AccountingAccountController extends Controller{
         // 2) Si hay código manual, exigir unicidad por empresa
         if(!empty($data['manual_code'])){
             $exists = AccountingAccount::query()
-                ->where('company_id', $companyId)
+                ->where('company_id', $currentCompanyId)
                 ->where('code', $data['manual_code'])
                 ->exists();
 
@@ -407,12 +407,11 @@ class AccountingAccountController extends Controller{
             $validated = $request->validated();
 
             DB::transaction(function () use ($account, $validated){
-                $account->name               = $validated['name'];
-
-
-
-                $account->status                = ToBool::cast($validated['status'] ?? null, false);
-                $account->updated_by            = Auth::id();
+                $account->name = $validated['name'];
+                if (array_key_exists('status', $validated)) {
+                    $account->status = (bool) $validated['status'];
+                }
+                $account->updated_by = Auth::id();
                 $account->save();
             });
 
@@ -495,6 +494,7 @@ class AccountingAccountController extends Controller{
         $usages = AccountingAccountUsage::query()
             ->with(['account:id,company_id,code,name,nature'])
             ->where('company_id', $currentCompanyId)
+            ->whereHas('account', fn ($query) => $query->where('company_id', $currentCompanyId))
             ->whereIn('iva_type_id', $ivaTypeIds)   // o ->forIvaSet($ivaTypeIds)
             ->get(['id','company_id','account_id','iva_type_id','side','locked']);
 
