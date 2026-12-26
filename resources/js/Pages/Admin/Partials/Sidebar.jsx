@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import axios from 'axios';
-import bootstrap from "bootstrap/dist/js/bootstrap.bundle.min.js";
 
 //Components:
 import NavLink from '@/Components/NavLink';
@@ -199,10 +198,17 @@ export default function Sidebar() {
     }, [isCollapsed, isMobile]);
 
     useEffect(() => {
-        document.querySelectorAll('.menu-link[data-bs-toggle="collapse"]').forEach((el) => {
-            new bootstrap.Collapse(el, { toggle: false });
+        let active = true;
+        import('bootstrap/dist/js/bootstrap.bundle.min.js').then(({ default: bootstrap }) => {
+            if (!active) return;
+            document.querySelectorAll('.menu-link[data-bs-toggle="collapse"]').forEach((el) => {
+                bootstrap.Collapse.getOrCreateInstance(el, { toggle: false });
+            });
         });
+        return () => { active = false; };
+    }, [JSON.stringify(companyModules), currentCompany?.id]);
 
+    useEffect(() => {
         if (!currentCompany) {
             setModules([]);
             return;
