@@ -1,0 +1,67 @@
+metodo	uri	nombre	accion	falta	literales	clase
+DELETE	admin/accounting-account-types/{type}	accounting-account-types.destroy	App\Http\Controllers\Admin\AccountingAccountTypeController@destroy	method	app/Http/Controllers/Admin/AccountingAccountTypeController.php:61, resources/js/Pages/Admin/AccountingAccountType/Edit.jsx:70, resources/js/Pages/Admin/AccountingAccountType/Edit.jsx:75, resources/js/Pages/Admin/AccountingAccountType/Index.jsx:53, resources/js/Pages/Admin/AccountingAccountType/Index.jsx:168	referencia directa
+DELETE	admin/accounting-accounts-usages/{usage}	accounting-accounts-usages.destroy	App\Http\Controllers\Admin\AccountingAccountUsageController@unlinkUsage	method	-	sin literal
+GET|HEAD	admin/accounting-concepts	accounting-concepts.index	App\Http\Controllers\Admin\AccountingConceptController@index	method	-	sin literal
+GET|HEAD	admin/accounting-options	accounting-options.index	App\Http\Controllers\Admin\AccountingOptionController@index	method	-	sin literal
+GET|HEAD	admin/agencies	agencies.index	App\Http\Controllers\Admin\AgencyController@index	method	-	sin literal
+GET|HEAD	admin/amortizations	amortizations.index	App\Http\Controllers\Admin\AmortizationController@index	method	-	sin literal
+GET|HEAD	admin/attributes	attributes.index	App\Http\Controllers\Admin\AttributeController@index	method	app/Http/Controllers/Admin/AttributeController.php:56	permiso
+GET|HEAD	admin/batch-patterns	batch-patterns.index	App\Http\Controllers\Admin\BatchPatternController@index	method	-	sin literal
+GET|HEAD	admin/briefings	briefings.index	App\Http\Controllers\Admin\BriefingController@index	method	-	sin literal
+GET|HEAD	admin/briefing-items	briefing-items.index	App\Http\Controllers\Admin\BriefingItemController@index	method	-	sin literal
+GET|HEAD	admin/briefing-templates	briefing-templates.index	App\Http\Controllers\Admin\BriefingTemplateController@index	method	-	sin literal
+GET|HEAD	admin/briefing-templates-items	briefing-templates-items.index	App\Http\Controllers\Admin\BriefingTemplateItemController@index	method	-	sin literal
+GET|HEAD	admin/budget-forms	budget-forms.index	App\Http\Controllers\Admin\BudgetFormController@index	method	-	sin literal
+GET|HEAD	admin/budget-settings	budget-settings.index	App\Http\Controllers\Admin\BudgetSettingController@index	method	-	sin literal
+GET|HEAD	admin/concourse-patterns	concourse-patterns.index	App\Http\Controllers\Admin\ConcoursePatternController@index	method	-	sin literal
+GET|HEAD	admin/contracts	contracts.index	App\Http\Controllers\Admin\ContractController@index	method	-	sin literal
+GET|HEAD	admin/crm-accounts/search	search	App\Http\Controllers\Admin\CrmAccountController@search	method	app/Http/Controllers/Admin/DocumentController.php:64, app/Http/Controllers/Admin/DocumentController.php:116, app/Http/Controllers/Admin/MarketingListUserController.php:37, resources/js/Components/FilterRow.jsx:202, resources/js/Pages/Admin/DocumentGallery/Index.jsx:301	homónimo
+GET|HEAD	admin/customers/import	customers.import	App\Http\Controllers\Admin\CustomerProviderController@import	method	resources/js/Pages/Admin/Customer/Index.jsx:96	comentada
+GET|HEAD	admin/customers/{customer}	customers.show	App\Http\Controllers\Admin\CustomerProviderController@showCustomer	method	app/Http/Controllers/Admin/CustomerProviderController.php:93, app/Http/Controllers/Admin/CustomerProviderController.php:788, app/Policies/CustomerProviderPolicy.php:41	permiso
+PUT	admin/customers/{relation}	customers.update	App\Http\Controllers\Admin\CustomerProviderController@update	method	app/Http/Controllers/Admin/CustomerProviderController.php:94, app/Http/Controllers/Admin/CustomerProviderController.php:789, app/Http/Requests/CompanyUpdateRequest.php:17, app/Policies/CustomerProviderPolicy.php:90, app/Policies/CustomerProviderPolicy.php:121, resources/js/Pages/Admin/Customer/Edit.jsx:74	función sin enlace al formulario
+GET|HEAD	admin/delivery-patterns	delivery-patterns.index	App\Http\Controllers\Admin\DeliveryPatternController@index	method	-	sin literal
+GET|HEAD	admin/employees	employees.index	App\Http\Controllers\Admin\EmployeeController@index	method	-	sin literal
+GET|HEAD	admin/expenses	expenses.index	App\Http\Controllers\Admin\ExpenseController@index	method	-	sin literal
+GET|HEAD	admin/groups	groups.index	App\Http\Controllers\Admin\GroupController@index	method	-	sin literal
+GET|HEAD	admin/incidence-patterns	incidence-patterns.index	App\Http\Controllers\Admin\IncidencePatternController@index	method	-	sin literal
+GET|HEAD	admin/incidences	incidences.index	App\Http\Controllers\Admin\IncidenceController@index	method	-	sin literal
+GET|HEAD	admin/inventory	inventory.index	App\Http\Controllers\Admin\InventoryController@index	method	-	sin literal
+GET|HEAD	admin/invoice-patterns	invoice-patterns.index	App\Http\Controllers\Admin\InvoicePatternController@index	method	-	sin literal
+GET|HEAD	admin/invoice-queries	invoice-queries.index	App\Http\Controllers\Admin\InvoiceQueryController@index	method	-	sin literal
+GET|HEAD	admin/invoice-settings	invoice-settings.index	App\Http\Controllers\Admin\InvoiceSettingController@index	method	-	sin literal
+GET|HEAD	admin/marketing	marketing.index	App\Http\Controllers\Admin\MarketingController@index	class	-	sin literal
+GET|HEAD	admin/marketing-campaigns/{campaign}/show	marketing-campaigns.show	App\Http\Controllers\Admin\MarketingCampaignController@show	method	app/Http/Controllers/Admin/MarketingCampaignController.php:80, resources/js/Pages/Admin/MarketingCampaign/Index.jsx:220	referencia directa
+GET|HEAD	admin/order-patterns	order-patterns.index	App\Http\Controllers\Admin\OrderPatternController@index	method	-	sin literal
+GET|HEAD	admin/order-settings	order-settings.index	App\Http\Controllers\Admin\OrderSettingController@index	method	-	sin literal
+GET|HEAD	admin/payment-methods	payment-methods.index	App\Http\Controllers\Admin\PaymentMethodController@index	method	app/Http/Controllers/Admin/PaymentMethodController.php:57	permiso
+GET|HEAD	admin/permissions/{permission}/edit	permissions.edit	App\Http\Controllers\Admin\PermissionController@edit	method	app/Http/Controllers/Admin/PermissionController.php:58	permiso
+GET|HEAD	admin/phones/{phone}/edit	phones.edit	App\Http\Controllers\Admin\PhoneController@edit	method	-	sin literal
+GET|HEAD	admin/planning	planning.index	App\Http\Controllers\Admin\PlanningController@index	method	-	sin literal
+GET|HEAD	admin/procedure-patterns	procedure-patterns.index	App\Http\Controllers\Admin\ProcedurePatternController@index	method	-	sin literal
+GET|HEAD	admin/procedures	procedures.index	App\Http\Controllers\Admin\ProcedureController@index	method	-	sin literal
+GET|HEAD	admin/product-docs	product-docs.index	App\Http\Controllers\Admin\ProductDocController@index	method	-	sin literal
+GET|HEAD	admin/project-patterns	project-patterns.index	App\Http\Controllers\Admin\ProjectPatternController@index	method	-	sin literal
+GET|HEAD	admin/projects	projects.index	App\Http\Controllers\Admin\ProjectController@index	method	-	sin literal
+GET|HEAD	admin/protocols	protocols.index	App\Http\Controllers\Admin\ProtocolController@index	method	-	sin literal
+GET|HEAD	admin/providers/import	providers.import	App\Http\Controllers\Admin\CustomerProviderController@import	method	resources/js/Pages/Admin/Provider/Index.jsx:103	comentada
+GET|HEAD	admin/providers/{provider}	providers.showProvider	App\Http\Controllers\Admin\CustomerProviderController@show	method	-	sin literal
+PUT	admin/providers/{relation}	providers.update	App\Http\Controllers\Admin\CustomerProviderController@update	method	app/Http/Controllers/Admin/CustomerProviderController.php:102, app/Http/Controllers/Admin/CustomerProviderController.php:881, app/Http/Requests/CompanyUpdateRequest.php:18, app/Policies/CustomerProviderPolicy.php:93, app/Policies/CustomerProviderPolicy.php:124, resources/js/Pages/Admin/Provider/Edit.jsx:73	función sin enlace al formulario
+GET|HEAD	admin/purchase-patterns	purchase-patterns.index	App\Http\Controllers\Admin\PurchasePatternController@index	method	-	sin literal
+GET|HEAD	admin/purchase-products	purchase-products.index	App\Http\Controllers\Admin\PurchaseProductController@index	method	-	sin literal
+GET|HEAD	admin/receiving	receiving.index	App\Http\Controllers\Admin\ReceivingController@index	method	-	sin literal
+GET|HEAD	admin/remittance-patterns	remittance-patterns.index	App\Http\Controllers\Admin\RemittancePatternController@index	method	-	sin literal
+GET|HEAD	admin/remittances	remittances.index	App\Http\Controllers\Admin\RemittanceController@index	method	-	sin literal
+GET|HEAD	admin/sat	sat.index	App\Http\Controllers\Admin\SatController@index	method	-	sin literal
+GET|HEAD	admin/sat-patterns	sat-patterns.index	App\Http\Controllers\Admin\SatPatternController@index	method	-	sin literal
+GET|HEAD	admin/schedule-event-types	schedule-event-types.index	App\Http\Controllers\Admin\ScheduleEventTypeController@index	method	-	sin literal
+GET|HEAD	admin/seats	seats.index	App\Http\Controllers\Admin\SeatController@index	method	-	sin literal
+GET|HEAD	admin/shipment-patterns	shipment-patterns.index	App\Http\Controllers\Admin\ShipmentPatternController@index	method	-	sin literal
+GET|HEAD	admin/shipments	shipments.index	App\Http\Controllers\Admin\ShipmentController@index	method	-	sin literal
+GET|HEAD	admin/staff-pick	staff-pick.index	App\Http\Controllers\Admin\StaffPickController@index	method	-	sin literal
+GET|HEAD	admin/stocks	stocks.index	App\Http\Controllers\Admin\StockController@index	method	-	sin literal
+GET|HEAD	admin/stores	stores.index	App\Http\Controllers\Admin\StoreController@index	method	-	sin literal
+GET|HEAD	admin/teams	teams.index	App\Http\Controllers\Admin\TeamController@index	method	-	sin literal
+DELETE	admin/user-companies/{user}/signature	user-companies.signature.delete	App\Http\Controllers\Admin\UserCompanyController@deleteSignature	method	-	sin literal
+GET|HEAD	admin/work-order-patterns	work-order-patterns.index	App\Http\Controllers\Admin\WorkOrderPatternController@index	method	-	sin literal
+GET|HEAD	admin/test1	test1.index	App\Http\Controllers\Admin\WorkplaceController@test	method	-	sin literal
+GET|HEAD	admin/companies/select	companies.select-form	App\Http\Controllers\Admin\CompanyController@select	method	app/Http/Controllers/Admin/CompanyController.php:548	referencia directa

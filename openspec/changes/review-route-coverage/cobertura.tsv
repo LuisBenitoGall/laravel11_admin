@@ -1,0 +1,488 @@
+metodos	uri	nombre	accion	antes	ahora	estados	resultado
+GET|HEAD	sanctum/csrf-cookie	sanctum.csrf-cookie	ok	0	1	204	2xx
+GET|HEAD	api/admin/content/{code}		ok	0	1	401	solo 401
+GET|HEAD	api/provinces		ok	0	2	200	2xx
+GET|HEAD	api/towns		ok	0	2	200	2xx
+GET|HEAD	api/town/{id}		ok	1	1	200	2xx
+POST	api/wp/contact-es	wp.contact-es	ok	5	5	200,400,500	2xx
+POST	api/wp/contact-en	wp.contact-en	ok	3	3	200,400	2xx
+POST	api/wp/newsletter-es	wp.newsletter-es	ok	6	6	200,400	2xx
+POST	api/wp/newsletter-en	wp.newsletter-en	ok	6	6	200,400,500	2xx
+POST	api/wp/felipao	wp.felipao	ok	4	4	200,500	2xx
+POST	api/wp/newsletter-form	wp.newsletter-form	ok	16	16	200,400,500	2xx
+GET|HEAD	up		ok	0	1	200	2xx
+GET|HEAD	language/{language}	language	ok	0	1	302	3xx sin 2xx
+GET|HEAD	secondary-menu		ok	0	1	401	solo 401
+GET|HEAD	csrf-cookie		ok	0	1	204	2xx
+GET|HEAD	/	home	ok	1	1	302	3xx sin 2xx
+GET|HEAD	login	login	ok	3	3	200	2xx
+POST	login		ok	32	32	302	3xx sin 2xx
+GET|HEAD	login/verify	login.verify.show	ok	0	1	200	2xx
+POST	login/verify	login.verify.store	ok	3	3	302	3xx sin 2xx
+GET|HEAD	admin/accounting-account-types	accounting-account-types.index	ok	0	1	401	solo 401
+GET|HEAD	admin/accounting-account-types/filtered-data	accounting-account-types.filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/accounting-account-types/create	accounting-account-types.create	ok	0	1	401	solo 401
+POST	admin/accounting-account-types/store	accounting-account-types.store	ok	0	1	401	solo 401
+GET|HEAD	admin/accounting-account-types/{type}/edit	accounting-account-types.edit	ok	0	1	401	solo 401
+PUT	admin/accounting-account-types/{type}	accounting-account-types.update	ok	0	1	401	solo 401
+DELETE	admin/accounting-account-types/{type}	accounting-account-types.destroy	method	0	0	-	sin petición
+GET|HEAD	admin/accounting-account-types/{type}/select	accounting-account-types.select	ok	0	1	401	solo 401
+GET|HEAD	admin/accounting-accounts	accounting-accounts.index	ok	0	1	401	solo 401
+GET|HEAD	admin/accounting-accounts/create	accounting-accounts.create	ok	0	1	401	solo 401
+POST	admin/accounting-accounts/store	accounting-accounts.store	ok	0	1	401	solo 401
+GET|HEAD	admin/accounting-accounts/{account}/edit	accounting-accounts.edit	ok	0	1	401	solo 401
+PUT	admin/accounting-accounts/{account}	accounting-accounts.update	ok	0	1	401	solo 401
+DELETE	admin/accounting-accounts/{account}	accounting-accounts.destroy	ok	0	1	401	solo 401
+POST	admin/accounting-accounts/status	accounting-accounts.status	ok	0	1	401	solo 401
+GET|HEAD	admin/accounting-accounts/parent-options	accounting-accounts.parent-options	ok	0	1	401	solo 401
+GET|HEAD	admin/accounting-accounts/iva-accounts	accounting-accounts.iva-accounts	ok	0	1	401	solo 401
+POST	admin/accounting-accounts/store-auto-account	accounting-accounts.store-auto-account	ok	0	1	401	solo 401
+POST	admin/accounting-accounts/iva-bulk-generate	accounting-accounts.iva-bulk-generate	ok	0	1	401	solo 401
+DELETE	admin/accounting-accounts-usages/{usage}	accounting-accounts-usages.destroy	method	0	0	-	sin petición
+GET|HEAD	admin/accounting-concepts	accounting-concepts.index	method	0	0	-	sin petición
+GET|HEAD	admin/accounting-options	accounting-options.index	method	0	0	-	sin petición
+GET|HEAD	admin/accounts	accounts.index	ok	0	1	401	solo 401
+GET|HEAD	admin/accounts/filtered-data	accounts.filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/accounts/create	accounts.create	ok	0	1	401	solo 401
+POST	admin/accounts/store	accounts.store	ok	0	1	401	solo 401
+GET|HEAD	admin/accounts/{account}/edit	accounts.edit	ok	0	1	401	solo 401
+PUT	admin/accounts/{account}	accounts.update	ok	0	1	401	solo 401
+DELETE	admin/accounts/{account}	accounts.destroy	ok	0	1	401	solo 401
+POST	admin/accounts/status	accounts.status	ok	0	1	401	solo 401
+GET|HEAD	admin/agencies	agencies.index	method	0	0	-	sin petición
+GET|HEAD	admin	dashboard.index	ok	3	3	200,302	2xx
+GET|HEAD	admin/amortizations	amortizations.index	method	0	0	-	sin petición
+GET|HEAD	admin/attributes	attributes.index	method	0	0	-	sin petición
+GET|HEAD	admin/bank-accounts	bank-accounts.index	ok	0	1	401	solo 401
+GET|HEAD	admin/bank-accounts/filtered-data	bank-accounts.filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/bank-accounts/create	bank-accounts.create	ok	0	1	401	solo 401
+POST	admin/bank-accounts/store	bank-accounts.store	ok	0	1	401	solo 401
+GET|HEAD	admin/bank-accounts/{account}/edit	bank-accounts.edit	ok	0	1	401	solo 401
+PUT	admin/bank-accounts/{account}	bank-accounts.update	ok	0	1	401	solo 401
+POST	admin/bank-accounts/status	bank-accounts.status	ok	0	1	401	solo 401
+DELETE	admin/bank-accounts/{account}	bank-accounts.destroy	ok	0	1	401	solo 401
+GET|HEAD	admin/banks	banks.index	ok	0	1	401	solo 401
+GET|HEAD	admin/banks/filtered-data	banks.filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/banks/create	banks.create	ok	0	1	401	solo 401
+POST	admin/banks/store	banks.store	ok	0	1	401	solo 401
+GET|HEAD	admin/banks/{bank}/edit	banks.edit	ok	0	1	401	solo 401
+PUT	admin/banks/{bank}	banks.update	ok	0	1	401	solo 401
+POST	admin/banks/status	banks.status	ok	0	1	401	solo 401
+DELETE	admin/banks/{bank}	banks.destroy	ok	0	1	401	solo 401
+GET|HEAD	admin/batch-patterns	batch-patterns.index	method	0	0	-	sin petición
+GET|HEAD	admin/briefings	briefings.index	method	0	0	-	sin petición
+GET|HEAD	admin/briefing-items	briefing-items.index	method	0	0	-	sin petición
+GET|HEAD	admin/briefing-templates	briefing-templates.index	method	0	0	-	sin petición
+GET|HEAD	admin/briefing-templates-items	briefing-templates-items.index	method	0	0	-	sin petición
+GET|HEAD	admin/budget-forms	budget-forms.index	method	0	0	-	sin petición
+GET|HEAD	admin/budget-patterns	budget-patterns.index	ok	0	1	401	solo 401
+GET|HEAD	admin/budget-settings	budget-settings.index	method	0	0	-	sin petición
+GET|HEAD	admin/budgets	budgets.index	ok	0	1	401	solo 401
+GET|HEAD	admin/budgets-from-providers	budgets-from-providers.index	ok	0	1	401	solo 401
+GET|HEAD	admin/business-areas	business-areas.index	ok	0	1	401	solo 401
+GET|HEAD	admin/business-areas/filtered-data	business-areas.filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/business-areas/create	business-areas.create	ok	0	1	401	solo 401
+POST	admin/business-areas/store	business-areas.store	ok	0	1	401	solo 401
+GET|HEAD	admin/business-areas/{business_area}/edit	business-areas.edit	ok	0	1	401	solo 401
+PUT	admin/business-areas/{business_area}/update	business-areas.update	ok	0	1	401	solo 401
+DELETE	admin/business-areas/{business_area}	business-areas.destroy	ok	0	1	401	solo 401
+POST	admin/business-areas/status	business-areas.status	ok	0	1	401	solo 401
+GET|HEAD	admin/{environment}/categories	categories.index	ok	0	1	401	solo 401
+GET|HEAD	admin/{environment}/categories/create	categories.create	ok	0	1	401	solo 401
+GET|HEAD	admin/{environment}/categories/{category}/edit	categories.edit	ok	1	1	404	otros errores
+POST	admin/{environment}/categories	categories.store	ok	2	2	302,422	3xx sin 2xx
+PUT	admin/{environment}/categories/{category}	categories.update	ok	1	1	302	3xx sin 2xx
+DELETE	admin/{environment}/categories/{category}	categories.destroy	ok	2	2	302,404	3xx sin 2xx
+GET|HEAD	admin/{environment}/categories/tree	categories.tree	ok	1	1	200	2xx
+GET|HEAD	admin/{environment}/categories/siblings	categories.siblings	ok	0	1	401	solo 401
+POST	admin/{environment}/categories/status	categories.status	ok	4	4	200,403,404	2xx
+PATCH	admin/{environment}/categories/{category}/move	categories.move	ok	3	3	404,422	otros errores
+POST	admin/{environment}/categories/bulk	categories.bulk	ok	0	1	401	solo 401
+PUT	admin/{environment}/categories/{category}/translations	categories.translations.update	ok	0	1	401	solo 401
+POST	admin/categorizables/assign	categorizables.assign	ok	0	1	401	solo 401
+POST	admin/categorizables/unassign	categorizables.unassign	ok	0	1	401	solo 401
+GET|HEAD	admin/categorizables/list	categorizables.list	ok	0	1	401	solo 401
+GET|HEAD	admin/companies	companies.index	ok	0	1	401	solo 401
+GET|HEAD	admin/companies/filtered-data	companies.filtered-data	ok	5	5	200,302	2xx
+GET|HEAD	admin/companies/sectors	companies.sectors	ok	0	1	401	solo 401
+GET|HEAD	admin/companies/sectors/search	companies.sectors.search	ok	0	1	401	solo 401
+GET|HEAD	admin/companies/create	companies.create	ok	0	1	401	solo 401
+POST	admin/companies/store	companies.store	ok	0	1	401	solo 401
+GET|HEAD	admin/companies/{company}/show	companies.show	ok	0	1	401	solo 401
+GET|HEAD	admin/companies/{company}/edit/{tab?}	companies.edit	ok	0	1	401	solo 401
+PUT	admin/companies/{company}	companies.update	ok	15	15	302,403	3xx sin 2xx
+DELETE	admin/companies/{company}	companies.destroy	ok	0	1	401	solo 401
+DELETE	admin/companies/{company}/logo	companies.logo.delete	ok	0	1	401	solo 401
+POST	admin/companies/status	companies.status	ok	0	1	401	solo 401
+GET|HEAD	admin/companies/{company}/select	companies.select-get	ok	4	4	302,403	3xx sin 2xx
+POST	admin/companies/select	companies.select	ok	4	4	302,403	3xx sin 2xx
+GET|HEAD	admin/company-accounts	company-accounts.index	ok	0	1	401	solo 401
+GET|HEAD	admin/company-accounts/filtered-data	company-accounts.filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/company-accounts/create	company-accounts.create	ok	0	1	401	solo 401
+DELETE	admin/company-accounts/{account}	company-accounts.destroy	ok	0	1	401	solo 401
+GET|HEAD	admin/company-emails/{company}	company-emails.get	ok	0	1	401	solo 401
+POST	admin/company-emails	company-emails.store	ok	0	1	401	solo 401
+PUT	admin/company-emails/{companyEmail}	company-emails.update	ok	0	1	401	solo 401
+DELETE	admin/company-emails/{companyEmail}	company-emails.destroy	ok	0	1	401	solo 401
+POST	admin/company-emails/featured	company-emails.featured	ok	0	1	401	solo 401
+GET|HEAD	admin/company-modules	company-modules.index	ok	0	1	401	solo 401
+POST	admin/company-modules/toggle/{module_id}	company-modules.toggle	ok	0	1	401	solo 401
+POST	admin/company-notes/store	company-notes.store	ok	0	1	401	solo 401
+GET|HEAD	admin/company-notes/{company}/show	company-notes.show	ok	0	1	401	solo 401
+PUT	admin/company-notes/{note}/reminder	company-notes.update-reminder	ok	0	1	401	solo 401
+PUT	admin/company-notes/{note}	company-notes.update	ok	0	1	401	solo 401
+PUT	admin/company-notes/{note}/relevance	company-notes.update-relevance	ok	0	1	401	solo 401
+PUT	admin/company-notes/{note}/pin	company-notes.toggle-pin	ok	0	1	401	solo 401
+PUT	admin/company-notes/{note}/archive	company-notes.toggle-archive	ok	0	1	401	solo 401
+DELETE	admin/company-notes/{note}	company-notes.destroy	ok	0	1	401	solo 401
+GET|HEAD	admin/company-notes/owner-reminders	company-notes.owner-reminders	ok	0	1	401	solo 401
+GET|HEAD	admin/company-sectors	company-sectors.index	ok	0	1	401	solo 401
+GET|HEAD	admin/company-settings	company-settings.index	ok	1	1	200	2xx
+PUT	admin/company-settings	company-settings.update	ok	3	3	302,403,422	3xx sin 2xx
+GET|HEAD	admin/concourse-patterns	concourse-patterns.index	method	0	0	-	sin petición
+GET|HEAD	admin/contents	contents.index	ok	0	1	401	solo 401
+GET|HEAD	admin/contents/create	contents.create	ok	0	1	401	solo 401
+POST	admin/contents/store	contents.store	ok	0	1	401	solo 401
+GET|HEAD	admin/contents/{content}/edit	contents.edit	ok	0	1	401	solo 401
+PUT	admin/contents/{content}/update	contents.update	ok	0	1	401	solo 401
+DELETE	admin/contents/{content}	contents.destroy	ok	0	1	401	solo 401
+POST	admin/contents/status	contents.status	ok	0	1	401	solo 401
+GET|HEAD	admin/contracts	contracts.index	method	0	0	-	sin petición
+GET|HEAD	admin/cost-centers/{company_id?}	cost-centers.index	ok	0	1	401	solo 401
+GET|HEAD	admin/cost-centers/filtered-data/{company?}	cost-centers.filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/cost-centers/create/{company_id?}	cost-centers.create	ok	0	1	401	solo 401
+POST	admin/cost-centers/store	cost-centers.store	ok	0	2	302,401	3xx sin 2xx
+GET|HEAD	admin/cost-centers/{cost_center}/edit	cost-centers.edit	ok	0	2	200,401	2xx
+PUT	admin/cost-centers/{cost_center}/update	cost-centers.update	ok	0	4	302,401,403,422	3xx sin 2xx
+DELETE	admin/cost-centers/{cost_center}	cost-centers.destroy	ok	0	1	401	solo 401
+POST	admin/cost-centers/status	cost-centers.status	ok	0	3	200,401,404	2xx
+GET|HEAD	admin/countries	countries.index	ok	0	1	401	solo 401
+GET|HEAD	admin/countries/filtered-data	countries.filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/countries/create	countries.create	ok	0	1	401	solo 401
+POST	admin/countries	countries.store	ok	0	1	401	solo 401
+GET|HEAD	admin/countries/{country}/edit	countries.edit	ok	0	1	401	solo 401
+PUT	admin/countries/{country}	countries.update	ok	0	1	401	solo 401
+DELETE	admin/countries/{country}	countries.delete	ok	0	1	401	solo 401
+POST	admin/countries/status	countries.status	ok	0	1	401	solo 401
+GET|HEAD	admin/crm-accounts	crm-accounts.index	ok	0	1	401	solo 401
+GET|HEAD	admin/crm-accounts/filtered-data	crm-accounts.filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/crm-accounts/search	search	method	0	0	-	sin petición
+GET|HEAD	admin/crm-accounts/create	crm-accounts.create	ok	0	1	401	solo 401
+POST	admin/crm-accounts	crm-accounts.store	ok	0	1	401	solo 401
+GET|HEAD	admin/crm-accounts/{account}/show	crm-accounts.show	ok	0	1	401	solo 401
+GET|HEAD	admin/crm-accounts/{account}/edit/{tab?}	crm-accounts.edit	ok	0	1	401	solo 401
+GET|HEAD	admin/crm-accounts/{account}/users/filtered-data	crm-accounts.users.filtered-data	ok	0	1	401	solo 401
+PUT	admin/crm-accounts/{account}	crm-accounts.update	ok	0	1	401	solo 401
+DELETE	admin/crm-accounts/{account}	crm-accounts.destroy	ok	0	1	401	solo 401
+POST	admin/crm-accounts/status	crm-accounts.status	ok	0	1	401	solo 401
+POST	admin/crm-accounts/{account}/convert	crm-accounts.convert	ok	0	1	401	solo 401
+GET|HEAD	admin/crm-contacts	crm-contacts.index	ok	8	8	200	2xx
+GET|HEAD	admin/crm-contacts/filtered-data	crm-contacts.filtered-data	ok	5	5	200	2xx
+GET|HEAD	admin/crm-contacts/new-contacts	crm-contacts.new	ok	0	1	401	solo 401
+GET|HEAD	admin/crm-contacts/import	crm-contacts.import	ok	0	1	401	solo 401
+POST	admin/crm-contacts/import	crm-contacts.import.store	ok	15	15	302	3xx sin 2xx
+GET|HEAD	admin/crm-contacts/import/template	crm-contacts.import.template	ok	0	1	401	solo 401
+GET|HEAD	admin/crm-contacts/import/sample	crm-contacts.import.sample	ok	0	1	401	solo 401
+DELETE	admin/crm-contacts/{contact}	crm-contacts.destroy	ok	4	4	200,303,404	2xx
+GET|HEAD	admin/crm-opportunities	crm-opportunities.index	ok	1	1	200	2xx
+GET|HEAD	admin/crm-opportunities/filtered-data	crm-opportunities.filtered-data	ok	4	4	200	2xx
+GET|HEAD	admin/crm-opportunities/create	crm-opportunities.create	ok	1	1	200	2xx
+POST	admin/crm-opportunities	crm-opportunities.store	ok	6	6	302,422	3xx sin 2xx
+GET|HEAD	admin/crm-opportunities/{opportunity}/show	crm-opportunities.show	ok	4	4	200,403	2xx
+GET|HEAD	admin/crm-opportunities/{opportunity}/edit/{tab?}	crm-opportunities.edit	ok	1	1	200	2xx
+PUT	admin/crm-opportunities/{opportunity}	crm-opportunities.update	ok	4	4	302,403,422	3xx sin 2xx
+DELETE	admin/crm-opportunities/{opportunity}	crm-opportunities.destroy	ok	2	2	302,403	3xx sin 2xx
+GET|HEAD	admin/currencies	currencies.index	ok	0	1	401	solo 401
+GET|HEAD	admin/currencies/filtered-data	currencies.filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/currencies/create	currencies.create	ok	0	1	401	solo 401
+POST	admin/currencies	currencies.store	ok	0	1	401	solo 401
+GET|HEAD	admin/currencies/{currency}/edit	currencies.edit	ok	0	1	401	solo 401
+PUT	admin/currencies/{currency}/update	currencies.update	ok	0	1	401	solo 401
+DELETE	admin/currencies/{currency}	currencies.destroy	ok	0	1	401	solo 401
+POST	admin/currencies/status	currencies.status	ok	0	1	401	solo 401
+GET|HEAD	admin/customers	customers.index	ok	0	1	401	solo 401
+GET|HEAD	admin/customers/filtered-data	customers.filtered-data	ok	3	3	200	2xx
+GET|HEAD	admin/customers/create	customers.create	ok	0	1	401	solo 401
+GET|HEAD	admin/customers/import	customers.import	method	0	0	-	sin petición
+POST	admin/customers	customers.store	ok	1	1	302	3xx sin 2xx
+POST	admin/customer-provider/store-by-list	customer-provider.store-by-list	ok	6	6	302	3xx sin 2xx
+GET|HEAD	admin/customers/{customer}	customers.show	method	0	0	-	sin petición
+GET|HEAD	admin/customers/{customer}/edit/{tab?}	customers.edit	ok	3	3	200,404	2xx
+PUT	admin/customers/{relation}	customers.update	method	0	0	-	sin petición
+DELETE	admin/customers/{relation}	customers.destroy	ok	3	3	302,403	3xx sin 2xx
+POST	admin/customers/status	customers.status	ok	1	1	200	2xx
+GET|HEAD	admin/documents	documents.index	ok	4	4	200,403	2xx
+POST	admin/documents	documents.store	ok	6	6	201,302,403,422	2xx
+GET|HEAD	admin/documents/{document}/download	documents.download	ok	5	5	200,403,404	2xx
+GET|HEAD	admin/documents/{document}/preview	documents.preview	ok	6	6	200,302,403,404	2xx
+GET|HEAD	admin/documents/{document}/thumb	documents.thumb	ok	5	5	200,403,404	2xx
+PATCH	admin/documents/{document}/image-tools	documents.image-tools	ok	5	5	200,403,422	2xx
+GET|HEAD	admin/documents/{document}	documents.show	ok	5	5	200,403	2xx
+PATCH	admin/documents/{document}	documents.update	ok	5	5	200,403,422	2xx
+DELETE	admin/documents/{document}	documents.destroy	ok	4	4	200,403	2xx
+GET|HEAD	admin/deliveries	deliveries.index	ok	0	1	401	solo 401
+GET|HEAD	admin/delivery-patterns	delivery-patterns.index	method	0	0	-	sin petición
+GET|HEAD	admin/effects	effects.index	ok	0	1	401	solo 401
+GET|HEAD	admin/employees	employees.index	method	0	0	-	sin petición
+GET|HEAD	admin/forbidden	error.403	ok	0	1	401	solo 401
+GET|HEAD	admin/expenses	expenses.index	method	0	0	-	sin petición
+GET|HEAD	admin/functionalities	functionalities.index	ok	0	1	401	solo 401
+GET|HEAD	admin/functionalities/filtered-data	functionalities.filtered-data	ok	0	1	401	solo 401
+POST	admin/functionalities/store	functionalities.store	ok	0	1	401	solo 401
+GET|HEAD	admin/functionalities/{functionality}/edit	functionalities.edit	ok	0	1	401	solo 401
+PUT	admin/functionalities/{functionality}/update	functionalities.update	ok	0	1	401	solo 401
+DELETE	admin/functionalities/{functionality}	functionalities.destroy	ok	0	1	401	solo 401
+GET|HEAD	admin/integrations/google/status	admin.integrations.google.status	ok	2	2	200	2xx
+GET|HEAD	admin/integrations/google/connect	admin.integrations.google.connect	ok	2	2	302	3xx sin 2xx
+GET|HEAD	admin/integrations/google/callback	admin.integrations.google.callback	ok	2	2	302,403	3xx sin 2xx
+POST	admin/integrations/google/disconnect	admin.integrations.google.disconnect	ok	2	2	200	2xx
+POST	admin/integrations/google/sync	admin.integrations.google.sync	ok	5	5	200,403,409	2xx
+GET|HEAD	admin/groups	groups.index	method	0	0	-	sin petición
+GET|HEAD	admin/incidence-patterns	incidence-patterns.index	method	0	0	-	sin petición
+GET|HEAD	admin/incidences	incidences.index	method	0	0	-	sin petición
+GET|HEAD	admin/inventory	inventory.index	method	0	0	-	sin petición
+GET|HEAD	admin/invoice-patterns	invoice-patterns.index	method	0	0	-	sin petición
+GET|HEAD	admin/invoice-queries	invoice-queries.index	method	0	0	-	sin petición
+GET|HEAD	admin/invoice-settings	invoice-settings.index	method	0	0	-	sin petición
+GET|HEAD	admin/invoices	invoices.index	ok	0	1	401	solo 401
+GET|HEAD	admin/iva-types	iva-types.index	ok	0	1	401	solo 401
+GET|HEAD	admin/iva-types/filtered-data	iva-types.filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/iva-types/create	iva-types.create	ok	0	1	401	solo 401
+POST	admin/iva-types/store	iva-types.store	ok	0	1	401	solo 401
+GET|HEAD	admin/iva-types/{type}/edit	iva-types.edit	ok	0	1	401	solo 401
+PUT	admin/iva-types/{type}/update	iva-types.update	ok	0	1	401	solo 401
+DELETE	admin/iva-types/{type}	iva-types.destroy	ok	0	1	401	solo 401
+POST	admin/iva-types/status	iva-types.status	ok	0	1	401	solo 401
+GET|HEAD	admin/crm-leads	crm-leads.index	ok	4	4	200,403	2xx
+GET|HEAD	admin/crm-leads/filtered-data	crm-leads.filtered-data	ok	3	3	200	2xx
+GET|HEAD	admin/marketing	marketing.index	class	0	0	-	sin petición
+GET|HEAD	admin/marketing-campaigns	marketing-campaigns.index	ok	1	1	200	2xx
+GET|HEAD	admin/marketing-campaigns/create	marketing-campaigns.create	ok	1	1	200	2xx
+POST	admin/marketing-campaigns/store	marketing-campaigns.store	ok	6	6	302,403,422	3xx sin 2xx
+GET|HEAD	admin/marketing-campaigns/{campaign}/show	marketing-campaigns.show	method	0	0	-	sin petición
+GET|HEAD	admin/marketing-campaigns/{campaign}/edit/{tab?}	marketing-campaigns.edit	ok	2	2	200	2xx
+PUT	admin/marketing-campaigns/{campaign}	marketing-campaigns.update	ok	3	3	302,403,422	3xx sin 2xx
+DELETE	admin/marketing-campaigns/{campaign}	marketing-campaigns.destroy	ok	3	3	302,403	3xx sin 2xx
+POST	admin/marketing-campaigns/status	marketing-campaigns.status	ok	2	2	200,404	2xx
+GET|HEAD	admin/marketing-campaigns/{campaign}/lists/filtered-data	marketing-campaigns.lists.filtered-data	ok	3	3	200	2xx
+GET|HEAD	admin/marketing-campaigns/{campaign}/lists/search	marketing-campaigns.lists.search	ok	2	2	200	2xx
+POST	admin/marketing-campaigns/{campaign}/lists/{list}/attach	marketing-campaigns.lists.attach	ok	5	5	200,403,422	2xx
+DELETE	admin/marketing-campaigns/{campaign}/lists/{list}	marketing-campaigns.lists.detach	ok	1	1	200	2xx
+GET|HEAD	admin/marketing-lists	marketing-lists.index	ok	5	5	200	2xx
+GET|HEAD	admin/marketing-lists/create	marketing-lists.create	ok	0	1	401	solo 401
+POST	admin/marketing-lists/store	marketing-lists.store	ok	1	1	302	3xx sin 2xx
+POST	admin/marketing-lists/from-contacts	marketing-lists.store-from-contacts	ok	2	2	302	3xx sin 2xx
+GET|HEAD	admin/marketing-lists/{list}/show	marketing-lists.show	ok	2	2	200,403	2xx
+GET|HEAD	admin/marketing-lists/{list}/edit/{tab?}	marketing-lists.edit	ok	2	2	200	2xx
+PUT	admin/marketing-lists/{list}	marketing-lists.update	ok	1	1	302	3xx sin 2xx
+DELETE	admin/marketing-lists/{list}	marketing-lists.destroy	ok	2	2	302,403	3xx sin 2xx
+POST	admin/marketing-lists/status	marketing-lists.status	ok	1	1	200	2xx
+GET|HEAD	admin/marketing-lists/{list}/members/filtered-data	marketing-lists.members.filtered-data	ok	2	2	200,403	2xx
+POST	admin/marketing-lists/{list}/export-brevo	marketing-lists.export-brevo	ok	4	4	302,403	3xx sin 2xx
+GET|HEAD	admin/marketing-list-users/{list}/search	marketing-list-users.search	ok	1	1	200	2xx
+POST	admin/marketing-lists-users	marketing-list-users.store	ok	4	4	200,422	2xx
+DELETE	admin/marketing-list-users/{marketing_list_user_id}	marketing-list-users.destroy	ok	2	2	302,404	3xx sin 2xx
+POST	admin/marketing-list-users/{list}/clone	marketing-list-users.clone	ok	1	1	302	3xx sin 2xx
+POST	admin/marketing-list-users/{list}/from-contacts	marketing-list-users.store-from-contacts	ok	0	1	401	solo 401
+GET|HEAD	admin/modules	modules.index	ok	0	1	401	solo 401
+GET|HEAD	admin/modules/filtered-data	modules.filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/modules/create	modules.create	ok	0	1	401	solo 401
+POST	admin/modules/store	modules.store	ok	0	1	401	solo 401
+GET|HEAD	admin/modules/{module}/edit/{tab?}	modules.edit	ok	0	1	401	solo 401
+PUT	admin/modules/{module}/update	modules.update	ok	0	1	401	solo 401
+DELETE	admin/modules/{module}	modules.destroy	ok	0	1	401	solo 401
+POST	admin/modules/status	modules.status	ok	0	1	401	solo 401
+GET|HEAD	admin/order-patterns	order-patterns.index	method	0	0	-	sin petición
+GET|HEAD	admin/order-settings	order-settings.index	method	0	0	-	sin petición
+GET|HEAD	admin/orders	orders.index	ok	0	1	401	solo 401
+GET|HEAD	admin/payment-methods	payment-methods.index	method	0	0	-	sin petición
+GET|HEAD	admin/permissions	permissions.index	ok	0	1	401	solo 401
+GET|HEAD	admin/permissions/filtered-data	permissions.filtered-data	ok	2	2	200,403	2xx
+GET|HEAD	admin/permissions/create	permissions.create	ok	0	1	401	solo 401
+POST	admin/permissions/store	permissions.store	ok	0	1	401	solo 401
+GET|HEAD	admin/permissions/{permission}/edit	permissions.edit	method	0	0	-	sin petición
+DELETE	admin/permissions/{permission}	permissions.destroy	ok	0	1	401	solo 401
+GET|HEAD	admin/phones/{id}/get/{model}	phones.get	ok	0	1	401	solo 401
+POST	admin/phones/store	phones.store	ok	0	1	401	solo 401
+GET|HEAD	admin/phones/{phone}/edit	phones.edit	method	0	0	-	sin petición
+PUT	admin/phones/{phone}	phones.update	ok	0	1	401	solo 401
+DELETE	admin/phones/{phone}	phones.destroy	ok	0	1	401	solo 401
+POST	admin/phones/primary	phones.primary	ok	0	1	401	solo 401
+POST	admin/phones/verify	phones.verify	ok	0	1	401	solo 401
+GET|HEAD	admin/planning	planning.index	method	0	0	-	sin petición
+GET|HEAD	admin/procedure-patterns	procedure-patterns.index	method	0	0	-	sin petición
+GET|HEAD	admin/procedures	procedures.index	method	0	0	-	sin petición
+GET|HEAD	admin/product-categories	product-categories.index	ok	0	1	401	solo 401
+GET|HEAD	admin/product-docs	product-docs.index	method	0	0	-	sin petición
+GET|HEAD	admin/product-docs/{product}/show	product-docs.show	ok	0	1	401	solo 401
+GET|HEAD	admin/product-patterns	product-patterns.index	ok	0	1	401	solo 401
+GET|HEAD	admin/product-patterns/filtered-data	product-patterns.filtered-data	ok	4	4	200	2xx
+GET|HEAD	admin/product-patterns/create	product-patterns.create	ok	0	1	401	solo 401
+POST	admin/product-patterns/store	product-patterns.store	ok	3	3	302,422	3xx sin 2xx
+GET|HEAD	admin/product-patterns/{pattern}/edit	product-patterns.edit	ok	0	1	401	solo 401
+PUT	admin/product-patterns/{pattern}	product-patterns.update	ok	1	1	302	3xx sin 2xx
+DELETE	admin/product-patterns/{pattern}	product-patterns.destroy	ok	2	2	302,403	3xx sin 2xx
+POST	admin/product-patterns/status	product-patterns.status	ok	1	1	404	otros errores
+GET|HEAD	admin/products	products.index	ok	1	1	302	3xx sin 2xx
+GET|HEAD	admin/products/filtered-data	products.filtered-data	ok	3	3	200,403	2xx
+GET|HEAD	admin/products/create	products.create	ok	0	1	401	solo 401
+POST	admin/products/store	products.store	ok	1	1	302	3xx sin 2xx
+GET|HEAD	admin/products/{product}/show	products.show	ok	4	4	200,403,404	2xx
+GET|HEAD	admin/products/{product}/edit	products.edit	ok	1	1	404	otros errores
+PUT	admin/products/{product}	products.update	ok	5	5	302,403,404,422	3xx sin 2xx
+DELETE	admin/products/{product}	products.destroy	ok	2	2	302,404	3xx sin 2xx
+POST	admin/products/status	products.status	ok	2	2	200,404	2xx
+GET|HEAD	admin/project-categories	project-categories.index	ok	0	1	401	solo 401
+GET|HEAD	admin/project-patterns	project-patterns.index	method	0	0	-	sin petición
+GET|HEAD	admin/projects	projects.index	method	0	0	-	sin petición
+GET|HEAD	admin/protocols	protocols.index	method	0	0	-	sin petición
+GET|HEAD	admin/providers	providers.index	ok	0	1	401	solo 401
+GET|HEAD	admin/providers/filtered-data	providers.filtered-data	ok	3	3	200	2xx
+GET|HEAD	admin/providers/create	providers.create	ok	0	1	401	solo 401
+GET|HEAD	admin/providers/import	providers.import	method	0	0	-	sin petición
+POST	admin/providers	providers.store	ok	2	2	302	3xx sin 2xx
+GET|HEAD	admin/providers/{provider}	providers.showProvider	method	0	0	-	sin petición
+GET|HEAD	admin/providers/{provider}/edit/{tab?}	providers.edit	ok	3	3	200,404	2xx
+PUT	admin/providers/{relation}	providers.update	method	0	0	-	sin petición
+DELETE	admin/providers/{relation}	providers.destroy	ok	3	3	302,403	3xx sin 2xx
+POST	admin/providers/status	providers.status	ok	1	1	200	2xx
+GET|HEAD	admin/provinces/{country}	provinces.index	ok	0	1	401	solo 401
+GET|HEAD	admin/provinces/filtered-data/{country}	provinces.filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/provinces/{country}/create	provinces.create	ok	0	1	401	solo 401
+POST	admin/provinces	provinces.store	ok	0	1	401	solo 401
+GET|HEAD	admin/provinces/{province}/edit	provinces.edit	ok	0	1	401	solo 401
+PUT	admin/provinces/{province}	provinces.update	ok	0	1	401	solo 401
+DELETE	admin/provinces/{province}	provinces.destroy	ok	0	1	401	solo 401
+POST	admin/provinces/status	provinces.status	ok	0	1	401	solo 401
+GET|HEAD	admin/purchase-patterns	purchase-patterns.index	method	0	0	-	sin petición
+GET|HEAD	admin/purchase-products	purchase-products.index	method	0	0	-	sin petición
+GET|HEAD	admin/receiving	receiving.index	method	0	0	-	sin petición
+GET|HEAD	admin/remittance-patterns	remittance-patterns.index	method	0	0	-	sin petición
+GET|HEAD	admin/remittances	remittances.index	method	0	0	-	sin petición
+GET|HEAD	admin/roles	roles.index	ok	0	1	401	solo 401
+GET|HEAD	admin/roles/filtered-data	roles.filtered-data	ok	6	6	200,403	2xx
+GET|HEAD	admin/roles/create	roles.create	ok	0	1	401	solo 401
+POST	admin/roles	roles.store	ok	0	1	401	solo 401
+GET|HEAD	admin/roles/{role}/edit	roles.edit	ok	0	1	401	solo 401
+PUT	admin/roles/{role}/update	roles.update	ok	0	1	401	solo 401
+DELETE	admin/roles/{role}	roles.destroy	ok	0	1	401	solo 401
+POST	admin/roles/{role}/set-permission	roles.set-permission	ok	6	6	302,403	3xx sin 2xx
+POST	admin/roles/{role}/set-multiple-permissions	roles.set-multiple-permissions	ok	0	1	401	solo 401
+GET|HEAD	admin/sat	sat.index	method	0	0	-	sin petición
+GET|HEAD	admin/sat-patterns	sat-patterns.index	method	0	0	-	sin petición
+GET|HEAD	admin/schedule-event-types	schedule-event-types.index	method	0	0	-	sin petición
+GET|HEAD	admin/schedules	schedules.index	ok	1	1	200	2xx
+POST	admin/schedules	schedules.store	ok	1	1	302	3xx sin 2xx
+PUT	admin/schedules/{schedule}	schedules.update	ok	1	1	302	3xx sin 2xx
+DELETE	admin/schedules/{schedule}	schedules.destroy	ok	2	2	302,403	3xx sin 2xx
+PUT	admin/schedules/{schedule}/authorized-users	schedules.authorized-users.update	ok	7	7	302,403,422	3xx sin 2xx
+GET|HEAD	admin/schedule-events	schedule-events.index	ok	2	2	200	2xx
+POST	admin/schedules/{schedule}/events	schedule-events.store	ok	6	6	200,403,422	2xx
+PUT	admin/schedule-events/{event}	schedule-events.update	ok	4	4	200,403,422	2xx
+DELETE	admin/schedule-events/{event}	schedule-events.destroy	ok	6	6	200,403	2xx
+GET|HEAD	admin/seats	seats.index	method	0	0	-	sin petición
+GET|HEAD	admin/shipment-patterns	shipment-patterns.index	method	0	0	-	sin petición
+GET|HEAD	admin/shipments	shipments.index	method	0	0	-	sin petición
+GET|HEAD	admin/logistics/intake-identity	logistics.intake-identity	ok	1	1	200	2xx
+POST	admin/logistics/intake-identity/search	logistics.intake-identity.search	ok	1	1	200	2xx
+POST	admin/logistics/intake-identity/ensure	logistics.intake-identity.ensure	ok	4	4	302	3xx sin 2xx
+POST	admin/logistics/intake-identity/store	logistics.intake-identity.store	ok	2	2	302	3xx sin 2xx
+GET|HEAD	admin/staff-pick	staff-pick.index	method	0	0	-	sin petición
+GET|HEAD	admin/stock-movements	stock-movements.index	ok	0	1	401	solo 401
+GET|HEAD	admin/stock-movements/filtered-data	stock-movements.filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/stock-movements/create	stock-movements.create	ok	0	1	401	solo 401
+POST	admin/stock-movements/store	stock-movements.store	ok	0	1	401	solo 401
+GET|HEAD	admin/stock-movements/{movement}/edit	stock-movements.edit	ok	0	1	401	solo 401
+PUT	admin/stock-movements/{movement}/update	stock-movements.update	ok	0	1	401	solo 401
+DELETE	admin/stock-movements/{movement}	stock-movements.destroy	ok	0	1	401	solo 401
+POST	admin/stock-movements/status	stock-movements.status	ok	0	1	401	solo 401
+GET|HEAD	admin/stocks	stocks.index	method	0	0	-	sin petición
+GET|HEAD	admin/stores	stores.index	method	0	0	-	sin petición
+GET|HEAD	admin/teams	teams.index	method	0	0	-	sin petición
+GET|HEAD	admin/towns/{province}	towns.index	ok	0	1	401	solo 401
+GET|HEAD	admin/towns/filtered-data/{province}	towns.filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/towns/{province}/create	towns.create	ok	0	1	401	solo 401
+POST	admin/towns	towns.store	ok	0	1	401	solo 401
+GET|HEAD	admin/towns/{town}/edit	towns.edit	ok	0	1	401	solo 401
+PUT	admin/towns/{town}	towns.update	ok	0	1	401	solo 401
+DELETE	admin/towns/{town}	towns.destroy	ok	0	1	401	solo 401
+POST	admin/towns/status	towns.status	ok	0	1	401	solo 401
+GET|HEAD	admin/units	units.index	ok	0	1	401	solo 401
+GET|HEAD	admin/units/filtered-data	units.filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/units/create	units.create	ok	0	1	401	solo 401
+POST	admin/units/store	units.store	ok	0	1	401	solo 401
+GET|HEAD	admin/units/{unit}/edit	units.edit	ok	0	1	401	solo 401
+PUT	admin/units/{unit}/update	units.update	ok	0	1	401	solo 401
+DELETE	admin/units/{unit}	units.destroy	ok	0	1	401	solo 401
+POST	admin/units/status	units.status	ok	0	1	401	solo 401
+POST	admin/user-addresses	user-addresses.store	ok	0	1	401	solo 401
+PUT	admin/user-addresses/{address}	user-addresses.update	ok	0	1	401	solo 401
+DELETE	admin/user-addresses/{address}	user-addresses.destroy	ok	0	1	401	solo 401
+POST	admin/user-addresses/primary	user-addresses.primary	ok	0	1	401	solo 401
+GET|HEAD	admin/column-preferences	column-preferences.index	ok	0	1	401	solo 401
+POST	admin/column-preferences	column-preferences.store	ok	0	1	401	solo 401
+DELETE	admin/user-companies/{user}/signature	user-companies.signature.delete	method	0	0	-	sin petición
+DELETE	admin/user-companies/{uc}/destroy	user-companies.destroy	ok	1	1	303	3xx sin 2xx
+GET|HEAD	admin/user-emails/{user}	user-emails.get	ok	0	1	401	solo 401
+POST	admin/user-emails	user-emails.store	ok	0	1	401	solo 401
+PUT	admin/user-emails/{email}	user-emails.update	ok	0	1	401	solo 401
+DELETE	admin/user-emails/{email}	user-emails.destroy	ok	0	1	401	solo 401
+POST	admin/user-images/store	user-images.store	ok	0	1	401	solo 401
+DELETE	admin/user-images/{image}	user-images.delete	ok	0	1	401	solo 401
+POST	admin/user-images/set-featured	user-images.set-featured	ok	0	1	401	solo 401
+POST	admin/user-notes/store	user-notes.store	ok	0	1	401	solo 401
+GET|HEAD	admin/user-notes/{user}/show	user-notes.show	ok	0	1	401	solo 401
+PUT	admin/user-notes/{note}/reminder	user-notes.update-reminder	ok	0	1	401	solo 401
+PUT	admin/user-notes/{note}	user-notes.update	ok	0	1	401	solo 401
+PUT	admin/user-notes/{note}/relevance	user-notes.update-relevance	ok	0	1	401	solo 401
+PUT	admin/user-notes/{note}/pin	user-notes.toggle-pin	ok	0	1	401	solo 401
+PUT	admin/user-notes/{note}/archive	user-notes.toggle-archive	ok	0	1	401	solo 401
+DELETE	admin/user-notes/{note}	user-notes.destroy	ok	0	1	401	solo 401
+GET|HEAD	admin/user-notes/owner-reminders	user-notes.owner-reminders	ok	0	1	401	solo 401
+POST	admin/user-preferences/store	user-preferences.store	ok	0	1	401	solo 401
+GET|HEAD	admin/user-preferences/destroy/{preference}	user-preferences.destroy	ok	0	1	401	solo 401
+GET|HEAD	admin/users/{company_id?}	users.index	ok	0	1	401	solo 401
+GET|HEAD	admin/users/filtered-data	users.filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/users/contacts	users.contacts	ok	0	1	401	solo 401
+GET|HEAD	admin/users/contacts-filtered-data	users.contacts-filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/users/create	users.create	ok	0	1	401	solo 401
+POST	admin/users/store	users.store	ok	13	13	302,403,422	3xx sin 2xx
+GET|HEAD	admin/users/{user}/show	users.show	ok	0	1	401	solo 401
+GET|HEAD	admin/users/{user}/edit/{profile?}	users.edit	ok	0	1	401	solo 401
+PUT	admin/users/{user}	users.update	ok	0	1	401	solo 401
+DELETE	admin/users/{user}	users.destroy	ok	0	1	401	solo 401
+POST	admin/users/status	users.status	ok	0	1	401	solo 401
+DELETE	admin/users/{user}/signature	users.signature.delete	ok	0	1	401	solo 401
+PUT	admin/users/{user}/update-pwd	users.pwd-update	ok	0	1	401	solo 401
+GET|HEAD	admin/users/search	users.search	ok	0	1	401	solo 401
+GET|HEAD	admin/users-categories	users.categories	ok	0	1	401	solo 401
+GET|HEAD	admin/users-categories/search	users.categories.search	ok	0	1	401	solo 401
+GET|HEAD	admin/profile	profile.edit	ok	1	1	302	3xx sin 2xx
+GET|HEAD	admin/vehicles	vehicles.index	ok	0	1	401	solo 401
+GET|HEAD	admin/work-order-patterns	work-order-patterns.index	method	0	0	-	sin petición
+GET|HEAD	admin/work-orders	work-orders.index	ok	0	1	401	solo 401
+GET|HEAD	admin/workplaces/{company_id?}	workplaces.index	ok	0	1	401	solo 401
+GET|HEAD	admin/workplaces/filtered-data/{company?}	workplaces.filtered-data	ok	0	1	401	solo 401
+GET|HEAD	admin/workplaces/create/{company_id?}	workplaces.create	ok	0	1	401	solo 401
+POST	admin/workplaces/store	workplaces.store	ok	0	1	401	solo 401
+GET|HEAD	admin/workplaces/{workplace}/edit	workplaces.edit	ok	0	1	401	solo 401
+PUT	admin/workplaces/{workplace}/update	workplaces.update	ok	0	1	401	solo 401
+DELETE	admin/workplaces/{workplace}	workplaces.destroy	ok	0	1	401	solo 401
+DELETE	admin/workplaces/{workplace}/logo	workplaces.logo.delete	ok	0	1	401	solo 401
+POST	admin/workplaces/status	workplaces.status	ok	0	1	401	solo 401
+GET|HEAD	admin/test1	test1.index	method	0	0	-	sin petición
+GET|HEAD	admin/companies/refresh-session	companies.refresh-session	ok	3	3	302	3xx sin 2xx
+GET|HEAD	admin/companies/select	companies.select-form	method	0	0	-	sin petición
+GET|HEAD	register	register	ok	1	1	302	3xx sin 2xx
+POST	register		ok	1	1	302	3xx sin 2xx
+GET|HEAD	forgot-password	password.request	ok	1	1	200	2xx
+POST	forgot-password	password.email	ok	3	3	302	3xx sin 2xx
+GET|HEAD	reset-password/{token}	password.reset	ok	1	1	200	2xx
+POST	reset-password	password.store	ok	1	1	302	3xx sin 2xx
+GET|HEAD	verify-email	verification.notice	ok	1	1	200	2xx
+GET|HEAD	verify-email/{id}/{hash}	verification.verify	ok	1	1	403	otros errores
+POST	email/verification-notification	verification.send	ok	0	1	401	solo 401
+GET|HEAD	confirm-password	password.confirm	ok	1	1	200	2xx
+POST	confirm-password		ok	2	2	302	3xx sin 2xx
+PUT	password	password.update	ok	2	2	302	3xx sin 2xx
+POST	logout	logout	ok	4	4	302	3xx sin 2xx
