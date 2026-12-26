@@ -553,6 +553,7 @@ class CrmAccountController extends Controller{
 
         // Contactos de la cuenta CRM (cada fila con id = crm_contacts.id para desvincular vía crm-contacts.destroy)
         $contacts = CrmContact::where('crm_account_id', $account->id)
+            ->where('crm_contacts.company_id', $account->company_id)
             ->with(['user.phones', 'user.avatar'])
             ->join('users', 'crm_contacts.user_id', '=', 'users.id')
             ->leftJoin('user_companies as uc_pos', function ($join) use ($account) {
@@ -631,6 +632,7 @@ class CrmAccountController extends Controller{
     {
         $query = CrmContact::query()
             ->where('crm_contacts.crm_account_id', $account->id)
+            ->where('crm_contacts.company_id', $account->company_id)
             ->with(['user.phones', 'user.avatar'])
             ->join('users', 'crm_contacts.user_id', '=', 'users.id')
             ->leftJoin('user_companies as uc_pos', function ($join) use ($account) {
@@ -680,7 +682,7 @@ class CrmAccountController extends Controller{
     {
         $locale = LocaleTrait::languages(session('locale', app()->getLocale()));
 
-        $cacheKey = 'crm_account_' . $account->id . '_contacts_' . md5(json_encode($request->all()));
+        $cacheKey = \App\Support\CompanyResource::filterKey($request).':account:'.$account->id;
 
         $contacts = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request, $account) {
             return $this->crmAccountContactsDataQuery($request, $account)->get();
@@ -836,7 +838,7 @@ class CrmAccountController extends Controller{
     /**
      * 10. Convertir cuenta a cliente o proveedor.
      */
-    public function convertToCustomerProvider(Request $request){
+    public function convertToCustomerProvider(Request $request, string $account){
         $ctx = app(CompanyContext::class);
         $currentCompanyId = (int) $ctx->id();
         if($currentCompanyId <= 0){
@@ -854,6 +856,7 @@ class CrmAccountController extends Controller{
         }
 
         $data = $request->validate([
+            'crm_account_id' => ['bail', 'required', 'integer', 'min:1', \Illuminate\Validation\Rule::in([$account])],
             'as_customer' => ['boolean'],
             'as_provider' => ['boolean'],
         ]);
@@ -864,10 +867,10 @@ class CrmAccountController extends Controller{
             ]);
         }
 
-        $crm_account = CrmAccount::where('company_id', $currentCompanyId)->findOrFail($request->crm_account_id);
+        $crm_account = CrmAccount::where('company_id', $currentCompanyId)->findOrFail($account);
 
         //Como cliente:
-        if($data['as_customer']){
+        if ($data['as_customer'] ?? false) {
             $cp = CustomerProvider::firstOrCreate([
                 'provider_id' => $currentCompanyId,
                 'customer_id' => $crm_account->linked_company_id
@@ -882,7 +885,7 @@ class CrmAccountController extends Controller{
         }
 
         //Como proveedor:
-        if($data['as_provider']){
+        if ($data['as_provider'] ?? false) {
             $cp = CustomerProvider::firstOrCreate([
                 'provider_id' => $crm_account->linked_company_id,
                 'customer_id' => $currentCompanyId
