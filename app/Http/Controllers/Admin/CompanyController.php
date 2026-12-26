@@ -319,7 +319,7 @@ class CompanyController extends Controller{
                 $account->name = $company->name;
                 $account->tradename = $company->tradename;
                 $account->main_email = $request->email;
-                $account->cost_center_id = $request->cost_center_id;
+                $account->cost_center_id = $data['cost_center_id'] ?? null;
                 $account->business_type = $request->business_type;
                 $account->save();
             }

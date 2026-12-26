@@ -472,7 +472,7 @@ Route::middleware(['web', 'auth', 'admin_user', 'company', 'current_company'])->
 
     //Cost Centers:
     Route::middleware('module_setted:companies')->group(function (){
-        Route::get('/cost-centers/{company_id?}', [CostCenterController::class, 'index'])->name('cost-centers.index')->middleware('permission:cost-centers.index');
+        Route::get('/cost-centers/{company_id?}', [CostCenterController::class, 'index'])->whereNumber('company_id')->name('cost-centers.index')->middleware('permission:cost-centers.index');
         Route::get('/cost-centers/filtered-data/{company?}', [CostCenterController::class, 'filteredData'])->name('cost-centers.filtered-data')->middleware('permission:cost-centers.index');
         Route::get('/cost-centers/create/{company_id?}', [CostCenterController::class, 'create'])->name('cost-centers.create')->middleware('permission:cost-centers.create');
         Route::post('/cost-centers/store', [CostCenterController::class, 'store'])->name('cost-centers.store')->middleware('permission:cost-centers.create');

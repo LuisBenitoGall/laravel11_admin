@@ -617,7 +617,8 @@ class CrmContactController extends Controller{
                     if (!$v) return;
 
                     $q->whereHas('costCenters', function ($sub) use ($v, $company_id) {
-                        $sub->where('user_cost_centers.company_id', $company_id)
+                        $sub->where('cost_centers.company_id', $company_id)
+                            ->where('user_cost_centers.company_id', $company_id)
                             ->where('user_cost_centers.cost_center_id', $v);
                     });
                 },
@@ -850,9 +851,8 @@ class CrmContactController extends Controller{
         $costCenterId = $adhoc['cost_center_id'] ?? null;
         $costCenterId = is_numeric($costCenterId) ? (int) $costCenterId : null;
         if ($costCenterId) {
-            $name = Cache::remember("cost_center_name_{$costCenterId}", now()->addDays(7), function () use ($costCenterId) {
-                return CostCenter::whereKey($costCenterId)->value('name');
-            }) ?? (string) $costCenterId;
+            $name = CostCenter::forCompany($request->session()->get('currentCompany'))
+                ->whereKey($costCenterId)->value('name') ?? (string) $costCenterId;
 
             $legend[] = [
                 'key'   => 'adhoc.cost_center_id',

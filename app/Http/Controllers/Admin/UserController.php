@@ -1180,6 +1180,7 @@ class UserController extends Controller{
         $user_cost_centers = UserCostCenter::select('cost_center_id')
         ->where('user_id', $user->id)
         ->where('company_id', $currentCompanyId)
+        ->whereHas('costCenter', fn ($query) => $query->forCompany($currentCompanyId))
         ->pluck('cost_center_id')
         ->toArray();
 
@@ -1348,9 +1349,8 @@ class UserController extends Controller{
 
         // 6) Centros de coste vinculados al usuario (user_cost_centers)
         // Esperamos recibir `cost_centers` como array (incluso vacío) desde el frontend.
-        if ($request->has('cost_centers')) {
-            $selected = (array) $request->input('cost_centers', []);
-            $ids = array_filter(array_map('intval', $selected));
+        if (array_key_exists('cost_centers', $validated)) {
+            $ids = $validated['cost_centers'];
 
             DB::transaction(function () use ($user, $currentCompanyId, $ids) {
                 // Eliminamos vinculaciones previas para esta empresa

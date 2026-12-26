@@ -45,6 +45,9 @@ class UserUpdateRequest extends FormRequest{
             'birthday' => ['nullable','date_format:Y-m-d','before:today'],
             'signature' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:1024',
             'last_year_service' => 'nullable|integer|min:2000|max:2100',
+            'cost_centers' => ['sometimes', 'array'],
+            'cost_centers.*' => ['bail', 'integer', 'distinct', Rule::exists('cost_centers', 'id')
+                ->where('company_id', session('currentCompany'))->withoutTrashed()],
         ];
     }
 

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 use App\Exceptions\CustomAuthorizationException;
 
@@ -28,6 +29,11 @@ class CompanyUpdateRequest extends FormRequest{
     public function rules(): array{
         return [
             'crm_account_id' => 'nullable|integer|min:1',
+            'cost_center_id' => [
+                Rule::excludeIf(!$this->filled('crm_account_id')),
+                'bail', 'nullable', 'integer',
+                Rule::exists('cost_centers', 'id')->where('company_id', session('currentCompany'))->withoutTrashed(),
+            ],
             'name' => 'required|string|max:255',
             'tradename' => 'nullable|string|max:255',
             'nif' => 'nullable|string|max:15',
