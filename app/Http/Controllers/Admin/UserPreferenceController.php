@@ -76,6 +76,12 @@ class UserPreferenceController extends Controller{
      * 2. Eliminar preferencia.
      */
     public function destroy(Request $request, UserPreference $preference){
+        abort_unless(
+            (int) $preference->user_id === (int) $request->user()->id
+            && (int) $preference->company_id === (int) app(CompanyContext::class)->id(),
+            403
+        );
+
         $preference->delete();
 
         // if ($request->header('X-Inertia')) {

@@ -860,10 +860,12 @@ class UserController extends Controller{
 
     public function show(Request $request, User $user)
     {
-        $companyId = (int) $request->input('company_id', session('currentCompany'));
+        $companyId = (int) app(CompanyContext::class)->id();
 
         // Cargamos relaciones reales: companies (belongsToMany), phones, avatar, categories
-        $user->load(['companies', 'phones', 'avatar', 'categories']);
+        $user->load(['companies', 'phones', 'avatar', 'categories' => fn ($query) =>
+            $query->where('categories.company_id', $companyId)
+        ]);
 
         $locale = LocaleTrait::languages(session('locale', app()->getLocale()));
         $dateFormat = $locale[4] ?? 'd/m/Y';
@@ -897,9 +899,7 @@ class UserController extends Controller{
          *    Usamos la primera categoría que aplique en esta empresa y módulo 'users'.
          */
         $contactSubtypeCategory = $user->categories()
-            ->when($companyId > 0, function ($q) use ($companyId) {
-                $q->where('categories.company_id', $companyId);
-            })
+            ->where('categories.company_id', $companyId)
             ->where('categories.module', 'users')
             ->orderBy('categories.name')
             ->first();
@@ -1395,7 +1395,9 @@ class UserController extends Controller{
      * 8. Actualizar estado.
      */
     public function status(Request $request){
-        $user = User::find($request->id);
+        $companyId = (int) app(CompanyContext::class)->id();
+        $user = User::whereHas('companies', fn ($query) => $query->whereKey($companyId))
+            ->find($request->id);
 
         if (!$user) {
             return response()->json(['error' => __('usuario_no_encontrado')], 404);

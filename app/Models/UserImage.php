@@ -42,14 +42,13 @@ class UserImage extends Model{
         $file = $request->file('file');
         $mime = $file->getMimeType() ?: '';
         $size = $file->getSize() ?? 0;
-        $slug = Str::slug($file->getClientOriginalName());
 
         $allowed = ['image/png','image/jpeg','image/jpg','image/webp','image/svg+xml','image/gif','application/pdf'];
         if(!in_array($mime, $allowed, true)) return null;
         if($size > 3 * 1024 * 1024) return null; // 3MB
 
         $ext = $file->getClientOriginalExtension() ?: 'bin';
-        $filename = $slug.'_'.time().'.'.$ext;
+        $filename = Str::uuid().'.'.$ext;
 
         // Usa el disk 'public' (config/filesystems.php)
         $file->storeAs('users', $filename, ['disk' => 'public']) ?: null;
