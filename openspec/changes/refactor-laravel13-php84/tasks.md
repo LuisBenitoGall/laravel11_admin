@@ -8,7 +8,7 @@
 ## 2. Cambios incrementales
 - [x] 2.1 En un cambio independiente, reproducir y corregir el error sintáctico y los tres avisos. Validar Laravel 11 con PHP 8.4.
 - [x] 2.2 Preparar y verificar Laravel 12 con pruebas de rutas, formularios, documentos y almacenamiento.
-- [ ] 2.3 Resolver la compatibilidad de Inertia, revisar las importaciones antiguas y comparar cliente, SSR e historial.
+- [x] 2.3 Resolver la compatibilidad de Inertia, revisar las importaciones antiguas y comparar cliente, SSR e historial. [Evidencia de 9.5.5](../prepare-crm-staging/informe.md).
 - [ ] 2.4 Resolver las dependencias de Laravel 13 y PHPUnit 12. Probar autenticación, CSRF, permisos, caché y trabajos.
 - [ ] 2.5 Registrar por etapa el cambio OpenSpec, las versiones, diferencias, pruebas y punto de reversión antes de continuar.
 
