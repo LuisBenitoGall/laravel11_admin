@@ -317,12 +317,8 @@ class BankAccountController extends Controller{
                     // Esto desmarca otras de la misma empresa y marca esta,
                     // evitando violar el índice único en medio.
                     $account->markAsFeatured();
-                } else {
-                    // Si explícitamente viene featured=false, desmarca esta
-                    // (opcional: solo si vino la clave 'featured' en el request)
-                    if ($request->has('featured') && $account->featured) {
-                        $account->update(['featured' => false]);
-                    }
+                } elseif (array_key_exists('featured', $validated) && $account->featured) {
+                    $account->update(['featured' => false]);
                 }
             });
 
