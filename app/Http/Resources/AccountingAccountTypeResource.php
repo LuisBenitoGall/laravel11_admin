@@ -28,7 +28,7 @@ class AccountingAccountTypeResource extends JsonResource{
             'code' => $this->code,
             'name' => ucfirst(__($this->name)),
             'level' => strlen($this->code),
-            'mode' => $this->mode? $modes[$this->mode]:'',
+            'mode' => $modes[$this->mode] ?? '',
             'deleted_at' => $this->deleted_at, 
             'created_at' => Carbon::parse($this->created_at)->format($locale[4]),
             'updated_at' => Carbon::parse($this->updated_at)->format($locale[4])

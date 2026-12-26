@@ -1,8 +1,9 @@
 <?php
 
 namespace App\Http\Requests;
-use Illuminate\Auth\Access\AuthorizationException;
+use App\Traits\AccountingAccountTypeTrait;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 use App\Exceptions\CustomAuthorizationException;
 
@@ -22,7 +23,8 @@ class AccountingAccountTypeStoreRequest extends FormRequest{
     public function rules(): array{
         return [
             'code' => "required|integer|unique:accounting_account_types,code",
-            'name' => 'required|string|max:255'
+            'name' => 'required|string|max:255',
+            'mode' => ['nullable', 'string', Rule::in(array_keys(AccountingAccountTypeTrait::modes()))],
         ];
     }
 

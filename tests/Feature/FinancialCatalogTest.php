@@ -1,0 +1,203 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AccountingAccountType;
+use App\Models\Bank;
+use App\Models\Company;
+use App\Models\Currency;
+use App\Models\IvaType;
+use App\Models\Module;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
+class FinancialCatalogTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $actor;
+    private Company $active;
+    private Company $other;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['inertia.ssr.enabled' => false]);
+        Http::preventStrayRequests();
+        Mail::fake();
+        Notification::fake();
+        Queue::fake();
+        Storage::fake('public');
+        $this->actor = User::factory()->create(['isAdmin' => true]);
+        [$this->active, $this->other] = Company::factory()->count(2)->create([
+            'status' => 1, 'created_by' => $this->actor->id, 'updated_by' => $this->actor->id,
+        ]);
+        $this->actor->companies()->attach([$this->active->id, $this->other->id], ['position' => 'test']);
+        Role::findOrCreate('Super Admin', 'web');
+        foreach (['accounting', 'settings'] as $slug) {
+            Module::firstOrCreate(['slug' => $slug], [
+                'name' => $slug, 'label' => $slug, 'color' => '#3788d8', 'icon' => 'users',
+                'level' => '2', 'translations' => ['es' => $slug], 'status' => 1,
+            ]);
+        }
+        $this->actingAs($this->actor)->withSession([
+            'currentCompany' => $this->active->id, 'companyModules' => ['accounting', 'settings'],
+        ]);
+    }
+
+    private function grant(string ...$names): void
+    {
+        foreach ($names as $name) {
+            $this->actor->givePermissionTo(Permission::findOrCreate($name, 'web'));
+        }
+    }
+
+    public static function catalogs(): array
+    {
+        return [
+            'banks' => ['banks', Bank::class, 'banks', ['swift' => 'TESTESXX', 'tradename' => 'Prueba']],
+            'currencies' => ['currencies', Currency::class, 'currencies', ['code' => 'XTS', 'number' => '963', 'symbol' => 'T']],
+            'iva' => ['iva-types', IvaType::class, 'iva_types', ['iva' => '21.00', 'equivalence_surcharge' => '5.20']],
+            'accounts' => ['accounting-account-types', AccountingAccountType::class, 'types', ['code' => '430', 'mode' => 'a']],
+        ];
+    }
+
+    #[DataProvider('catalogs')]
+    public function test_shared_catalog_lifecycle(string $slug, string $model, string $key, array $fields): void
+    {
+        $this->grant("$slug.index", "$slug.create", "$slug.edit", "$slug.update");
+        $data = ['name' => 'Muestra', 'status' => 1] + $fields;
+        $this->get(route("$slug.create"))->assertOk();
+        $this->postJson(route("$slug.store"), ['name' => ''] + $data)->assertJsonValidationErrors('name');
+        $this->assertSame(0, $model::count());
+        $this->post(route("$slug.store"), $data)->assertRedirect()->assertSessionHasNoErrors();
+        $item = $model::sole();
+        if ($model === Bank::class) {
+            $fields['swift'] = 'TESTESXXXXX';
+        }
+        $this->assertDatabaseHas($item->getTable(), ['id' => $item->id, 'name' => 'Muestra'] + $fields);
+        $this->get(route("$slug.edit", $item))->assertOk();
+        $this->putJson(route("$slug.update", $item), ['name' => ''] + $fields)->assertJsonValidationErrors('name');
+        $this->assertSame('Muestra', $item->refresh()->name);
+        $this->put(route("$slug.update", $item), ['name' => 'Actualizada'] + $data)
+            ->assertRedirect(route("$slug.edit", $item))->assertSessionHasNoErrors();
+        $this->assertSame('Actualizada', $item->refresh()->name);
+        $this->assertDatabaseHas($item->getTable(), ['id' => $item->id] + $fields);
+
+        $this->withSession(['currentCompany' => $this->other->id]);
+        $this->get(route("$slug.index"))->assertOk()->assertInertia(fn ($page) => $page
+            ->where("$key.data.0.id", $item->id));
+        $this->getJson(route("$slug.filtered-data", ['name' => 'Actualizada']))->assertOk()
+            ->assertJsonPath("$key.0.id", $item->id);
+        $this->getJson(route("$slug.filtered-data", ['name' => 'Ausente']))->assertOk()->assertJsonCount(0, $key);
+
+        if ($model === AccountingAccountType::class) {
+            $this->assertSame('0', (string) $item->autoreference);
+            return;
+        }
+
+        if ($model === Currency::class) {
+            $this->postJson(route("$slug.status"), ['id' => $item->id])->assertForbidden();
+            $this->grant("$slug.status");
+        }
+        $this->assertTrue((bool) $item->status);
+        $this->postJson(route("$slug.status"), ['id' => $item->id])->assertOk();
+        $this->assertFalse((bool) $item->refresh()->status);
+        $this->grant("$slug.destroy");
+        $this->delete(route("$slug.destroy", $item))->assertRedirect();
+        $this->assertSoftDeleted($item);
+        $this->postJson(route("$slug.status"), ['id' => $item->id])->assertNotFound();
+    }
+
+    #[DataProvider('catalogs')]
+    public function test_denied_writes_leave_catalog_unchanged(string $slug, string $model, string $key, array $fields): void
+    {
+        $seed = in_array($model, [Bank::class, Currency::class], true) ? ['slug' => 'original'] : [];
+        $item = $model::forceCreate(['name' => 'Original'] + $fields + $seed)->refresh();
+        $before = $item->getAttributes();
+        $data = ['name' => 'Cambio'] + $fields;
+        $this->postJson(route("$slug.store"), $data)->assertForbidden();
+        $this->putJson(route("$slug.update", $item), $data)->assertForbidden();
+        if ($model !== AccountingAccountType::class) {
+            $this->postJson(route("$slug.status"), ['id' => $item->id])->assertForbidden();
+            $this->deleteJson(route("$slug.destroy", $item))->assertForbidden();
+        }
+        $this->grant("$slug.update");
+        $this->withSession(['companyModules' => []])->put(route("$slug.update", $item), $data)
+            ->assertRedirect(route('dashboard.index'));
+        $this->assertSame($before, $item->refresh()->getAttributes());
+        $this->assertSame(1, $model::count());
+    }
+
+    public function test_account_selector_returns_only_ordered_children_for_ajax(): void
+    {
+        $parent = AccountingAccountType::forceCreate(['name' => 'Grupo', 'code' => '4']);
+        foreach (['43', '41'] as $code) {
+            AccountingAccountType::forceCreate(['name' => 'Hija '.$code, 'code' => $code, 'autoreference' => $parent->id]);
+        }
+        $url = route('accounting-account-types.select', $parent->id);
+        $this->getJson($url)->assertBadRequest();
+        $this->getJson($url, ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()
+            ->assertJsonCount(2)->assertJsonPath('0.code', '41')->assertJsonPath('1.code', '43');
+    }
+
+    public function test_unknown_currency_status_returns_not_found(): void
+    {
+        $this->grant('currencies.status');
+        $this->postJson(route('currencies.status'), ['id' => 99999])->assertNotFound()->assertJsonStructure(['error']);
+        $this->assertDatabaseCount('currencies', 0);
+    }
+
+    public function test_account_modes_are_optional_and_restricted_to_form_choices(): void
+    {
+        $this->grant('accounting-account-types.create');
+        $url = route('accounting-account-types.store');
+        $this->postJson($url, ['code' => '40', 'name' => 'Inválido', 'mode' => 'DR'])
+            ->assertUnprocessable()->assertJsonValidationErrors('mode');
+        $this->assertDatabaseCount('accounting_account_types', 0);
+        foreach (['a', 'p', 'g', '', null] as $i => $mode) {
+            $data = ['code' => (string) (41 + $i), 'name' => 'Grupo '.$i];
+            if ($mode !== null) {
+                $data['mode'] = $mode;
+            }
+            $this->post($url, $data)->assertSessionHasNoErrors()->assertRedirect();
+            $this->assertDatabaseHas('accounting_account_types', ['code' => $data['code'], 'mode' => $mode ?: null]);
+        }
+        $this->postJson($url, $data)->assertJsonValidationErrors('code');
+        $this->assertDatabaseCount('accounting_account_types', 5);
+    }
+
+    public function test_historical_unknown_mode_has_no_label_and_is_preserved(): void
+    {
+        $this->grant('accounting-account-types.index', 'accounting-account-types.edit');
+        $item = AccountingAccountType::forceCreate(['name' => 'Anterior', 'code' => '45', 'mode' => 'DR']);
+        $this->get(route('accounting-account-types.index'))->assertOk()
+            ->assertInertia(fn ($page) => $page->where('types.data.0.mode', ''));
+        $this->getJson(route('accounting-account-types.filtered-data'))->assertOk()->assertJsonPath('types.0.mode', '');
+        $this->get(route('accounting-account-types.edit', $item))->assertOk()
+            ->assertInertia(fn ($page) => $page->where('mode_name', false));
+        $this->assertSame('DR', $item->refresh()->mode);
+    }
+
+    public function test_iva_rejects_out_of_range_values_and_excess_precision(): void
+    {
+        $this->grant('iva-types.create', 'iva-types.update');
+        $item = IvaType::forceCreate(['name' => 'General', 'iva' => 21, 'status' => true]);
+        foreach (['100.01', '2.123', '-1'] as $rate) {
+            $data = ['name' => 'Cambio', 'iva' => $rate];
+            $this->postJson(route('iva-types.store'), $data)->assertJsonValidationErrors('iva');
+            $this->putJson(route('iva-types.update', $item), $data)->assertJsonValidationErrors('iva');
+        }
+        $this->assertDatabaseCount('iva_types', 1);
+        $this->assertSame(21.0, (float) $item->refresh()->iva);
+    }
+}

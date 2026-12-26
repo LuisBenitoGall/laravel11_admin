@@ -258,14 +258,12 @@ class CurrencyController extends Controller{
      */
     public function status(Request $request){
         $currency = Currency::find($request->id);
-$antes = clone $currency;
         if (!$currency) {
             return response()->json(['error' => __('moneda_no_encontrada')], 404);
         }
 
         $currency->status = !$currency->status;
         $currency->save();
-//dd($currency, $antes);
         return response()->json([
             'success' => true,
             'message' => __('estado_actualizado_ok'),

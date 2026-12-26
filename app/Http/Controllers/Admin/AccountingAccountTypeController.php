@@ -200,7 +200,7 @@ class AccountingAccountTypeController extends Controller{
         $type->formatted_updated_at = Carbon::parse($type->updated_at)->format($locale[4].' H:i:s');
 
         $modos = AccountingAccountTypeTrait::modes();
-        $mode_name = $type->mode? $modos[$type->mode]:false;
+        $mode_name = $modos[$type->mode] ?? false;
 
         return Inertia::render('Admin/AccountingAccountType/Edit', [
             "title" => __($this->option),
