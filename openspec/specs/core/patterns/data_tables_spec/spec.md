@@ -1,5 +1,9 @@
 # Spec: Data Tables Pattern (Inertia + React + Bootstrap)
 
+## Purpose
+
+Unificar el comportamiento de las tablas de Inertia y React, incluidos filtros, columnas, paginación, exportación y acciones autorizadas.
+
 ## Context
 
 - Definimos el proceso para la generación de vistas Data Tables con la información propia de cada dominio.
@@ -33,6 +37,17 @@
 - **Column Preferences**: preferencias de columnas visibles por usuario y tabla (persistencia).
 - **Table Definition**: definición de columnas y comportamiento del frontend (array de columns), con keys consistentes con el payload.
 
+
+## Requirements
+
+### Requirement: Controles de los listados
+
+Cada tabla MUST ofrecer selección persistente de columnas, paginación y las acciones de exportación previstas en este patrón.
+
+#### Scenario: Configuración de columnas
+
+- **WHEN** el usuario modifica las columnas visibles de una tabla
+- **THEN** la selección se conserva para ese usuario y esa tabla.
 
 ## Requisitos funcionales comunes
 

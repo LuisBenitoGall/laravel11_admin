@@ -8,7 +8,16 @@ Portero de identidad en la importación Excel de contactos CRM: procesar filas c
 
 ### Requirement: Portero de identidad de fila en import Excel
 
-Durante el POST de importación de contactos CRM (`.xls`/`.xlsx`), tras normalizar la fila, el sistema MUST procesarla si y solo si se cumple al menos uno de: (1) `name` no vacío; (2) `user_email` no vacío; (3) `user_phone1` o `user_phone2` parseable a E.164 con región por defecto ES. `company_email` y `company_phone` MUST NOT satisfacer el portero. `user_nif` solo MUST NOT satisfacer el portero. Un teléfono con texto no parseable MUST NOT satisfacer el portero. Este requisito aplica solo a `CrmContactController@importStore`, no a comandos Artisan.
+Durante el POST de importación de contactos CRM (`.xls`/`.xlsx`), tras normalizar la fila, el sistema MUST procesarla si y solo si se cumple al menos uno de: (1) `name` no vacío; (2) `user_email` no vacío; (3) `user_phone1` o `user_phone2` parseable a E.164 con región por defecto ES.
+
+#### Scenario: Solo datos empresariales
+
+- **WHEN** faltan el nombre, el correo personal y un teléfono personal válido
+- **THEN** los datos empresariales por sí solos no identifican a la persona.
+
+#### Reglas de aplicación
+
+`company_email` y `company_phone` MUST NOT satisfacer el portero. `user_nif` solo MUST NOT satisfacer el portero. Un teléfono con texto no parseable MUST NOT satisfacer el portero. Este requisito aplica solo a `CrmContactController@importStore`, no a comandos Artisan.
 
 #### Scenario: Fila sin nombre con email de persona
 
@@ -76,7 +85,7 @@ La vista de importación MUST explicar que cada fila necesita al menos nombre, e
 
 ### Requirement: Proceso de guardado — name ya no es required de la fila
 
-En el contrato de importación, la columna `name` del Excel deja de ser obligatoria. El User sigue teniendo `name` NOT NULL: se toma de la fila o, en alta sin nombre, de `Anónimo`. El resto del proceso (match email/NIF, resolución de cuenta, contacto, phones, `company_id` de sesión) no cambia.
+En el contrato de importación, el sistema MUST tratar la columna `name` del Excel como opcional y aplicar el criterio de identidad a cada fila. El User sigue teniendo `name` NOT NULL: se toma de la fila o, en alta sin nombre, de `Anónimo`. El resto del proceso (match email/NIF, resolución de cuenta, contacto, phones, `company_id` de sesión) no cambia.
 
 #### Scenario: Fila sin email ni nif con nombre
 

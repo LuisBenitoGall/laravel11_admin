@@ -8,7 +8,16 @@ Reglas de resolución de `CrmAccount` durante la importación Excel de contactos
 
 ### Requirement: Resolución de CrmAccount en import Excel por tax_id y normalized_name
 
-Durante el POST de importación de contactos CRM (`.xls`/`.xlsx`), cuando una fila aporta datos de empresa (`company` y/o `company_nif`), el backend MUST resolver `CrmAccount` dentro del `company_id` de la empresa en sesión según este orden:
+Durante el POST de importación de contactos CRM (`.xls`/`.xlsx`), cuando una fila aporta datos de empresa (`company` y/o `company_nif`), el backend MUST resolver `CrmAccount` dentro del `company_id` de la empresa en sesión.
+
+#### Scenario: Prioridad de identificación de cuenta
+
+- **WHEN** la fila informa un NIF de empresa
+- **THEN** se busca primero la cuenta por identificador fiscal en la empresa activa.
+
+#### Reglas de aplicación
+
+Orden de resolución:
 
 1. Si `company_nif` no está vacío, MUST buscar una cuenta con el mismo `tax_id` y `company_id` de sesión. Si existe, MUST reutilizar ese id (**prioridad NIF**).
 2. Si no hubo match por NIF y `company` no está vacío, MUST calcular `normalized_name` con `Str::slug(company)` y buscar una cuenta con ese `normalized_name` y `company_id` de sesión. Si existe, MUST reutilizar ese id.

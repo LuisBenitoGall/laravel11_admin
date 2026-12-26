@@ -1,7 +1,7 @@
 # crm-contacts-listado-builder Specification
 
 ## Purpose
-TBD - created by archiving change crm-contacts-leads-persistencia-filtros-marketing-list. Update Purpose after archive.
+Conservar los filtros del listado de contactos al construir una lista y mantener el modo de creación durante el filtrado.
 ## Requirements
 ### Requirement: Persistir filtros al crear lista desde listado filtrado
 

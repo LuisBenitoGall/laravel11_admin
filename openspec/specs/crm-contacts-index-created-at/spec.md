@@ -1,7 +1,7 @@
 # crm-contacts-index-created-at Specification
 
 ## Purpose
-TBD - created by archiving change c2026-09-30-crm-contacts-created-at-column. Update Purpose after archive.
+Definir cómo se muestra y filtra la fecha de alta de los contactos CRM en el listado.
 ## Requirements
 ### Requirement: Columna fecha de alta en el listado de contactos
 La vista `/admin/crm-contacts` MUST mostrar una columna con la fecha de alta del usuario (`users.created_at`) inmediatamente a la izquierda de la columna Imagen. Las demás columnas y Acciones MUST conservar su función actual. La columna MUST poder ocultarse y mostrarse con el selector de columnas existente.

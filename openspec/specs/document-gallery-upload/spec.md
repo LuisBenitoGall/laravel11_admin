@@ -1,7 +1,7 @@
 # document-gallery-upload Specification
 
 ## Purpose
-TBD - created by archiving change 2026-02-26_component-gallery-docs. Update Purpose after archive.
+Describe multiple document uploads through DropzoneGallery and background image processing.
 ## Requirements
 ### Requirement: Multiple file upload via DropzoneGallery
 

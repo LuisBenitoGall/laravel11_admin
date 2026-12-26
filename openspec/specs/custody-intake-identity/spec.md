@@ -1,7 +1,7 @@
 # custody-intake-identity Specification
 
 ## Purpose
-TBD - created by archiving change c2026-09-22-custody-intake-identity. Update Purpose after archive.
+Distinguir al cliente operativo de quien entrega el bien en custodia y establecer cómo se identifica o da de alta cada perfil.
 ## Requirements
 ### Requirement: Cliente operativo empresa XOR particular
 

@@ -1,5 +1,9 @@
 # Spec: Product
 
+## Purpose
+
+Delimitar la gestión del catálogo propio y las condiciones de consulta externa de artículos descritas en el contrato de productos.
+
 ## Context
 
 El model Product gestiona la información relativa a los artículos (productos o servicios) de cada empresa.
@@ -127,6 +131,16 @@ Vista de edición del artículo:
 ## Requirements
 
 ### Requirement: control de acceso
+
+El sistema MUST diferenciar la gestión del catálogo propio de la consulta externa y aplicar las condiciones de cada contexto.
+
+#### Scenario: Empresa sin módulo de productos
+
+- **WHEN** la empresa activa carece de module_products
+- **THEN** el sistema impide el acceso a la gestión de su catálogo.
+
+#### Condiciones por contexto
+
 - Catálogo propio (own catalog management):
   - El sistema DEBE impedir el acceso a rutas de gestión de Artículos si el module_products no está activo para currentCompany.
   - El sistema DEBE requerir module_products para cualquier ruta de gestión de Artículos.
@@ -143,26 +157,60 @@ Vista de edición del artículo:
   - El acceso por empresa se realizará solo mediante rutas públicas controladas (p.ej. /catalog/{company_slug}) y solo si la empresa tiene habilitado catálogo público.
   - TODO: directorio de catálogos completos por empresa para aquellas que lo autoricen y respetando las reglas establecidas en este documento.
 
-### Requerimiento: Listar artículos
-- El sistema DEBE proporcionar una lista paginada de artículos de la empresa actual.
+### Requirement: Listar artículos
+
+- El sistema MUST proporcionar una lista paginada de artículos de la empresa actual.
 - La lista DEBE permitir búsqueda por los campos configurados como searchable en el listado, incluyendo filtros avanzados cuando estén habilitados.
 - La lista DEBE mostrar el estado y el tipo.
 - La lista DEBE exponer acciones por fila basadas en permisos: ver/editar/eliminar.
 
-### Requerimiento: Crear artículo
-- El sistema DEBE permitir crear un artículo con los campos mínimos requeridos: nombre, tipo (producto o servicio), estado, artículo para venta
+#### Scenario: Listado propio
+
+- **WHEN** un usuario autorizado abre el listado
+- **THEN** la página muestra artículos de la empresa activa y acciones según sus permisos.
+
+### Requirement: Crear artículo
+
+- El sistema MUST permitir crear un artículo con los campos mínimos requeridos: nombre, tipo (producto o servicio), estado, artículo para venta
 - En caso de éxito, la interfaz DEBE redirigir a la vista de Edición del artículo creado.
 - En caso de error de validación, la interfaz DEBE mostrar los errores mediante FlashMessage y mantener los valores del formulario.
 
-### Requerimiento: Editar artículo
-- El sistema DEBE permitir editar los campos principales en la pestaña “Artículo”.
+#### Scenario: Alta correcta
+
+- **WHEN** se guarda un artículo válido
+- **THEN** la interfaz abre su edición.
+
+### Requirement: Editar artículo
+
+- El sistema MUST permitir editar los campos principales en la pestaña “Artículo”.
 - La pantalla de Edición DEBE mostrar los metadatos de auditoría: created_at/by, updated_at/by.
 - La pantalla se organiza en tabs.
 
-### Requerimiento: Eliminar artículo
-- El sistema DEBE permitir la eliminación del artículo única y exclusivamente si el usuario tiene el permiso products.destroy o tiene el rol de Super Admin.
+#### Scenario: Datos de auditoría
 
-### Requerimiento: Tabs
+- **WHEN** se abre la edición de un artículo
+- **THEN** la pantalla muestra los metadatos de creación y modificación.
+
+### Requirement: Eliminar artículo
+
+- El sistema MUST permitir la eliminación del artículo única y exclusivamente si el usuario tiene el permiso products.destroy o tiene el rol de Super Admin.
+
+#### Scenario: Eliminación sin permiso
+
+- **WHEN** el usuario carece de products.destroy y no es Super Admin
+- **THEN** el sistema impide eliminar el artículo.
+
+### Requirement: Tabs
+
+El sistema MUST aplicar las reglas de cada pestaña del artículo.
+
+#### Scenario: Imagen principal
+
+- **WHEN** se selecciona una imagen principal
+- **THEN** solo una imagen del artículo queda marcada como principal.
+
+#### Reglas por pestaña
+
 - Imágenes:
   - El sistema DEBE permitir subir y eliminar imágenes.
   - El sistema DEBE permitir seleccionar una única imagen principal.

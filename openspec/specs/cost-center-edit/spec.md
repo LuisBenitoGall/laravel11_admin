@@ -1,7 +1,7 @@
 # cost-center-edit Specification
 
 ## Purpose
-TBD - created by archiving change 2026-02-06_costcenter-onsuccess-typo. Update Purpose after archive.
+Garantizar que el formulario de edición de un centro de coste ejecute el callback de Inertia después de un guardado correcto.
 ## Requirements
 ### Requirement: Callback de éxito al guardar
 

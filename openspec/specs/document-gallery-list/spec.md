@@ -1,7 +1,7 @@
 # document-gallery-list Specification
 
 ## Purpose
-TBD - created by archiving change 2026-02-26_component-gallery-docs. Update Purpose after archive.
+Define pagination, selection and thumbnail actions in the document gallery.
 ## Requirements
 ### Requirement: Paginated list of documents
 

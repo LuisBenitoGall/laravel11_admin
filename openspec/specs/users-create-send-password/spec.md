@@ -1,7 +1,7 @@
 # users-create-send-password Specification
 
 ## Purpose
-TBD - created by archiving change c2026-09-30-users-create-send-password. Update Purpose after archive.
+Especificar el envío de la contraseña al crear un usuario desde el formulario de administración.
 ## Requirements
 ### Requirement: Enviar password al crear usuario desde /admin/users/create
 Cuando un operador crea un usuario en `/admin/users/create` y marca «Enviar password al usuario», el sistema MUST enviar el correo de password ya definido en `UserController::store` (vista `emails.send-user-password`, destinatario el email del usuario). El flag MUST llamarse `send_pwd`. MUST NOT enviarse si el flag no es verdadero. MUST NOT enviarse cuando `side` es `crm-accounts` (regla existente).

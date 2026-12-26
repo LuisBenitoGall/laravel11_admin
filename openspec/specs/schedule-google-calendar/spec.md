@@ -1,7 +1,7 @@
 # schedule-google-calendar Specification
 
 ## Purpose
-TBD - created by archiving change schedule-google-calendar. Update Purpose after archive.
+Definir la conexión y desconexión de Google Calendar, la sincronización de eventos y el tratamiento de conflictos.
 ## Requirements
 ### Requirement: Estado de la conexión Google
 
@@ -95,7 +95,16 @@ El sistema SHALL almacenar en cada evento de agenda (`schedule_events`) que prov
 
 ### Requirement: Sincronización bidireccional — lectura desde Google
 
-El sistema SHALL poder leer eventos de Google Calendar (API v3) para los calendarios asociados a las agendas del usuario (por `google_calendar_id` en cada Schedule). Para cada evento leído, SHALL crear o actualizar un registro en `schedule_events` asociado al Schedule que tenga ese `google_calendar_id`, guardando `google_event_id` y datos relevantes (título, fechas, descripción, etc.). Si ya existe un `schedule_event` con ese `google_event_id`, SHALL actualizarlo según la regla de conflictos (última modificación gana).
+El sistema SHALL poder leer eventos de Google Calendar (API v3) para los calendarios asociados a las agendas del usuario (por `google_calendar_id` en cada Schedule).
+
+#### Scenario: Lectura de calendario vinculado
+
+- **WHEN** se obtiene un evento del calendario asociado
+- **THEN** se aplica la regla de creación o actualización en la agenda correspondiente.
+
+#### Reglas de aplicación
+
+Para cada evento leído, SHALL crear o actualizar un registro en `schedule_events` asociado al Schedule que tenga ese `google_calendar_id`, guardando `google_event_id` y datos relevantes (título, fechas, descripción, etc.). Si ya existe un `schedule_event` con ese `google_event_id`, SHALL actualizarlo según la regla de conflictos (última modificación gana).
 
 #### Scenario: Sincronizar — eventos nuevos de Google se crean en la app
 
@@ -155,7 +164,16 @@ Cuando el mismo evento exista en la app (`schedule_event` con `google_event_id`)
 
 ### Requirement: Sincronización manual
 
-El sistema SHALL ofrecer una acción de sincronización manual (p. ej. botón "Sincronizar ahora") accesible desde la UI de la agenda. Al ejecutarla, SHALL ejecutarse el flujo de sincronización bidireccional para las agendas del usuario que tengan `google_calendar_id` y para las que el usuario tenga integración Google activa: primero lectura desde Google (crear/actualizar eventos locales), luego escritura hacia Google (eventos locales sin o con cambios que deban subirse). La UI SHALL poder indicar que la sincronización está en curso y, tras finalizar, actualizar la vista del calendario y el indicador de última sincronización.
+El sistema SHALL ofrecer una acción de sincronización manual (p. ej. botón "Sincronizar ahora") accesible desde la UI de la agenda.
+
+#### Scenario: Ejecución manual
+
+- **WHEN** se solicita una sincronización con integración activa
+- **THEN** se ejecuta el flujo bidireccional para las agendas vinculadas según las reglas de sincronización.
+
+#### Reglas de aplicación
+
+Al ejecutarla, SHALL ejecutarse el flujo de sincronización bidireccional para las agendas del usuario que tengan `google_calendar_id` y para las que el usuario tenga integración Google activa: primero lectura desde Google (crear/actualizar eventos locales), luego escritura hacia Google (eventos locales sin o con cambios que deban subirse). La UI SHALL poder indicar que la sincronización está en curso y, tras finalizar, actualizar la vista del calendario y el indicador de última sincronización.
 
 #### Scenario: Usuario pulsa Sincronizar ahora
 

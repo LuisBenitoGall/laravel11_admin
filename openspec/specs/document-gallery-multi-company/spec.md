@@ -1,7 +1,7 @@
 # document-gallery-multi-company Specification
 
 ## Purpose
-TBD - created by archiving change 2026-02-26_component-gallery-docs. Update Purpose after archive.
+Keep gallery documents isolated by active company across queries and policy checks.
 ## Requirements
 ### Requirement: Strict company isolation
 

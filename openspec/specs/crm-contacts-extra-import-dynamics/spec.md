@@ -1,10 +1,23 @@
 # Spec: Importación datos adicionales desde Dynamics (CSV)
 
-## ADDED Requirements
+## Purpose
+
+Describir la carga temporal desde Dynamics y la incorporación de datos adicionales a usuarios, contactos y centros de coste.
+
+## Requirements
 
 ### Requirement: Tabla temporal y comando de importación
 
-MUST existir una tabla `crm_contacts_extra_tmp` exclusiva para este CSV, con columnas que reflejen las cabeceras: email, name, surname, cost_center, department, email2, email3, nif, position, phone1, phone2, phone3, contact_type, business_type. El comando `ImportCrmContactsExtra` SHALL leer el archivo `storage/app/import/contacts_all.csv` (o path configurado), detectar delimitador (tab o coma), usar la primera fila como cabeceras y cargar los registros en `crm_contacts_extra_tmp` siguiendo el patrón de `ImportCrmContacts`.
+MUST existir una tabla `crm_contacts_extra_tmp` exclusiva para este CSV, con columnas que reflejen las cabeceras: email, name, surname, cost_center, department, email2, email3, nif, position, phone1, phone2, phone3, contact_type, business_type.
+
+#### Scenario: Carga del fichero de Dynamics
+
+- **WHEN** se ejecuta el comando con el CSV de contactos adicionales
+- **THEN** se cargan las filas en la tabla temporal conforme a las reglas de lectura.
+
+#### Reglas de lectura
+
+El comando `ImportCrmContactsExtra` SHALL leer el archivo `storage/app/import/contacts_all.csv` (o path configurado), detectar delimitador (tab o coma), usar la primera fila como cabeceras y cargar los registros en `crm_contacts_extra_tmp` siguiendo el patrón de `ImportCrmContacts`.
 
 #### Scenario: Ejecutar import con CSV presente
 
@@ -125,7 +138,14 @@ Si existen valores en las columnas email2 y email3 del CSV, el sistema SHALL inc
 
 ### Requirement: Centros de coste y user_cost_centers
 
-El literal de cost_center del CSV SHALL guardarse en `crm_contacts.cost_center` y SHALL referenciarse en la tabla `user_cost_centers`. El sistema SHALL comprobar la existencia del centro de coste por slug (slug del valor cost_center del CSV) y company_id. Si no existe, SHALL crear el centro de coste con company_id, name (valor CSV), slug (formato slug del name), status 1. Con el cost_center obtenido o creado, SHALL registrarse la relación en user_cost_centers comprobando que no exista ya la terna (company_id, user_id, cost_center_id); no pueden repetirse registros con los mismos tres valores.
+El literal de cost_center del CSV SHALL guardarse en `crm_contacts.cost_center` y SHALL referenciarse en la tabla `user_cost_centers`. El sistema SHALL comprobar la existencia del centro de coste por slug (slug del valor cost_center del CSV) y company_id. Si no existe, SHALL crear el centro de coste con company_id, name (valor CSV), slug (formato slug del name), status 1.
+
+#### Scenario: Vinculación del centro resuelto
+
+- **WHEN** se identifica el centro de coste de la fila
+- **THEN** la vinculación respeta la unicidad por empresa, usuario y centro.
+
+Con el cost_center obtenido o creado, SHALL registrarse la relación en user_cost_centers comprobando que no exista ya la terna (company_id, user_id, cost_center_id); no pueden repetirse registros con los mismos tres valores.
 
 #### Scenario: Centro de coste no existe — se crea y se vincula
 

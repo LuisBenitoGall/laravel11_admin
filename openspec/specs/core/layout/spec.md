@@ -1,5 +1,9 @@
 # Spec: App Layout & Navigation
 
+## Purpose
+
+Definir la navegación lateral y superior del CRM y su relación con la empresa activa, los módulos contratados y los permisos del usuario.
+
 ## Context
 
 El ERP utiliza un layout estructural común para todos los módulos, compuesto por:
@@ -22,7 +26,7 @@ La visibilidad de módulos, funcionalidades y opciones de menú está condiciona
 
 **Archivo:** `/resources/js/Pages/Admin/Partials/Sidebar.jsx`
 
-El aside izquierdo DEBE mostrar el menú de navegación en este orden, de arriba hacia abajo:
+El aside izquierdo MUST mostrar el menú de navegación en este orden, de arriba hacia abajo:
 
 1. Logo del proyecto.
 2. (Opcional) Logo de la empresa en sesión.
@@ -31,6 +35,11 @@ El aside izquierdo DEBE mostrar el menú de navegación en este orden, de arriba
 5. Menú de **módulos optativos** (dinámicos).
 
 Los módulos optativos se cargan desde backend mediante `GET /secondary-menu`. El backend ya filtra y solo envía módulos activos para la empresa en sesión.
+
+#### Scenario: Orden de presentación
+
+- **WHEN** se carga la navegación lateral
+- **THEN** los módulos obligatorios preceden a los administrativos y a los optativos.
 
 #### Comportamiento general de carga y renderizado
 
@@ -77,28 +86,33 @@ Regla base:
 
 > Nota: si en la implementación actual se muestran todas las funcionalidades del módulo y la autorización se delega únicamente a middleware de rutas, este requirement deberá ajustarse o será base de un futuro cambio OpenSpec.
 
-#### Scenarios
-
-**Scenario: Empresa con módulo no contratado**
-- El módulo “Marketing” existe en el ERP como módulo optativo.
+#### Scenario: Empresa con módulo no contratado
+- **WHEN** El módulo “Marketing” existe en el ERP como módulo optativo.
 - La empresa E1 no tiene “Marketing” incluido en su tipo de cuenta.
 - El usuario tiene un rol que incluiría permisos para el módulo “Marketing”.
-- El aside NO muestra el módulo “Marketing” para E1.
+- **THEN** El aside NO muestra el módulo “Marketing” para E1.
 
-**Scenario: Usuario sin permiso de módulo**
-- La empresa E2 tiene el módulo “Contabilidad” activado.
+#### Scenario: Usuario sin permiso de módulo
+- **WHEN** La empresa E2 tiene el módulo “Contabilidad” activado.
 - El usuario NO tiene el permiso `module_contabilidad`.
-- El aside NO muestra el módulo “Contabilidad” para ese usuario, aunque esté activo para E2.
+- **THEN** El aside NO muestra el módulo “Contabilidad” para ese usuario, aunque esté activo para E2.
 
-**Scenario: Funcionalidad sin permisos asignados al usuario**
-- El módulo “Pedidos” está visible.
+#### Scenario: Funcionalidad sin permisos asignados al usuario
+- **WHEN** El módulo “Pedidos” está visible.
 - La funcionalidad “Pedidos de compra” genera permisos como `purchases.index`, etc.
 - El usuario no tiene el permiso de `purchases.index`.
-- El submenú de “Pedidos” no muestra la opción “Pedidos de compra”.
+- **THEN** El submenú de “Pedidos” no muestra la opción “Pedidos de compra”.
 
 ---
 
 ### Requirement: Contratos de datos del menú dinámico
+
+El menú dinámico MUST respetar los campos mínimos definidos para cada módulo y funcionalidad.
+
+#### Scenario: Carga del menú
+
+- **WHEN** el servidor entrega módulos y funcionalidades
+- **THEN** cada elemento incluye los campos mínimos de su tipo.
 
 #### Entity: Module (dynamic)
 
@@ -136,7 +150,12 @@ Contratos de enrutado y permisos:
 
 ### Requirement: Estructura de la barra superior
 
-La barra superior DEBE mostrar, de izquierda a derecha:
+La barra superior MUST mostrar los elementos de navegación y cuenta en el orden indicado.
+
+#### Scenario: Distribución de la barra superior
+
+- **WHEN** se renderiza la barra superior
+- **THEN** los elementos aparecen de izquierda a derecha en el siguiente orden.
 
 1. Nombre de la **funcionalidad activa** y, cuando aplique, la acción actual (por ejemplo: “Pedidos > Listado”, “Pedidos > Nuevo”).
 2. Selector de idioma.
@@ -147,16 +166,16 @@ La barra superior DEBE mostrar, de izquierda a derecha:
 
 #### Scenario: Usuario con varias empresas
 
-- El usuario está vinculado a las empresas E1 y E2.
+- **WHEN** El usuario está vinculado a las empresas E1 y E2.
 - La empresa en sesión es E1.
-- La barra superior muestra el nombre de E1 junto a un selector de empresa.
+- **THEN** La barra superior muestra el nombre de E1 junto a un selector de empresa.
 - Al cambiar a E2 mediante el selector, se actualizará el contexto de sesión y la navegación (ver requirement correspondiente).
 
 ---
 
 ### Requirement: Actualización de navegación al cambiar de empresa
 
-Cuando el usuario cambie de empresa en el selector de la barra superior, el sistema DEBE:
+Cuando el usuario cambie de empresa en el selector de la barra superior, el sistema MUST:
 
 - actualizar la empresa en sesión,
 - recalcular los módulos visibles según los módulos activados para la nueva empresa,
@@ -167,14 +186,14 @@ Cuando el usuario cambie de empresa en el selector de la barra superior, el sist
 - El usuario pertenece a E1 y E2.
 - En E1 están activos los módulos A, B, C.
 - En E2 están activos solo los módulos A y D.
-- El usuario cambia desde E1 a E2 usando el selector.
-- El aside se actualiza para mostrar únicamente A (si tiene permiso) y D (si tiene permiso), ocultando B y C.
+- **WHEN** El usuario cambia desde E1 a E2 usando el selector.
+- **THEN** El aside se actualiza para mostrar únicamente A (si tiene permiso) y D (si tiene permiso), ocultando B y C.
 
 ---
 
 ### Requirement: Middleware y protección de rutas
 
-La navegación DEBE estar alineada con la protección de rutas:
+La navegación MUST estar alineada con la protección de rutas:
 
 - La visibilidad de módulos y funcionalidades en el menú no es suficiente por sí sola para la seguridad.
 - Todas las rutas de módulos y funcionalidades DEBEN estar protegidas por middleware/policies que validen:
@@ -183,8 +202,8 @@ La navegación DEBE estar alineada con la protección de rutas:
 
 #### Scenario: Acceso directo a URL sin permiso
 
-- Un usuario sin permiso `module_rrhh` ni permisos de funcionalidades de RRHH intenta acceder directamente a una URL de RRHH mediante una URL escrita a mano.
-- El middleware/policy de autorización rechaza el acceso (por ejemplo, 403), independientemente de que la opción no aparezca en el menú.
+- **WHEN** Un usuario sin permiso `module_rrhh` ni permisos de funcionalidades de RRHH intenta acceder directamente a una URL de RRHH mediante una URL escrita a mano.
+- **THEN** El middleware/policy de autorización rechaza el acceso (por ejemplo, 403), independientemente de que la opción no aparezca en el menú.
 
 ---
 

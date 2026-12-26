@@ -1,7 +1,7 @@
 # wp-newsletter-form Specification
 
 ## Purpose
-TBD - created by archiving change 2026-02-06_wp-newsletter-form. Update Purpose after archive.
+Describir la recepción de suscripciones de WordPress y su vinculación con usuarios, contactos CRM, mensajes y listas de marketing.
 ## Requirements
 ### Requirement: Recepción y validación del formulario
 

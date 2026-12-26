@@ -10,6 +10,13 @@ Normalización canónica de datos CRM/Users (email, teléfono E.164, NIF, nombre
 
 El sistema MUST normalizar el inventario v1 con las mismas funciones en escritura HTTP, import Excel y comando de backfill.
 
+#### Scenario: Normalización compartida
+
+- **WHEN** un campo del inventario se procesa por distintas vías
+- **THEN** se aplica la misma regla canónica en todas ellas.
+
+#### Reglas de aplicación
+
 - Email (`users.email`, `user_emails.email`, `crm_accounts.main_email`): trim, minúsculas, colapsar espacios, sin caracteres de control.
 - Teléfono (`phones.e164`, `crm_accounts.main_phone`): E.164 (libphonenumber); región por defecto ES si no hay prefijo `+`.
 - NIF (`users.nif`, `crm_accounts.tax_id`, `crm_accounts.nif`): quitar espacios y guiones, mayúsculas.

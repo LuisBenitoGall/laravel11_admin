@@ -1,7 +1,7 @@
 # document-gallery-preview-download Specification
 
 ## Purpose
-TBD - created by archiving change 2026-02-26_component-gallery-docs. Update Purpose after archive.
+Define previews for images and PDF files and the authorization required to download documents.
 ## Requirements
 ### Requirement: Preview for images and PDF
 

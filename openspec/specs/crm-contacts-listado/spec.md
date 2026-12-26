@@ -1,7 +1,7 @@
 # crm-contacts-listado Specification
 
 ## Purpose
-TBD - created by archiving change crm-contacts-filtro-telefono. Update Purpose after archive.
+Especificar el filtrado por teléfono en la tabla de contactos CRM.
 ## Requirements
 ### Requirement: Filtro de teléfono en filtros de tabla
 

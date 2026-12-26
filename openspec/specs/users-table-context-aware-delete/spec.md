@@ -1,11 +1,18 @@
 # users-table-context-aware-delete Specification
 
 ## Purpose
-TBD - created by archiving change c2026-02-24-users-table-delete. Update Purpose after archive.
+Define which relationship a deletion removes from a shared user table in each company or CRM context.
 ## Requirements
 ### Requirement: Delete CRM contact relation only
 
 The system SHALL, when configured with `destroyRoute = 'crm-contacts.destroy'`, act on ONLY the CRM contact identified by the row's contact id (`crm_contacts.id`), and MUST NOT delete the underlying user or other contact relations of that user.
+
+#### Scenario: Deletion scope
+
+- **WHEN** the user invokes the configured deletion action for a CRM contact
+- **THEN** the user and other contact relations remain intact.
+
+#### Deletion rules
 
 When the contact is linked to a CRM account (`crm_account_id` set), the system MUST **unlink** it from that account (set `crm_account_id` to null) and MUST keep the `crm_contacts` row. When the contact has no account, the system MUST soft-delete that `crm_contacts` row.
 

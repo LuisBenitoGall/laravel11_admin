@@ -1,7 +1,7 @@
 # document-gallery-metadata Specification
 
 ## Purpose
-TBD - created by archiving change 2026-02-26_component-gallery-docs. Update Purpose after archive.
+Describe how the details panel displays document metadata and submits edits through the PATCH endpoint.
 ## Requirements
 ### Requirement: Side panel with document details
 

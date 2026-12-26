@@ -1,5 +1,9 @@
 # Spec: Schedule
 
+## Purpose
+
+Describir la visualización de eventos y la selección de agendas propias y compartidas dentro de la empresa activa.
+
 ## Context
 
 El módulo Schedule permite gestionar agendas (calendarios) y eventos (citas, reuniones, tareas con fecha/hora) para usuarios dentro de una plataforma multiempresa:
@@ -187,50 +191,97 @@ Definición de pantallas del CRUD.
 ## Requirements
 
 ### Requirement: calendario
-- El sistema DEBE mostrar eventos solo de agendas a las que el usuario tenga acceso (owner o compartidas).
+
+- El sistema MUST mostrar eventos solo de agendas a las que el usuario tenga acceso (owner o compartidas).
 - El sistema DEBE ocultar cualquier evento ajeno a la empresa en sesión.
 - El sistema DEBE permitir que varias agendas convivan en la misma vista (filtrables).
 - El sistema DEBE cargar eventos por rango temporal visible (lazy loading por intervalo).
 
+#### Scenario: Eventos visibles
+
+- **WHEN** el usuario abre un intervalo del calendario
+- **THEN** solo se muestran eventos de agendas accesibles de la empresa activa.
+
 ### Requirement: menú de agendas
-- El sistema DEBE mantener visible el menú de agendas accesibles al usuario.
+
+- El sistema MUST mantener visible el menú de agendas accesibles al usuario.
 - Cambiar selección de agendas NO DEBE cambiar la vista (día/semana/mes/lista); solo recargar eventos del rango actual.
 - La transición entre agendas DEBE ser asíncrona.
 
-### Requerimiento: crear agenda
-- El sistema DEBE permitir crear agendas si:
+#### Scenario: Selección de otra agenda
+
+- **WHEN** el usuario cambia la selección de agendas
+- **THEN** se conserva la vista y se recargan los eventos del rango actual.
+
+### Requirement: crear agenda
+
+- El sistema MUST permitir crear agendas si:
   - la empresa tiene module_schedule activo
   - el usuario tiene schedules.create
 - La agenda creada DEBE pertenecer a la empresa en sesión.
 - El usuario creador DEBE quedar como owner_id.
 
-### Requerimiento: editar agenda
-- El sistema DEBE permitir editar: name, description, authorized_users, color, status
+#### Scenario: Propiedad inicial
+
+- **WHEN** se crea una agenda con autorización
+- **THEN** pertenece a la empresa activa y el creador figura como propietario.
+
+### Requirement: editar agenda
+
+- El sistema MUST permitir editar: name, description, authorized_users, color, status
 - Solo usuarios con acceso suficiente (owner y, si lo decides, editor) y permisos correspondientes.
 
-### Requerimiento: eliminar agenda
-- El sistema DEBE impedir eliminar una agenda que contenga eventos futuros.
+#### Scenario: Acceso insuficiente
+
+- **WHEN** el usuario carece del permiso de edición
+- **THEN** no puede modificar la agenda.
+
+### Requirement: eliminar agenda
+
+- El sistema MUST impedir eliminar una agenda que contenga eventos futuros.
   - “Futuro” = event.ends_at > now()
 - El sistema DEBE impedir eliminar si el usuario no tiene schedules.destroy en la empresa en sesión.
 - El sistema DEBE bloquear esta acción fuera de la empresa en sesión aunque el usuario tenga permisos en otra.
 - (Recomendado) El sistema DEBERÍA permitir “desactivar” como alternativa.
 
-### Requerimiento: crear evento
-- El sistema DEBE permitir crear eventos aunque se solapen en fecha/hora.
+#### Scenario: Agenda con eventos futuros
+
+- **WHEN** un evento de la agenda termina después del momento actual
+- **THEN** se impide eliminar la agenda.
+
+### Requirement: crear evento
+
+- El sistema MUST permitir crear eventos aunque se solapen en fecha/hora.
 - El sistema DEBE validar ends_at >= starts_at.
 - El evento DEBE quedar scopeado a la empresa en sesión y a una agenda accesible.
 
-### Requerimiento: editar evento
-- El sistema DEBE permitir editar eventos futuros en campos editables: fechas/horas, lugar, participantes, descripción, etc.
+#### Scenario: Coincidencia horaria
+
+- **WHEN** un evento válido coincide en horario con otro
+- **THEN** el solapamiento por sí solo no impide crearlo.
+
+### Requirement: editar evento
+
+- El sistema MUST permitir editar eventos futuros en campos editables: fechas/horas, lugar, participantes, descripción, etc.
 - El sistema NO DEBE permitir editar eventos pasados.
   - “Pasado” = event.ends_at < now() en el momento de edición.
 
-### Requerimiento: eliminar evento.
-- El sistema DEBE permitir eliminar eventos pasados/presentes/futuros solo si:
+#### Scenario: Evento finalizado
+
+- **WHEN** el evento terminó antes del momento de edición
+- **THEN** el sistema impide modificarlo.
+
+### Requirement: eliminar evento.
+
+- El sistema MUST permitir eliminar eventos pasados/presentes/futuros solo si:
   - el usuario tiene schedule_events.destroy (o equivalente)
   - una directriz de empresa no lo prohíbe
 - La directriz de empresa DEBE poder modelarse vía CompanySetting (ej.: schedule_events_allow_delete = true/false o una regla más granular).
 
+#### Scenario: Restricción empresarial
+
+- **WHEN** la directriz de empresa prohíbe eliminar eventos
+- **THEN** el permiso individual no basta para eliminarlos.
 
 ## Integrations (futuro)
 

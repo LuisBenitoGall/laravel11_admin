@@ -1,7 +1,7 @@
 # crm-contacts-import Specification
 
 ## Purpose
-TBD - created by archiving change crm-contacts-import. Update Purpose after archive.
+Definir la importación de contactos CRM desde Excel, desde la selección del archivo hasta la validación y persistencia de los datos de la empresa en sesión.
 ## Requirements
 ### Requirement: Acción de importación en el listado de contactos
 
@@ -75,7 +75,16 @@ La vista SHALL realizar validación en JavaScript del archivo antes del envío: 
 
 ### Requirement: Proceso de guardado e integridad de datos
 
-El backend SHALL validar el archivo (formato, peso, número de filas ≤ 1000). SHALL normalizar los datos (trim, minúsculas donde aplique, saneamiento de caracteres conflictivos). Para cada fila: (1) crear u obtener User por email o nif; si no hay email ni nif se crea igual (puede haber nombres repetidos). Campos user: name (required), surname, email, nif, isAdmin false, status true. (2) Crear u obtener CrmAccount por tax_id (company_nif); mapeo: company→name, normalized_name (slug de name), company_nif→tax_id, company_city→billing_city, company_postal_code→billing_postal_code, company_street→billing_street, company_phone→main_phone, company_email→main_email. (3) Si no existe CrmContact para ese user_id (y company_id de sesión), crear con company_id de sesión, user_id, crm_account_id si existe, position, department, observations. company_id SHALL ser siempre la empresa en sesión.
+El backend SHALL validar el archivo (formato, peso, número de filas ≤ 1000). SHALL normalizar los datos (trim, minúsculas donde aplique, saneamiento de caracteres conflictivos).
+
+#### Scenario: Persistencia de una fila válida
+
+- **WHEN** la fila ha superado las validaciones de importación
+- **THEN** se procesa dentro de la empresa en sesión.
+
+#### Reglas de aplicación
+
+Para cada fila: (1) crear u obtener User por email o nif; si no hay email ni nif se crea igual (puede haber nombres repetidos). Campos user: name (required), surname, email, nif, isAdmin false, status true. (2) Crear u obtener CrmAccount por tax_id (company_nif); mapeo: company→name, normalized_name (slug de name), company_nif→tax_id, company_city→billing_city, company_postal_code→billing_postal_code, company_street→billing_street, company_phone→main_phone, company_email→main_email. (3) Si no existe CrmContact para ese user_id (y company_id de sesión), crear con company_id de sesión, user_id, crm_account_id si existe, position, department, observations. company_id SHALL ser siempre la empresa en sesión.
 
 #### Scenario: Fila con email existente no crea usuario duplicado
 

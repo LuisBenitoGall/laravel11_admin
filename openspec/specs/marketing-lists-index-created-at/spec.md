@@ -1,10 +1,20 @@
 # marketing-lists-index-created-at Specification
 
 ## Purpose
-TBD - created by archiving change c2026-09-30-marketing-lists-created-at-column. Update Purpose after archive.
+Definir la presentación, el formato y la ordenación de la fecha de creación de las listas de marketing.
 ## Requirements
 ### Requirement: Columna fecha de creación en el listado de listas
-La vista `/admin/marketing-lists` MUST mostrar, en la tabla de listados, una columna con la fecha de creación de cada lista. Esa columna MUST estar inmediatamente a la izquierda de la columna Acciones. Las columnas Lista, Miembros, Autor y Acciones MUST conservar su función actual. La columna MUST incluir el filtro de rango de fechas del estándar admin (`filter: 'date'` + `dateKeys: ['date_from', 'date_to']`), el mismo patrón que Fecha alta en `/admin/users`. El backend MUST filtrar `marketing_lists.created_at` con esos query params (ya cableados en `dataQuery`).
+
+La vista `/admin/marketing-lists` MUST mostrar, en la tabla de listados, una columna con la fecha de creación de cada lista. Esa columna MUST estar inmediatamente a la izquierda de la columna Acciones. Las columnas Lista, Miembros, Autor y Acciones MUST conservar su función actual.
+
+#### Scenario: Ubicación de la fecha
+
+- **WHEN** se muestra la tabla de listas
+- **THEN** la fecha de creación aparece antes de las acciones.
+
+#### Reglas de aplicación
+
+La columna MUST incluir el filtro de rango de fechas del estándar admin (`filter: 'date'` + `dateKeys: ['date_from', 'date_to']`), el mismo patrón que Fecha alta en `/admin/users`. El backend MUST filtrar `marketing_lists.created_at` con esos query params (ya cableados en `dataQuery`).
 
 #### Scenario: Posición de la columna
 - **WHEN** un usuario autorizado abre el índice de listas de marketing
