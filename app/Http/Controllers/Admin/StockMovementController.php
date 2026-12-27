@@ -176,24 +176,13 @@ class StockMovementController extends Controller{
      * 3. Guardar nuevo movimiento.
      */
     public function store(StockMovementStoreRequest $request){
-        $basic = $request->basic? true:false;
-
-        $strExplanation = $this->serializeExplanation($request);
-
-
-        // $arrExplanation = [];
-        // foreach(LocaleTrait::availableLocales() as $lang){
-        //     $explanation = 'explanation_'.$lang;
-        //     $arrExplanation[$lang] = $request->input($explanation);
-        // }
-        // $strExplanation = serialize($arrExplanation);
-
         $mov = new StockMovement();
         $mov->name = $request->name;
-        $mov->acronym = strtolower($request->acronym);
+        $mov->slug = $mov->name;
+        $mov->acronym = $request->acronym;
         $mov->sign = $request->sign;
-        $mov->basic = $basic;
-        $mov->explanation = $strExplanation;
+        $mov->status = $request->boolean('status', true);
+        $mov->explanation = $this->serializeExplanation($request);
         $mov->save();
 
         return redirect()->route('stock-movements.index')
@@ -242,7 +231,10 @@ class StockMovementController extends Controller{
             $strExplanation = $this->serializeExplanation($request);
 
             $movement->name = $request->name;
-            $movement->acronym = strtolower($request->acronym);
+            if ($movement->isDirty('name')) {
+                $movement->slug = $movement->name;
+            }
+            $movement->acronym = $request->acronym;
             $movement->explanation = $strExplanation;
             $movement->status = filter_var($request->status, FILTER_VALIDATE_BOOLEAN)? 1:0;
             $movement->save();

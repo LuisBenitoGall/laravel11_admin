@@ -13,6 +13,13 @@ use App\Traits\HasSignStockMovementsTrait;
 class StockMovementStoreRequest extends FormRequest{
     use HasSignStockMovementsTrait;
 
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('acronym'))) {
+            $this->merge(['acronym' => strtoupper(trim($this->input('acronym')))]);
+        }
+    }
+
     /**
      * Determine if the user is authorized to make this request.
      */
