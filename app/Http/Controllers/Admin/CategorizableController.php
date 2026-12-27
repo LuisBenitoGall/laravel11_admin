@@ -87,26 +87,22 @@ class CategorizableController extends Controller{
 
         $module = $this->moduleSlugFor($data['environment']); // usa tu helper
 
-        // IDs asignados (lo que necesita el front)
-        $ids = Categorizable::query()
+        $links = Categorizable::query()
             ->where('categorizables.company_id', $currentCompanyId)
             ->where('categorizables.categorizable_type', $data['type'])
             ->where('categorizables.categorizable_id', $data['id'])
             ->join('categories', 'categories.id', '=', 'categorizables.category_id')
+            ->where('categories.company_id', $currentCompanyId)
             ->where('categories.module', $module)
-            ->whereNull('categories.deleted_at')
+            ->whereNull('categories.deleted_at');
+
+        $ids = (clone $links)
             ->pluck('categories.id')
             ->map(fn($v) => (int) $v)
             ->values();
 
         // Items con breadcrumb (por si quieres mostrar algo ya listo)
-        $items = Categorizable::query()
-            ->where('categorizables.company_id', $currentCompanyId)
-            ->where('categorizables.categorizable_type', $data['type'])
-            ->where('categorizables.categorizable_id', $data['id'])
-            ->join('categories', 'categories.id', '=', 'categorizables.category_id')
-            ->where('categories.module', $module)
-            ->whereNull('categories.deleted_at')
+        $items = $links
             ->orderBy('categories.path')
             ->get(['categories.id', 'categories.name', 'categories.path', 'categories.slug'])
             ->map(function ($r) {

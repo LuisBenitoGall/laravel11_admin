@@ -338,8 +338,10 @@ class CategoryController extends Controller{
     public function updateTranslations(Request $request, CompanyContext $ctx, string $environment, Category $category){
         abort_unless($category->module === $this->moduleSlugFor($environment), 404);
         $this->authorize('update', [$category, $ctx->id(), $environment]);
-        $request->validate(['translations' => 'array']);
-        $category->update(['translations' => $request->input('translations')]);
+        $data = $request->validate(['translations' => ['present', 'array']]);
+        $category->update([
+            'translations' => json_encode($data['translations'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+        ]);
         return back()->with('msg', __('traducciones_actualizadas'));
     }
 
