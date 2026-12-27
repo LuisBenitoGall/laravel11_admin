@@ -24,6 +24,7 @@ class CompanyStoreRequest extends FormRequest{
             'name' => 'required|string|max:255',
             'tradename' => 'required|string|max:255',
             'nif' => 'required|string|max:15',
+            'account_id' => 'nullable|integer|min:1',
             'logo' => 'sometimes|image|mimes:jpg,jpeg,png,gif|max:1024'
         ];
     }

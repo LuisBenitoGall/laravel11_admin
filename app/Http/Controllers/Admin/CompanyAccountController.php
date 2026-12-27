@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
@@ -151,24 +152,18 @@ class CompanyAccountController extends Controller{
      * 3. Cancelar cuenta.
      */
     public function destroy(Request $request, CompanyAccount $account){
-        dd($account);
-        //La cuenta debe pertenecer a la empresa en sesión:
-        if($account->company_id != session('currentCompany')){
-            $alert = __('no_permisos_accion');
-            return redirect()->route('company-accounts.index')->with(compact('alert'));  
-            exit;      
-        }
-
-        $account->end_date = date('Y-m-d');
-        $account->status = 2;
-        $account->save();
+        abort_unless((int) $account->company_id === (int) session('currentCompany'), 403);
+        CompanyAccount::whereKey($account->id)
+            ->where('company_id', session('currentCompany'))
+            ->where('status', '!=', 2)
+            ->update(['end_date' => today()->toDateString(), 'status' => 2]);
 
         //Mantenimiento de filtros:
         $queryParams = $request->only([
             'price', 'sort_field', 'sort_direction', 'per_page', 'page'
         ]);
 
-        return redirect()->route('company-accounts.index', $queryParams)->with(compact('msg', __('cuenta_cancelada_ok')));
+        return redirect()->route('company-accounts.index', $queryParams)->with('msg', __('cuenta_actualizada_msg'));
     }
     
 }

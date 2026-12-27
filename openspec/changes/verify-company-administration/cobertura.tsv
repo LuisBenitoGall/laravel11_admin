@@ -1,0 +1,95 @@
+metodos	nombre	uri	antes	ahora	estados
+GET|HEAD		api/admin/content/{code}	solo 401	solo 401	401
+GET|HEAD		secondary-menu	solo 401	solo 401	401
+GET|HEAD	accounts.index	admin/accounts	solo 401	2xx	200,401,403
+GET|HEAD	accounts.filtered-data	admin/accounts/filtered-data	solo 401	2xx	200,401
+GET|HEAD	accounts.create	admin/accounts/create	solo 401	2xx	200,401
+POST	accounts.store	admin/accounts/store	solo 401	3xx sin 2xx	302,401,403,422
+GET|HEAD	accounts.edit	admin/accounts/{account}/edit	solo 401	2xx	200,401,403
+PUT	accounts.update	admin/accounts/{account}	solo 401	3xx sin 2xx	302,401,403,422
+DELETE	accounts.destroy	admin/accounts/{account}	solo 401	3xx sin 2xx	302,401,403
+POST	accounts.status	admin/accounts/status	solo 401	2xx	200,401,403,404
+GET|HEAD	bank-accounts.index	admin/bank-accounts	solo 401	solo 401	401
+GET|HEAD	bank-accounts.filtered-data	admin/bank-accounts/filtered-data	solo 401	solo 401	401
+GET|HEAD	bank-accounts.create	admin/bank-accounts/create	solo 401	solo 401	401
+GET|HEAD	budget-patterns.index	admin/budget-patterns	solo 401	solo 401	401
+GET|HEAD	budgets.index	admin/budgets	solo 401	solo 401	401
+GET|HEAD	budgets-from-providers.index	admin/budgets-from-providers	solo 401	solo 401	401
+GET|HEAD	business-areas.index	admin/business-areas	solo 401	solo 401	401
+GET|HEAD	business-areas.filtered-data	admin/business-areas/filtered-data	solo 401	solo 401	401
+GET|HEAD	business-areas.create	admin/business-areas/create	solo 401	solo 401	401
+GET|HEAD	companies.index	admin/companies	solo 401	2xx	200,302,401,403
+GET|HEAD	companies.sectors	admin/companies/sectors	solo 401	2xx	200,401
+GET|HEAD	companies.sectors.search	admin/companies/sectors/search	solo 401	2xx	200,401,404
+GET|HEAD	companies.create	admin/companies/create	solo 401	2xx	200,401
+POST	companies.store	admin/companies/store	solo 401	3xx sin 2xx	302,401,403,422,500
+GET|HEAD	companies.show	admin/companies/{company}/show	solo 401	2xx	200,401
+GET|HEAD	companies.edit	admin/companies/{company}/edit/{tab?}	solo 401	2xx	200,401
+DELETE	companies.destroy	admin/companies/{company}	solo 401	3xx sin 2xx	302,401,403
+DELETE	companies.logo.delete	admin/companies/{company}/logo	solo 401	3xx sin 2xx	302,401,403
+POST	companies.status	admin/companies/status	solo 401	2xx	200,401,403,404
+GET|HEAD	company-accounts.index	admin/company-accounts	solo 401	2xx	200,401,403
+GET|HEAD	company-accounts.filtered-data	admin/company-accounts/filtered-data	solo 401	2xx	200,401
+GET|HEAD	company-accounts.create	admin/company-accounts/create	solo 401	2xx	200,401
+DELETE	company-accounts.destroy	admin/company-accounts/{account}	solo 401	3xx sin 2xx	302,401,403
+GET|HEAD	company-modules.index	admin/company-modules	solo 401	2xx	200,401,403
+POST	company-modules.toggle	admin/company-modules/toggle/{module_id}	solo 401	3xx sin 2xx	302,401
+GET|HEAD	company-sectors.index	admin/company-sectors	solo 401	solo 401	401
+GET|HEAD	contents.index	admin/contents	solo 401	solo 401	401
+GET|HEAD	contents.create	admin/contents/create	solo 401	solo 401	401
+POST	contents.store	admin/contents/store	solo 401	solo 401	401
+GET|HEAD	contents.edit	admin/contents/{content}/edit	solo 401	solo 401	401
+PUT	contents.update	admin/contents/{content}/update	solo 401	solo 401	401
+DELETE	contents.destroy	admin/contents/{content}	solo 401	solo 401	401
+POST	contents.status	admin/contents/status	solo 401	solo 401	401
+GET|HEAD	crm-contacts.new	admin/crm-contacts/new-contacts	solo 401	solo 401	401
+GET|HEAD	crm-contacts.import	admin/crm-contacts/import	solo 401	solo 401	401
+GET|HEAD	crm-contacts.import.template	admin/crm-contacts/import/template	solo 401	solo 401	401
+GET|HEAD	crm-contacts.import.sample	admin/crm-contacts/import/sample	solo 401	solo 401	401
+GET|HEAD	customers.index	admin/customers	solo 401	solo 401	401
+GET|HEAD	customers.create	admin/customers/create	solo 401	solo 401	401
+GET|HEAD	deliveries.index	admin/deliveries	solo 401	solo 401	401
+GET|HEAD	effects.index	admin/effects	solo 401	solo 401	401
+GET|HEAD	error.403	admin/forbidden	solo 401	solo 401	401
+GET|HEAD	functionalities.index	admin/functionalities	solo 401	solo 401	401
+GET|HEAD	functionalities.filtered-data	admin/functionalities/filtered-data	solo 401	solo 401	401
+POST	functionalities.store	admin/functionalities/store	solo 401	solo 401	401
+GET|HEAD	functionalities.edit	admin/functionalities/{functionality}/edit	solo 401	solo 401	401
+PUT	functionalities.update	admin/functionalities/{functionality}/update	solo 401	solo 401	401
+DELETE	functionalities.destroy	admin/functionalities/{functionality}	solo 401	solo 401	401
+GET|HEAD	invoices.index	admin/invoices	solo 401	solo 401	401
+GET|HEAD	marketing-lists.create	admin/marketing-lists/create	solo 401	solo 401	401
+POST	marketing-list-users.store-from-contacts	admin/marketing-list-users/{list}/from-contacts	solo 401	solo 401	401
+GET|HEAD	modules.index	admin/modules	solo 401	solo 401	401
+GET|HEAD	modules.filtered-data	admin/modules/filtered-data	solo 401	solo 401	401
+GET|HEAD	modules.create	admin/modules/create	solo 401	solo 401	401
+POST	modules.store	admin/modules/store	solo 401	solo 401	401
+GET|HEAD	modules.edit	admin/modules/{module}/edit/{tab?}	solo 401	solo 401	401
+PUT	modules.update	admin/modules/{module}/update	solo 401	solo 401	401
+DELETE	modules.destroy	admin/modules/{module}	solo 401	solo 401	401
+POST	modules.status	admin/modules/status	solo 401	solo 401	401
+GET|HEAD	orders.index	admin/orders	solo 401	solo 401	401
+GET|HEAD	permissions.index	admin/permissions	solo 401	solo 401	401
+GET|HEAD	permissions.create	admin/permissions/create	solo 401	solo 401	401
+POST	permissions.store	admin/permissions/store	solo 401	solo 401	401
+DELETE	permissions.destroy	admin/permissions/{permission}	solo 401	solo 401	401
+GET|HEAD	product-docs.show	admin/product-docs/{product}/show	solo 401	solo 401	401
+GET|HEAD	product-patterns.index	admin/product-patterns	solo 401	solo 401	401
+GET|HEAD	product-patterns.create	admin/product-patterns/create	solo 401	solo 401	401
+GET|HEAD	product-patterns.edit	admin/product-patterns/{pattern}/edit	solo 401	solo 401	401
+GET|HEAD	products.create	admin/products/create	solo 401	solo 401	401
+GET|HEAD	providers.index	admin/providers	solo 401	solo 401	401
+GET|HEAD	providers.create	admin/providers/create	solo 401	solo 401	401
+GET|HEAD	roles.index	admin/roles	solo 401	solo 401	401
+GET|HEAD	roles.create	admin/roles/create	solo 401	solo 401	401
+POST	roles.store	admin/roles	solo 401	solo 401	401
+GET|HEAD	roles.edit	admin/roles/{role}/edit	solo 401	solo 401	401
+PUT	roles.update	admin/roles/{role}/update	solo 401	solo 401	401
+DELETE	roles.destroy	admin/roles/{role}	solo 401	solo 401	401
+POST	roles.set-multiple-permissions	admin/roles/{role}/set-multiple-permissions	solo 401	solo 401	401
+GET|HEAD	vehicles.index	admin/vehicles	solo 401	solo 401	401
+GET|HEAD	work-orders.index	admin/work-orders	solo 401	solo 401	401
+GET|HEAD	workplaces.index	admin/workplaces/{company_id?}	solo 401	solo 401	401
+GET|HEAD	workplaces.filtered-data	admin/workplaces/filtered-data/{company?}	solo 401	solo 401	401
+GET|HEAD	workplaces.create	admin/workplaces/create/{company_id?}	solo 401	solo 401	401
+POST	verification.send	email/verification-notification	solo 401	solo 401	401

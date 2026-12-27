@@ -27,7 +27,7 @@ class CompanyAccountResource extends JsonResource{
         
         return [
             'id' => $this->id,
-            'name' => $this->account->name,
+            'name' => $this->name,
             'company_id' => $this->company_id,
             'guardian' => $this->guardian,
             'account_id' => $this->account_id,

@@ -70,7 +70,7 @@ class Company extends Model{
     /**
      * 3. Guardar empresa.
      */
-    public static function saveCompany($request, $with_account = true){
+    public static function saveCompany($request, $with_account = true, ?Account $plan = null){
         $slug = Str::slug($request->name);
 
         $co = new Company();
@@ -91,7 +91,10 @@ class Company extends Model{
 
         //Cuenta de la empresa:
         if($with_account){
-            if($request->account_id){
+            if ($plan) {
+                $accountId = $plan->id;
+                $price = $request->account_id ? 0 : $plan->rate;
+            } elseif($request->account_id){
                 $accountId = $request->account_id;
                 $price = '0';
 

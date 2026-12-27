@@ -36,12 +36,6 @@ class Account extends Model{
     public static function saveAccount($request){
         $slug = Str::slug($request->name);
 
-        // Evita duplicados por las buenas (además del UNIQUE en BD)
-        if (static::where('slug', $slug)->exists()) {
-            $alert = __('valor_repetido');
-            return redirect()->route('accounts.create')->with(compact('alert'));
-        }
-
         $a = new static();
         $a->name        = $request->name;
         $a->slug        = $slug;

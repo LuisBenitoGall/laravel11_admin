@@ -1,8 +1,10 @@
 <?php
 
 namespace App\Http\Requests;
-use Illuminate\Auth\Access\AuthorizationException;
+use App\Models\Account;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Validator;
 
 use App\Exceptions\CustomAuthorizationException;
 
@@ -21,10 +23,27 @@ class AccountStoreRequest extends FormRequest{
      */
     public function rules(): array{
         return [
-            'name' => 'required|string|max:255|unique:accounts,name',
+            'name' => 'required|string|max:191|unique:accounts,name',
             'rate' => 'nullable|numeric',
             'duration' => 'nullable|integer'
         ];
+    }
+
+    public function after(): array
+    {
+        return [function (Validator $validator) {
+            if ($validator->errors()->has('name')) {
+                return;
+            }
+
+            $slug = Str::slug($this->input('name'));
+            $current = $this->route('account');
+            $reserved = Account::withTrashed()->where('slug', $slug)
+                ->when($current, fn ($query) => $query->whereKeyNot($current->getKey()));
+            if ($reserved->exists()) {
+                $validator->errors()->add('name', __('valor_unico_error'));
+            }
+        }];
     }
 
     public function messages(): array{

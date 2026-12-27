@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use App\Support\CompanyContext;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -27,6 +28,7 @@ use App\Concerns\HasSalutation;
 use App\Events\CompanyChanged;
 
 //Models:
+use App\Models\Account;
 use App\Models\Categorizable;
 use App\Models\Category;
 use App\Models\Company;
@@ -154,7 +156,7 @@ class CompanyController extends Controller{
 
         // Filtros por rangos de fechas dinámicos
         $dateFilters = [
-            'created_at' => ['date_from', 'date_to']
+            'companies.created_at' => ['date_from', 'date_to']
         ];
 
         foreach ($dateFilters as $column => [$fromKey, $toKey]) {
@@ -200,8 +202,45 @@ class CompanyController extends Controller{
      * 3. Guardar nueva empresa.
      */
     public function store(CompanyStoreRequest $request){
-        //Guardando empresa:
-        $company = Company::saveCompany($request);        
+        $logo = null;
+        try {
+            $company = DB::transaction(function () use ($request, &$logo) {
+                $plan = Account::where('status', 1)
+                    ->when($request->filled('account_id'),
+                        fn ($query) => $query->whereKey($request->integer('account_id')),
+                        fn ($query) => $query->where('slug', 'free'))
+                    ->lockForUpdate()->first();
+                if (!$plan) {
+                    throw ValidationException::withMessages(['account_id' => __('cuenta_no_valida')]);
+                }
+
+                // La sesión y el fichero no forman parte de la transacción SQL.
+                $input = new Request($request->only(['name', 'tradename', 'nif', 'is_ute', 'account_id']));
+                $company = Company::saveCompany($input, true, $plan);
+                if ($request->boolean('auto_link')) {
+                    UserCompany::firstOrCreate(['user_id' => $request->user()->id, 'company_id' => $company->id]);
+                }
+                if ($request->hasFile('logo')) {
+                    $logo = $request->file('logo')->store('companies', 'public');
+                    if (!$logo) {
+                        throw ValidationException::withMessages(['logo' => __('imagen_no_encontrada')]);
+                    }
+                    $company->logo = basename($logo);
+                    $company->save();
+                }
+
+                return $company;
+            });
+        } catch (\Throwable $e) {
+            if ($logo) {
+                Storage::disk('public')->delete($logo);
+            }
+            throw $e;
+        }
+
+        if ($request->boolean('auto_link')) {
+            $request->session()->push('companies', $company);
+        }
 
         return redirect()->route('companies.edit', $company->id)
             ->with('msg', __('empresa_creada_msg'));
@@ -341,7 +380,7 @@ class CompanyController extends Controller{
      * 7. Eliminar empresa.
      */
     public function destroy(Company $company){
-        $company_id = $company->id;
+        abort_unless($company->id === (int) app(CompanyContext::class)->id(), 403);
         
         //Eliminar logo:
         if ($company->logo && Storage::disk('public')->exists('companies/' . $company->logo)) {
@@ -368,6 +407,7 @@ class CompanyController extends Controller{
      * 7.1. Eliminar logo de empresa.
      */
     public function deleteLogo(Company $company){
+        abort_unless($company->id === (int) app(CompanyContext::class)->id(), 403);
         if ($company->logo && Storage::disk('public')->exists('companies/' . $company->logo)){
             Storage::disk('public')->delete('companies/' . $company->logo);
         }
@@ -382,7 +422,8 @@ class CompanyController extends Controller{
      * 8. Actualizar estado.
      */
     public function status(Request $request){
-        $company = Company::find($request->id);
+        $company = Company::whereKey((int) app(CompanyContext::class)->id())
+            ->whereKey($request->integer('id'))->first();
 
         if(!$company){
             return response()->json(['error' => __('empresa_no_encontrada')], 404);
@@ -660,6 +701,7 @@ class CompanyController extends Controller{
                   ->where('categorizables.categorizable_type', CRMAccount::class);
             })
             ->leftJoin('companies', 'crm_accounts.company_id', '=', 'companies.id')
+            ->where('crm_accounts.company_id', $companyId)
             ->where('categorizables.company_id', $companyId)
             ->whereIn('categorizables.category_id', $descendantIds)
             ->when($q !== '', function($qq) use ($q) {

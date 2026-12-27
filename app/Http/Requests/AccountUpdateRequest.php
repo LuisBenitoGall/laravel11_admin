@@ -1,13 +1,11 @@
 <?php
 
 namespace App\Http\Requests;
-use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 use App\Exceptions\CustomAuthorizationException;
 
-class AccountUpdateRequest extends FormRequest{
+class AccountUpdateRequest extends AccountStoreRequest{
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -28,9 +26,7 @@ class AccountUpdateRequest extends FormRequest{
                 'required',
                 'string',
                 'max:100',
-                Rule::unique('accounts', 'name')
-                    ->ignore($accountId)         // Ignora el registro actual
-                    ->whereNull('deleted_at')    // Solo filas no eliminadas lógicamente
+                Rule::unique('accounts', 'name')->ignore($accountId)
             ]
         ];
     }

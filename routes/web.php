@@ -384,7 +384,7 @@ Route::middleware(['web', 'auth', 'admin_user', 'company', 'current_company'])->
         Route::get('/companies/sectors', [CompanyController::class, 'sectors'])->name('companies.sectors')->middleware('permission:companies.index');
         Route::get('/companies/sectors/search', [CompanyController::class, 'sectorsSearch'])->name('companies.sectors.search')->middleware('permission:companies.index');
         Route::get('/companies/create', [CompanyController::class, 'create'])->name('companies.create')->middleware('permission:companies.create');
-        Route::post('/companies/store', [CompanyController::class, 'store'])->name('companies.store')->middleware('permission:companies.store');
+        Route::post('/companies/store', [CompanyController::class, 'store'])->name('companies.store')->middleware('permission:companies.create');
         Route::get('companies/{company}/show', [CompanyController::class, 'show'])->name('companies.show')->middleware('permission:companies.show');
         Route::get('/companies/{company}/edit/{tab?}', [CompanyController::class, 'edit'])->name('companies.edit')->middleware('permission:companies.edit');
 
