@@ -210,6 +210,47 @@ class CategoryOperationsTest extends TestCase
         $this->assertDatabaseCount('categorizables', 1);
     }
 
+    public function test_current_links_accept_an_unresolved_type_without_specific_permissions(): void
+    {
+        $category = $this->category('sector');
+        $target = ['environment' => 'sectors', 'type' => 'SyntheticTarget', 'id' => 17];
+        $payload = $target + ['category_id' => $category->id];
+
+        $this->assertTrue($this->actor->getAllPermissions()->isEmpty());
+        $this->postJson(route('categorizables.assign'), $payload)->assertNoContent();
+        $this->getJson(route('categorizables.list', $target))->assertOk()
+            ->assertJsonPath('category_ids', [$category->id]);
+        $this->postJson(route('categorizables.unassign'), $payload)->assertNoContent();
+        $this->assertDatabaseCount('categorizables', 0);
+    }
+
+    // Fase 11.3: caracterización temporal hasta definir el rechazo de lotes.
+    public function test_current_batches_include_missing_targets_alongside_existing_ones(): void
+    {
+        foreach ([User::class => 'users', Company::class => 'companies'] as $type => $module) {
+            $existing = $type === User::class ? $this->actor->id : $this->active->id;
+            $missing = $type::withTrashed()->max('id') + 1;
+            $category = $this->category('grupo-'.$module, $module);
+            $payload = [
+                'environment' => $type === User::class ? 'users' : 'sectors',
+                'categorizable_type' => $type,
+                'categorizable_ids' => [$existing, $missing],
+                'category_ids' => [$category->id],
+            ];
+
+            $this->postJson(route('categorizables.assign'), $payload)->assertNoContent();
+            foreach ([$existing, $missing] as $id) {
+                $this->assertDatabaseHas('categorizables', [
+                    'company_id' => $this->active->id, 'category_id' => $category->id,
+                    'categorizable_type' => $type, 'categorizable_id' => $id,
+                ]);
+            }
+            $this->assertFalse($type::withTrashed()->whereKey($missing)->exists());
+            $this->postJson(route('categorizables.unassign'), $payload)->assertNoContent();
+            $this->assertDatabaseCount('categorizables', 0);
+        }
+    }
+
     public function test_mixed_batches_only_process_active_local_categories_for_the_module(): void
     {
         $users = User::factory()->count(2)->create()->modelKeys();

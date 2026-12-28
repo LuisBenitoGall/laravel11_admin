@@ -1,0 +1,3 @@
+- [x] 1.1 Validar alcance y escenarios antes de añadir pruebas.
+- [x] 1.2 Caracterizar tipos abiertos, permisos y lotes sin cambiar la aplicación.
+- [x] 1.3 Verificar aislamiento y regresión, documentar evidencia y limitaciones.
