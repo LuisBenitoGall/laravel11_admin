@@ -1,0 +1,12 @@
+nombre	resolucion_10	resolucion_11	middleware_10	middleware_11
+budget-patterns.index	ok	ok	web,web,auth,admin_user,company,current_company,permission:budget-patterns.index	web,web,auth,admin_user,company,current_company,permission:budget-patterns.index,App\Http\Middleware\UnimplementedIndex
+budgets.index	ok	ok	web,web,auth,admin_user,company,current_company,permission:budgets.index	web,web,auth,admin_user,company,current_company,permission:budgets.index,App\Http\Middleware\UnimplementedIndex
+budgets-from-providers.index	ok	ok	web,web,auth,admin_user,company,current_company,permission:budgets-from-providers.index	web,web,auth,admin_user,company,current_company,permission:budgets-from-providers.index,App\Http\Middleware\UnimplementedIndex
+company-modules.toggle	ok	ok	web,web,auth,admin_user,company,current_company	web,web,auth,admin_user,company,current_company,permission:company-modules.index
+deliveries.index	ok	ok	web,web,auth,admin_user,company,current_company,permission:deliveries.index	web,web,auth,admin_user,company,current_company,permission:deliveries.index,App\Http\Middleware\UnimplementedIndex
+effects.index	ok	ok	web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:effects.index	web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:effects.index,App\Http\Middleware\UnimplementedIndex
+invoices.index	ok	ok	web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:invoices.index	web,web,auth,admin_user,company,current_company,module_setted:accounting,permission:invoices.index,App\Http\Middleware\UnimplementedIndex
+marketing-campaigns.show	method	ok	web,web,auth,admin_user,company,current_company	web,web,auth,admin_user,company,current_company,permission:marketing
+orders.index	ok	ok	web,web,auth,admin_user,company,current_company,permission:orders.index	web,web,auth,admin_user,company,current_company,permission:orders.index,App\Http\Middleware\UnimplementedIndex
+vehicles.index	ok	ok	web,web,auth,admin_user,company,current_company,permission:vehicles.index	web,web,auth,admin_user,company,current_company,permission:vehicles.index,App\Http\Middleware\UnimplementedIndex
+work-orders.index	ok	ok	web,web,auth,admin_user,company,current_company,permission:work-orders.index	web,web,auth,admin_user,company,current_company,permission:work-orders.index,App\Http\Middleware\UnimplementedIndex

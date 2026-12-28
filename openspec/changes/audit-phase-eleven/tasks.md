@@ -1,0 +1,4 @@
+- [x] 1.1 Revisar informes y tareas de 11.1 a 11.9 y validar el alcance.
+- [x] 1.2 Ejecutar ambas suites completas y compilar cliente y SSR en aislamiento.
+- [x] 1.3 Reconciliar inventario, excepciones y estados HTTP.
+- [x] 1.4 Documentar dictamen, riesgos, límites y comprobaciones finales.

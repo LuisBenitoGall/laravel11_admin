@@ -1,0 +1,10 @@
+fase	cambio	revision	completadas	pendientes
+11.1	protect-shared-users	61072a50	4	0
+11.2	protect-crm-account-ownership	a5e79454	4	0
+11.3	protect-category-targets	012b7e8f	3	0
+11.4	protect-company-module-toggle	4b88f2e0	4	0
+11.5	protect-brevo-sync	bf72123b	4	0
+11.6	fix-stock-movement-signs	98106963	4	0
+11.7	handle-unimplemented-indexes	bddfe5c0	4	0
+11.8	restore-campaign-preview	9c1d6359	4	0
+11.9	verify-positive-routes	e39c128b	4	0
