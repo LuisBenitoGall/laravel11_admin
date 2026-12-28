@@ -262,7 +262,7 @@ export default function Index({
         allColumnKeys: columns.map(col => col.key),
         entityName: 'contacts',
         indexRoute: slug + '.index',
-        destroyRoute: 'users.destroy',
+        destroyRoute: 'crm-contacts.destroy',
         filteredDataRoute: slug + '.filtered-data',
         labelName: 'contactos',
         defaultSortField: 'full_name',
@@ -522,7 +522,8 @@ export default function Index({
                                                     type="button"
                                                     className="btn btn-sm btn-danger ms-1"
                                                     title={ __('eliminar') }
-                                                    onClick={() => handleDelete(contact.id)}
+                                                    disabled={!contact.crm_contact_id}
+                                                    onClick={() => contact.crm_contact_id && handleDelete(contact.crm_contact_id)}
                                                 >
                                                     <i className="la la-trash"></i>
                                                 </button>

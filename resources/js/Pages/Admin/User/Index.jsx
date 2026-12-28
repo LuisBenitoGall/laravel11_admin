@@ -265,7 +265,7 @@ export default function Index({
 										</OverlayTrigger>
 
 										{/* Eliminar */}
-										{permissions?.['users.destroy'] && (
+										{permissions?.['users.destroy'] && user.can_delete_user && (
 											<OverlayTrigger
 												key={"delete-"+user.id}
 												placement="top"

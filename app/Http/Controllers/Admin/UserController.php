@@ -133,6 +133,7 @@ class UserController extends Controller{
         $request->merge(['company_id' => $company_id]);
 
         $users = $this->dataQuery($request)
+        ->withExists(['roles as protected_role' => fn ($query) => $query->where('name', config('constants.SUPER_ADMIN_'))])
         ->paginate($perPage)
         ->onEachSide(1);
 
@@ -163,13 +164,8 @@ class UserController extends Controller{
     public function filteredData(UserFilterRequest $request){
         $company_id = session('currentCompany');
 
-        $cacheKey = \App\Support\CompanyResource::filterKey($request);
-
-        $request->merge(['company_id' => $company_id]);
-
-        $users = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request, $company_id) {
-            return $this->dataQuery($request->merge(['company_id' => $company_id]))->get();
-        });
+        // La pertenencia puede cambiar sin que cambien los filtros de exportación.
+        $users = $this->dataQuery($request->merge(['company_id' => $company_id]))->get();
 
         return response()->json([
             'users' => UserResource::collection($users)
@@ -1209,6 +1205,8 @@ class UserController extends Controller{
             'addresses'             => $user->addresses,
             'countries'             => $countries,
             'profile'               => $profile,
+            'can_delete_user'       => !$profile && !$user->isSuperAdmin()
+                && $user_companies->contains('company_id', $currentCompanyId),
             'availableLocales'      => LocaleTrait::availableLocales(),
             'permissions'           => $this->permissions,
 
@@ -1376,19 +1374,43 @@ class UserController extends Controller{
     }
 
     /**
-     * 7. Eliminar usuario.
-     * Si el usuario es contacto CRM, se eliminan también sus registros en crm_contacts (users y crm_contacts).
+     * 7. Baja de un miembro de la empresa activa.
      */
-    public function destroy(User $user)
+    public function destroy(Request $request, User $user)
     {
-        // Eliminar contactos CRM asociados a este usuario (tabla crm_contacts)
-        CrmContact::where('user_id', $user->id)->delete();
+        $companyId = (int) app(CompanyContext::class)->id();
+        abort_if($request->user()->is($user), 403);
 
-        $user->delete();
+        $shared = DB::transaction(function () use ($user, $companyId) {
+            $target = User::lockForUpdate()->findOrFail($user->id);
+            $memberships = UserCompany::where('user_id', $target->id);
+            $local = (clone $memberships)->where('company_id', $companyId);
+            abort_unless((clone $local)->lockForUpdate()->first(), 404);
+            abort_if($target->isSuperAdmin(), 403);
+
+            // Una empresa inactiva sigue siendo propietaria de sus relaciones.
+            $contacts = CrmContact::where('user_id', $target->id);
+            $shared = $memberships->where('company_id', '!=', $companyId)->exists()
+                || (clone $contacts)->where('company_id', '!=', $companyId)->exists();
+
+            $contacts->where('company_id', $companyId)->delete();
+            if ($shared) {
+                $local->delete();
+            } elseif (!$target->delete()) {
+                throw new \RuntimeException('User deletion cancelled');
+            }
+
+            return $shared;
+        });
+
+        $filters = $request->only([
+            'name', 'email', 'phones', 'categories', 'date_from', 'date_to',
+            'sort_field', 'sort_direction', 'per_page', 'page', 'adhoc',
+        ]);
 
         return redirect()
-            ->route('crm-contacts.index')
-            ->with('msg', __('usuario_eliminado'));
+            ->route('users.index', $filters)
+            ->with('msg', $shared ? __('empresa_desvinculada_ok') : __('usuario_eliminado'));
     }
 
     /**
@@ -1528,14 +1550,7 @@ class UserController extends Controller{
     {
         $company_id = session('currentCompany');
 
-        $cacheKey = \App\Support\CompanyResource::filterKey($request);
-
-        // Aseguramos que company_id esté en el request
-        $request->merge(['company_id' => $company_id]);
-
-        $users = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
-            return $this->contactsDataQuery($request)->get();
-        });
+        $users = $this->contactsDataQuery($request->merge(['company_id' => $company_id]))->get();
 
         return response()->json([
             'users' => UserResource::collection($users),
@@ -1733,6 +1748,7 @@ class UserController extends Controller{
             ->from('users')
             ->join('user_companies as uc', function ($j) use ($relatedCompanyIds) {
                 $j->on('uc.user_id', '=', 'users.id')
+                  ->whereNull('uc.deleted_at')
                   ->whereIn('uc.company_id', $relatedCompanyIds);
             })
             ->join('companies as c', 'c.id', '=', 'uc.company_id')
@@ -1742,7 +1758,8 @@ class UserController extends Controller{
             })
             ->leftJoin('crm_contacts as cc', function ($j) use ($company_id) {
                 $j->on('cc.user_id', '=', 'users.id')
-                  ->where('cc.company_id', '=', $company_id);
+                  ->where('cc.company_id', '=', $company_id)
+                  ->whereNull('cc.deleted_at');
             })
             ->with(['avatar', 'phones'])
             ->select([

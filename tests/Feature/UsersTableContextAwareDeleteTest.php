@@ -126,7 +126,7 @@ class UsersTableContextAwareDeleteTest extends TestCase
         $this->assertNull($contactB->deleted_at);
 
         $this->assertDatabaseHas('users', ['id' => $person->id]);
-        $this->assertSoftDeleted('user_companies', ['id' => $uc->id]);
+        $this->assertNotSoftDeleted($uc);
     }
 
     #[\PHPUnit\Framework\Attributes\Test]

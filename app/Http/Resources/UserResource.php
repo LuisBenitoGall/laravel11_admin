@@ -72,6 +72,8 @@ class UserResource extends JsonResource
 
         return [
             'id'        => $this->id,
+            'can_delete_user' => $this->whenHas('protected_role', fn ($protected) => !$protected && !$request->user()->is($this->resource)),
+            'crm_contact_id' => $this->whenHas('crm_contact_id', fn ($id) => $id === null ? null : (int) $id),
             'name'      => trim(($salutation ? $salutation.' ' : '').ucwords($this->name ?? '')),
             'surname'   => $this->surname,
             'full_name'  => trim(ucwords($this->name ?? '').' '.($this->surname ?? '')),

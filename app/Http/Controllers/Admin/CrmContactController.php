@@ -47,7 +47,6 @@ use App\Models\Province;
 use App\Models\Town;
 use App\Models\User;
 use App\Models\UserColumnPreference;
-use App\Models\UserCompany;
 
 //Requests:
 use App\Http\Requests\UserFilterRequest;
@@ -256,6 +255,8 @@ class CrmContactController extends Controller{
             DB::raw('NULL as edit_company_id'),
             DB::raw('NULL as edit_crm_account_id'),
 
+            // El ID de usuario sigue identificando la fila y la selección de marketing.
+            DB::raw('CASE WHEN COUNT(DISTINCT cc.id) = 1 THEN MIN(cc.id) END as crm_contact_id'),
             DB::raw('MAX(cc.contact_type) as contact_type'),
             // Fecha de alta del contacto CRM (p. ej. clientes potenciales / leads)
             DB::raw('MIN(cc.created_at) as crm_contact_created_at'),
@@ -990,22 +991,13 @@ class CrmContactController extends Controller{
             return response()->json(['message' => 'Not found'], 404);
         }
 
-        $crmAccountId = $contact->crm_account_id; // lo necesitamos después del delete
-        $userId = $contact->user_id;
+        $crmAccountId = $contact->crm_account_id;
 
         try {
             if ($crmAccountId) {
                 // Desvincular: solo romper el lazo con la cuenta, conservar el registro CRM
                 $contact->crm_account_id = null;
                 $contact->save();
-
-                // Eliminar el vínculo user_companies creado al añadir este contacto a la cuenta
-                $account = CrmAccount::where('company_id', $currentCompanyId)->find($crmAccountId);
-                if ($account && $account->linked_company_id && $userId) {
-                    UserCompany::where('user_id', $userId)
-                        ->where('company_id', $account->linked_company_id)
-                        ->delete();
-                }
             } else {
                 // Sin cuenta asociada: eliminar el registro CRM directamente
                 $contact->delete();
@@ -1020,6 +1012,10 @@ class CrmContactController extends Controller{
         // Peticiones Inertia (como las que vienen de TableUsers) esperan un redirect, no JSON
         if ($request->header('X-Inertia')) {
             if ($crmAccountId) {
+                $origin = Str::before(url()->previous(), '?');
+                if (in_array($origin, [route('crm-contacts.index'), route('crm-leads.index')], true)) {
+                    return redirect()->back()->with('msg', __('contacto_desvinculado_ok'));
+                }
                 // Volver a la pestaña de usuarios de la cuenta CRM
                 return redirect()
                     ->route('crm-accounts.edit', [$crmAccountId, 'users'])

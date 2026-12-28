@@ -187,7 +187,7 @@ class UserOperationsTest extends TestCase
         $this->assertNotSoftDeleted($user);
         $this->assertNotSoftDeleted($contact);
         $this->grant('users.destroy');
-        $this->delete($url)->assertRedirect(route('crm-contacts.index'));
+        $this->delete($url)->assertRedirect(route('users.index'));
         $this->assertSoftDeleted($user);
         $this->assertSoftDeleted($contact);
     }

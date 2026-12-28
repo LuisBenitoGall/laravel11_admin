@@ -56,6 +56,7 @@ class UserCompany extends Model{
         )
         ->join('user_companies', 'user_companies.user_id', '=', 'users.id')
         ->where('user_companies.company_id', $company_id)
+        ->whereNull('user_companies.deleted_at')
         ->with(['phones' => fn($q) => $q
             ->select('id','phoneable_type','phoneable_id','e164','type','label','is_primary','is_whatsapp')
             ->orderByDesc('is_primary')->orderBy('id')

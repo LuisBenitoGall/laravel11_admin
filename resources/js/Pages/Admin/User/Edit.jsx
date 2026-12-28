@@ -28,7 +28,7 @@ import UserPassword from './Partials/UserPassword.jsx';
 
 export default function Index({
     auth, session, title, subtitle,
-    user, roles, user_roles, images,
+    user, roles, user_roles, images, can_delete_user,
     salutations, contact_types, contact_subtypes, contact_subtype_id, cost_centers, user_cost_centers, business_types,
     crm_contact, crm_account, addresses, countries, profile, company,
     company_context, pivot, user_companies        
@@ -113,7 +113,7 @@ export default function Index({
     }
     
     // Eliminar usuario
-    if (permissions['users.destroy'] && profile === false) {
+    if (permissions['users.destroy'] && can_delete_user) {
         actions.push({
             text: __('eliminar'), icon: 'la-trash', method: 'delete',
             url: 'users.destroy', params: [user.id],
