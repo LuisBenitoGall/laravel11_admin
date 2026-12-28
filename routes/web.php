@@ -326,16 +326,19 @@ Route::middleware(['web', 'auth', 'admin_user', 'company', 'current_company'])->
     Route::get('/budget-forms', [BudgetFormController::class, 'index'])->name('budget-forms.index')->middleware('permission:budget-forms.index');
 
     //Budget Patterns:
-    Route::get('/budget-patterns', [BudgetPatternController::class, 'index'])->name('budget-patterns.index')->middleware('permission:budget-patterns.index');
+    Route::get('/budget-patterns', [BudgetPatternController::class, 'index'])->name('budget-patterns.index')->middleware('permission:budget-patterns.index')
+        ->middleware(\App\Http\Middleware\UnimplementedIndex::class);
 
     //Budget Settings:
     Route::get('/budget-settings', [BudgetSettingController::class, 'index'])->name('budget-settings.index')->middleware('permission:budget-settings.index');
 
     //Budgets:
-    Route::get('/budgets', [BudgetController::class, 'index'])->name('budgets.index')->middleware('permission:budgets.index');
+    Route::get('/budgets', [BudgetController::class, 'index'])->name('budgets.index')->middleware('permission:budgets.index')
+        ->middleware(\App\Http\Middleware\UnimplementedIndex::class);
 
     //Budgets From Providers:
-    Route::get('/budgets-from-providers', [BudgetController::class, 'index'])->name('budgets-from-providers.index')->middleware('permission:budgets-from-providers.index');
+    Route::get('/budgets-from-providers', [BudgetController::class, 'index'])->name('budgets-from-providers.index')->middleware('permission:budgets-from-providers.index')
+        ->middleware(\App\Http\Middleware\UnimplementedIndex::class);
 
     //Business Areas:
     Route::middleware('module_setted:companies')->group(function (){
@@ -574,14 +577,16 @@ Route::middleware(['web', 'auth', 'admin_user', 'company', 'current_company'])->
     Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy')->middleware('permission:documents.destroy');
 
     //Deliveries:
-    Route::get('/deliveries', [DeliveryController::class, 'index'])->name('deliveries.index')->middleware('permission:deliveries.index');
+    Route::get('/deliveries', [DeliveryController::class, 'index'])->name('deliveries.index')->middleware('permission:deliveries.index')
+        ->middleware(\App\Http\Middleware\UnimplementedIndex::class);
 
     //Delivery Patterns:
     Route::get('/delivery-patterns', [DeliveryPatternController::class, 'index'])->name('delivery-patterns.index')->middleware('permission:delivery-patterns.index');
 
     //Effects:
     Route::middleware('module_setted:accounting')->group(function (){
-        Route::get('/effects', [EffectController::class, 'index'])->name('effects.index')->middleware('permission:effects.index');
+        Route::get('/effects', [EffectController::class, 'index'])->name('effects.index')->middleware('permission:effects.index')
+        ->middleware(\App\Http\Middleware\UnimplementedIndex::class);
     });
 
     //Employees:
@@ -648,7 +653,8 @@ Route::middleware(['web', 'auth', 'admin_user', 'company', 'current_company'])->
 
     //Invoices:
     Route::middleware('module_setted:accounting')->group(function (){
-        Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index')->middleware('permission:invoices.index');
+        Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index')->middleware('permission:invoices.index')
+        ->middleware(\App\Http\Middleware\UnimplementedIndex::class);
     });
 
     //Iva Types:
@@ -736,7 +742,8 @@ Route::middleware(['web', 'auth', 'admin_user', 'company', 'current_company'])->
     Route::get('/order-settings', [OrderSettingController::class, 'index'])->name('order-settings.index')->middleware('permission:order-settings.index');
 
     //Orders:
-    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index')->middleware('permission:orders.index');
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index')->middleware('permission:orders.index')
+        ->middleware(\App\Http\Middleware\UnimplementedIndex::class);
 
     //Payment Methods:
     Route::get('/payment-methods', [PaymentMethodController::class, 'index'])->name('payment-methods.index')->middleware('permission:payment-methods.index');
@@ -1038,13 +1045,15 @@ Route::middleware(['web', 'auth', 'admin_user', 'company', 'current_company'])->
     Route::get('/profile', [UserController::class, 'editProfile'])->name('profile.edit')->middleware('permission:users.edit');
 
     //Vehicles:
-    Route::get('/vehicles', [VehicleController::class, 'index'])->name('vehicles.index')->middleware('permission:vehicles.index');
+    Route::get('/vehicles', [VehicleController::class, 'index'])->name('vehicles.index')->middleware('permission:vehicles.index')
+        ->middleware(\App\Http\Middleware\UnimplementedIndex::class);
 
     //Work Order Patterns:
     Route::get('/work-order-patterns', [WorkOrderPatternController::class, 'index'])->name('work-order-patterns.index')->middleware('permission:work-order-patterns.index');
 
     //Work Orders:
-    Route::get('/work-orders', [WorkOrderController::class, 'index'])->name('work-orders.index')->middleware('permission:work-orders.index');
+    Route::get('/work-orders', [WorkOrderController::class, 'index'])->name('work-orders.index')->middleware('permission:work-orders.index')
+        ->middleware(\App\Http\Middleware\UnimplementedIndex::class);
 
     //Workplaces:
     Route::middleware('module_setted:companies')->group(function (){

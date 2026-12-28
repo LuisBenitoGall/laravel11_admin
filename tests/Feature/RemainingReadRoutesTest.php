@@ -271,28 +271,46 @@ class RemainingReadRoutesTest extends TestCase
             ->assertInertia(fn ($page) => $page->component('Errors/Forbidden', false)->where('alert', 'Aviso'));
     }
 
-    public function test_incomplete_indexes_have_known_missing_requests_after_permission_check(): void
+    private const UNIMPLEMENTED_INDEXES = [
+        'budget-patterns.index', 'budgets.index', 'budgets-from-providers.index',
+        'deliveries.index', 'effects.index', 'invoices.index', 'vehicles.index',
+        'orders.index', 'work-orders.index',
+    ];
+
+    public function test_incomplete_indexes_check_each_permission_before_returning_501(): void
     {
-        $missing = [
-            'budget-patterns' => 'BudgetPattern', 'budgets' => 'Budget', 'budgets-from-providers' => 'Budget',
-            'deliveries' => 'Delivery', 'effects' => 'Effect', 'invoices' => 'Invoice', 'vehicles' => 'Vehicle',
-        ];
-        foreach ($missing as $prefix => $class) {
-            $name = $prefix.'.index';
-            $this->getJson(route($name))->assertForbidden();
+        foreach (self::UNIMPLEMENTED_INDEXES as $name) {
+            $url = route($name);
+            $this->getJson($url)->assertForbidden();
             $this->grant($name);
-            $result = $this->get(route($name))->assertServerError();
-            $this->assertInstanceOf(\ReflectionException::class, $result->exception);
-            $this->assertStringContainsString('App\\Http\\Requests\\'.$class.'FilterRequest', $result->exception->getMessage());
+            $this->getJson($url)->assertStatus(501)
+                ->assertExactJson(['message' => __('index_not_implemented')])
+                ->assertHeaderContains('Cache-Control', 'no-store');
+            $this->get($url)->assertStatus(501)->assertInertia(fn ($page) => $page
+                ->component('Errors/NotImplemented')->where('message', __('index_not_implemented')));
         }
     }
 
-    public function test_order_filter_denies_both_indexes_even_for_super_admin(): void
+    public function test_super_admin_receives_inertia_notice_for_all_incomplete_indexes(): void
     {
         $this->superAdmin();
-        foreach (['orders.index', 'work-orders.index'] as $name) {
-            $this->assertTrue($this->actor->can($name));
-            $this->getJson(route($name))->assertForbidden();
+        $this->withSession(['locale' => 'en']);
+        foreach (self::UNIMPLEMENTED_INDEXES as $name) {
+            $this->get(route($name), [
+                'X-Inertia' => 'true',
+                'X-Inertia-Version' => (string) app(\App\Http\Middleware\HandleInertiaRequests::class)->version(request()),
+            ])->assertStatus(501)->assertHeader('X-Inertia', 'true')
+                ->assertJsonPath('component', 'Errors/NotImplemented')
+                ->assertJsonPath('props.message', 'This listing is not available yet.');
+        }
+    }
+
+    public function test_incomplete_accounting_indexes_still_require_the_module(): void
+    {
+        $this->grant('effects.index', 'invoices.index');
+        $this->withSession(['companyModules' => []]);
+        foreach (['effects.index', 'invoices.index'] as $name) {
+            $this->get(route($name))->assertRedirect(route('dashboard.index'))->assertSessionHas('alert');
         }
     }
 }

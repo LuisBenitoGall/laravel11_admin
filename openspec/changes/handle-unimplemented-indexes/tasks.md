@@ -1,0 +1,4 @@
+- [x] 1.1 Verificar dependencias y validar decisiones.
+- [x] 1.2 Probar permisos y respuestas controladas en los nueve índices.
+- [x] 1.3 Implementar la respuesta temporal sin alterar las acciones originales.
+- [x] 1.4 Verificar regresión, inventario, compilación y documentar bloqueos.

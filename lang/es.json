@@ -1,4 +1,5 @@
 {
+    "index_not_implemented": "Este listado todavía no está disponible.",
     "google_sync_incomplete": "Sincronización incompleta. Algunos eventos no se han sincronizado. Se conserva la fecha de la última sincronización completa.",
     "acceso_ip": "Acceso por IP",
     "accion": "Acción",
