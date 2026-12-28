@@ -1,0 +1,4 @@
+- [x] 1.1 Contrastar el registro anterior y validar el alcance.
+- [x] 1.2 Probar edición y traslado de categorías, edición de producto y estado del patrón.
+- [x] 1.3 Verificar enlaces válidos, inválidos y caducados y el evento correspondiente.
+- [x] 1.4 Comparar registros de rutas y ejecutar la regresión aislada.

@@ -288,6 +288,73 @@ class ProductCatalogTest extends TestCase
         $this->assertNotSoftDeleted($parent);
     }
 
+    public function test_category_edit_and_move_recalculate_only_the_local_branch(): void
+    {
+        $branch = $this->category($this->active);
+        $foreign = $this->category($this->other);
+        $root = Category::create([
+            'company_id' => $this->active->id, 'module' => 'companies', 'name' => 'Grupo',
+            'slug' => 'grupo', 'path' => 'grupo', 'depth' => 0, 'position' => 1, 'status' => 1,
+        ]);
+        $leaf = fn (Category $parent) => Category::create([
+            'company_id' => $parent->company_id, 'module' => 'companies', 'name' => 'Hoja',
+            'slug' => 'hoja', 'path' => 'sector/hoja', 'depth' => 1, 'position' => 1,
+            'parent_id' => $parent->id, 'status' => 1,
+        ]);
+        $child = $leaf($branch);
+        $otherChild = $leaf($foreign);
+        $before = $otherChild->refresh()->getAttributes();
+        $edit = route('categories.edit', ['sectors', $branch]);
+        $move = route('categories.move', ['sectors', $branch]);
+        $payload = ['parent_id' => $root->id, 'position' => 3];
+
+        $this->getJson($edit)->assertForbidden();
+        $this->patchJson($move, $payload)->assertForbidden();
+        $this->assertNull($branch->refresh()->parent_id);
+        $this->grant('categories.sectors.update');
+        $this->get($edit)->assertOk()->assertInertia(fn ($page) => $page
+            ->component('Admin/Category/Upsert')->where('mode', 'edit')
+            ->where('environment', 'sectors')->where('category.id', $branch->id));
+        $this->patchJson($move, $payload)->assertNoContent();
+
+        $this->assertDatabaseHas('categories', $payload + [
+            'id' => $branch->id, 'path' => 'grupo/sector', 'depth' => 1,
+        ]);
+        $this->assertDatabaseHas('categories', [
+            'id' => $child->id, 'parent_id' => $branch->id, 'path' => 'grupo/sector/hoja', 'depth' => 2,
+        ]);
+        $this->assertSame($before, $otherChild->refresh()->getAttributes());
+        $this->assertNull($foreign->refresh()->parent_id);
+    }
+
+    public function test_product_edit_reflects_only_active_local_patterns_after_each_status_change(): void
+    {
+        $product = $this->product($this->active);
+        $local = $this->pattern($this->active);
+        $foreign = $this->pattern($this->other);
+        $before = $foreign->refresh()->getAttributes();
+        $edit = route('products.edit', $product);
+        $status = route('product-patterns.status');
+        $payload = ['id' => $local->id, 'company_id' => $this->other->id];
+
+        $this->getJson($edit)->assertForbidden();
+        $this->grant('products.edit');
+        $this->postJson($status, $payload)->assertForbidden();
+        $this->assertTrue($local->refresh()->status);
+        $this->grant('product-patterns.edit');
+
+        foreach ([false, true] as $enabled) {
+            $this->postJson($status, $payload)->assertOk()
+                ->assertJsonPath('success', true)->assertJsonPath('new_status', $enabled);
+            $this->assertSame($enabled, $local->refresh()->status);
+            $this->get($edit)->assertOk()->assertInertia(fn ($page) => $page
+                ->component('Admin/Product/Edit')->where('product.id', $product->id)
+                ->where('product.company_id', $this->active->id)
+                ->where('patterns', $enabled ? [$local->id => $local->name] : []));
+            $this->assertSame($before, $foreign->refresh()->getAttributes());
+        }
+    }
+
     public function test_category_move_rejects_cycles_and_foreign_parents(): void
     {
         $this->superAdmin();
