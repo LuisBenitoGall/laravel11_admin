@@ -1,0 +1,75 @@
+area	metodos	uri	nombre	accion	impedimento
+13	DELETE	admin/accounting-account-types/{type}	accounting-account-types.destroy	App\Http\Controllers\Admin\AccountingAccountTypeController@destroy	método ausente o no público
+13	DELETE	admin/accounting-accounts-usages/{usage}	accounting-accounts-usages.destroy	App\Http\Controllers\Admin\AccountingAccountUsageController@unlinkUsage	método ausente o no público
+13	GET|HEAD	admin/accounting-concepts	accounting-concepts.index	App\Http\Controllers\Admin\AccountingConceptController@index	método ausente o no público
+13	GET|HEAD	admin/accounting-options	accounting-options.index	App\Http\Controllers\Admin\AccountingOptionController@index	método ausente o no público
+17	GET|HEAD	admin/agencies	agencies.index	App\Http\Controllers\Admin\AgencyController@index	método ausente o no público
+17	GET|HEAD	admin/amortizations	amortizations.index	App\Http\Controllers\Admin\AmortizationController@index	método ausente o no público
+17	GET|HEAD	admin/attributes	attributes.index	App\Http\Controllers\Admin\AttributeController@index	método ausente o no público
+17	GET|HEAD	admin/batch-patterns	batch-patterns.index	App\Http\Controllers\Admin\BatchPatternController@index	método ausente o no público
+17	GET|HEAD	admin/briefings	briefings.index	App\Http\Controllers\Admin\BriefingController@index	método ausente o no público
+17	GET|HEAD	admin/briefing-items	briefing-items.index	App\Http\Controllers\Admin\BriefingItemController@index	método ausente o no público
+17	GET|HEAD	admin/briefing-templates	briefing-templates.index	App\Http\Controllers\Admin\BriefingTemplateController@index	método ausente o no público
+17	GET|HEAD	admin/briefing-templates-items	briefing-templates-items.index	App\Http\Controllers\Admin\BriefingTemplateItemController@index	método ausente o no público
+17	GET|HEAD	admin/budget-forms	budget-forms.index	App\Http\Controllers\Admin\BudgetFormController@index	método ausente o no público
+15	GET|HEAD	admin/budget-patterns	budget-patterns.index	App\Http\Controllers\Admin\BudgetPatternController@index	listado 501
+17	GET|HEAD	admin/budget-settings	budget-settings.index	App\Http\Controllers\Admin\BudgetSettingController@index	método ausente o no público
+15	GET|HEAD	admin/budgets	budgets.index	App\Http\Controllers\Admin\BudgetController@index	listado 501
+15	GET|HEAD	admin/budgets-from-providers	budgets-from-providers.index	App\Http\Controllers\Admin\BudgetController@index	listado 501
+17	GET|HEAD	admin/concourse-patterns	concourse-patterns.index	App\Http\Controllers\Admin\ConcoursePatternController@index	método ausente o no público
+17	GET|HEAD	admin/contracts	contracts.index	App\Http\Controllers\Admin\ContractController@index	método ausente o no público
+06	GET|HEAD	admin/crm-accounts/search	search	App\Http\Controllers\Admin\CrmAccountController@search	método ausente o no público
+06	GET|HEAD	admin/customers/import	customers.import	App\Http\Controllers\Admin\CustomerProviderController@import	método ausente o no público
+06	GET|HEAD	admin/customers/{customer}	customers.show	App\Http\Controllers\Admin\CustomerProviderController@showCustomer	método ausente o no público
+06	PUT	admin/customers/{relation}	customers.update	App\Http\Controllers\Admin\CustomerProviderController@update	método ausente o no público
+15	GET|HEAD	admin/deliveries	deliveries.index	App\Http\Controllers\Admin\DeliveryController@index	listado 501
+17	GET|HEAD	admin/delivery-patterns	delivery-patterns.index	App\Http\Controllers\Admin\DeliveryPatternController@index	método ausente o no público
+15	GET|HEAD	admin/effects	effects.index	App\Http\Controllers\Admin\EffectController@index	listado 501
+17	GET|HEAD	admin/employees	employees.index	App\Http\Controllers\Admin\EmployeeController@index	método ausente o no público
+17	GET|HEAD	admin/expenses	expenses.index	App\Http\Controllers\Admin\ExpenseController@index	método ausente o no público
+17	GET|HEAD	admin/groups	groups.index	App\Http\Controllers\Admin\GroupController@index	método ausente o no público
+17	GET|HEAD	admin/incidence-patterns	incidence-patterns.index	App\Http\Controllers\Admin\IncidencePatternController@index	método ausente o no público
+17	GET|HEAD	admin/incidences	incidences.index	App\Http\Controllers\Admin\IncidenceController@index	método ausente o no público
+17	GET|HEAD	admin/inventory	inventory.index	App\Http\Controllers\Admin\InventoryController@index	método ausente o no público
+17	GET|HEAD	admin/invoice-patterns	invoice-patterns.index	App\Http\Controllers\Admin\InvoicePatternController@index	método ausente o no público
+17	GET|HEAD	admin/invoice-queries	invoice-queries.index	App\Http\Controllers\Admin\InvoiceQueryController@index	método ausente o no público
+17	GET|HEAD	admin/invoice-settings	invoice-settings.index	App\Http\Controllers\Admin\InvoiceSettingController@index	método ausente o no público
+15	GET|HEAD	admin/invoices	invoices.index	App\Http\Controllers\Admin\InvoiceController@index	listado 501
+08	GET|HEAD	admin/marketing	marketing.index	App\Http\Controllers\Admin\MarketingController@index	clase ausente
+17	GET|HEAD	admin/order-patterns	order-patterns.index	App\Http\Controllers\Admin\OrderPatternController@index	método ausente o no público
+17	GET|HEAD	admin/order-settings	order-settings.index	App\Http\Controllers\Admin\OrderSettingController@index	método ausente o no público
+15	GET|HEAD	admin/orders	orders.index	App\Http\Controllers\Admin\OrderController@index	listado 501
+13	GET|HEAD	admin/payment-methods	payment-methods.index	App\Http\Controllers\Admin\PaymentMethodController@index	método ausente o no público
+04	GET|HEAD	admin/permissions/{permission}/edit	permissions.edit	App\Http\Controllers\Admin\PermissionController@edit	método ausente o no público
+05	GET|HEAD	admin/phones/{phone}/edit	phones.edit	App\Http\Controllers\Admin\PhoneController@edit	método ausente o no público
+17	GET|HEAD	admin/planning	planning.index	App\Http\Controllers\Admin\PlanningController@index	método ausente o no público
+17	GET|HEAD	admin/procedure-patterns	procedure-patterns.index	App\Http\Controllers\Admin\ProcedurePatternController@index	método ausente o no público
+17	GET|HEAD	admin/procedures	procedures.index	App\Http\Controllers\Admin\ProcedureController@index	método ausente o no público
+11	GET|HEAD	admin/product-docs	product-docs.index	App\Http\Controllers\Admin\ProductDocController@index	método ausente o no público
+17	GET|HEAD	admin/project-patterns	project-patterns.index	App\Http\Controllers\Admin\ProjectPatternController@index	método ausente o no público
+17	GET|HEAD	admin/projects	projects.index	App\Http\Controllers\Admin\ProjectController@index	método ausente o no público
+17	GET|HEAD	admin/protocols	protocols.index	App\Http\Controllers\Admin\ProtocolController@index	método ausente o no público
+06	GET|HEAD	admin/providers/import	providers.import	App\Http\Controllers\Admin\CustomerProviderController@import	método ausente o no público
+06	GET|HEAD	admin/providers/{provider}	providers.showProvider	App\Http\Controllers\Admin\CustomerProviderController@show	método ausente o no público
+06	PUT	admin/providers/{relation}	providers.update	App\Http\Controllers\Admin\CustomerProviderController@update	método ausente o no público
+17	GET|HEAD	admin/purchase-patterns	purchase-patterns.index	App\Http\Controllers\Admin\PurchasePatternController@index	método ausente o no público
+17	GET|HEAD	admin/purchase-products	purchase-products.index	App\Http\Controllers\Admin\PurchaseProductController@index	método ausente o no público
+17	GET|HEAD	admin/receiving	receiving.index	App\Http\Controllers\Admin\ReceivingController@index	método ausente o no público
+17	GET|HEAD	admin/remittance-patterns	remittance-patterns.index	App\Http\Controllers\Admin\RemittancePatternController@index	método ausente o no público
+17	GET|HEAD	admin/remittances	remittances.index	App\Http\Controllers\Admin\RemittanceController@index	método ausente o no público
+17	GET|HEAD	admin/sat	sat.index	App\Http\Controllers\Admin\SatController@index	método ausente o no público
+17	GET|HEAD	admin/sat-patterns	sat-patterns.index	App\Http\Controllers\Admin\SatPatternController@index	método ausente o no público
+10	GET|HEAD	admin/schedule-event-types	schedule-event-types.index	App\Http\Controllers\Admin\ScheduleEventTypeController@index	método ausente o no público
+17	GET|HEAD	admin/seats	seats.index	App\Http\Controllers\Admin\SeatController@index	método ausente o no público
+17	GET|HEAD	admin/shipment-patterns	shipment-patterns.index	App\Http\Controllers\Admin\ShipmentPatternController@index	método ausente o no público
+17	GET|HEAD	admin/shipments	shipments.index	App\Http\Controllers\Admin\ShipmentController@index	método ausente o no público
+17	GET|HEAD	admin/staff-pick	staff-pick.index	App\Http\Controllers\Admin\StaffPickController@index	método ausente o no público
+17	GET|HEAD	admin/stocks	stocks.index	App\Http\Controllers\Admin\StockController@index	método ausente o no público
+17	GET|HEAD	admin/stores	stores.index	App\Http\Controllers\Admin\StoreController@index	método ausente o no público
+17	GET|HEAD	admin/teams	teams.index	App\Http\Controllers\Admin\TeamController@index	método ausente o no público
+05	DELETE	admin/user-companies/{user}/signature	user-companies.signature.delete	App\Http\Controllers\Admin\UserCompanyController@deleteSignature	método ausente o no público
+15	GET|HEAD	admin/vehicles	vehicles.index	App\Http\Controllers\Admin\VehicleController@index	listado 501
+17	GET|HEAD	admin/work-order-patterns	work-order-patterns.index	App\Http\Controllers\Admin\WorkOrderPatternController@index	método ausente o no público
+15	GET|HEAD	admin/work-orders	work-orders.index	App\Http\Controllers\Admin\WorkOrderController@index	listado 501
+16	GET|HEAD	admin/test1	test1.index	App\Http\Controllers\Admin\WorkplaceController@test	método ausente o no público
+03	GET|HEAD	admin/companies/select	companies.select-form	App\Http\Controllers\Admin\CompanyController@select	método ausente o no público

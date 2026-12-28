@@ -1,0 +1,489 @@
+area	metodos	uri	nombre	resultado	pruebas	peticiones	estados
+01	GET|HEAD	sanctum/csrf-cookie	sanctum.csrf-cookie	2xx	1	1	204
+14	GET|HEAD	api/admin/content/{code}		2xx	6	12	200,401,404,500
+14	GET|HEAD	api/provinces		2xx	1	2	200
+14	GET|HEAD	api/towns		2xx	1	2	200
+14	GET|HEAD	api/town/{id}		2xx	1	1	200
+09	POST	api/wp/contact-es	wp.contact-es	2xx	4	5	200,400,500
+09	POST	api/wp/contact-en	wp.contact-en	2xx	2	3	200,400
+09	POST	api/wp/newsletter-es	wp.newsletter-es	2xx	4	6	200,400
+09	POST	api/wp/newsletter-en	wp.newsletter-en	2xx	4	6	200,400,500
+09	POST	api/wp/felipao	wp.felipao	2xx	2	4	200,500
+09	POST	api/wp/newsletter-form	wp.newsletter-form	2xx	13	16	200,400,500
+02	GET|HEAD	up		2xx	1	1	200
+02	GET|HEAD	language/{language}	language	3xx	1	1	302
+02	GET|HEAD	secondary-menu		2xx	2	3	200,401
+01	GET|HEAD	csrf-cookie		2xx	1	1	204
+02	GET|HEAD	/	home	3xx	1	1	302
+01	GET|HEAD	login	login	2xx	3	3	200
+01	POST	login		3xx	9	32	302
+01	GET|HEAD	login/verify	login.verify.show	2xx	1	1	200
+01	POST	login/verify	login.verify.store	3xx	2	3	302
+13	GET|HEAD	admin/accounting-account-types	accounting-account-types.index	2xx	3	3	200,401
+13	GET|HEAD	admin/accounting-account-types/filtered-data	accounting-account-types.filtered-data	2xx	3	4	200,401
+13	GET|HEAD	admin/accounting-account-types/create	accounting-account-types.create	2xx	2	2	200,401
+13	POST	admin/accounting-account-types/store	accounting-account-types.store	3xx	4	11	302,401,403,422
+13	GET|HEAD	admin/accounting-account-types/{type}/edit	accounting-account-types.edit	2xx	3	3	200,401
+13	PUT	admin/accounting-account-types/{type}	accounting-account-types.update	3xx	3	5	302,401,403,422
+13	DELETE	admin/accounting-account-types/{type}	accounting-account-types.destroy	sin registro	0	0	-
+13	GET|HEAD	admin/accounting-account-types/{type}/select	accounting-account-types.select	2xx	2	3	200,400,401
+13	GET|HEAD	admin/accounting-accounts	accounting-accounts.index	2xx	2	2	200,401
+13	GET|HEAD	admin/accounting-accounts/create	accounting-accounts.create	2xx	2	2	200,401
+13	POST	admin/accounting-accounts/store	accounting-accounts.store	3xx	4	6	302,401,403
+13	GET|HEAD	admin/accounting-accounts/{account}/edit	accounting-accounts.edit	2xx	3	4	200,401,403
+13	PUT	admin/accounting-accounts/{account}	accounting-accounts.update	3xx	3	8	302,401,403,422
+13	DELETE	admin/accounting-accounts/{account}	accounting-accounts.destroy	3xx	3	4	302,401,403
+13	POST	admin/accounting-accounts/status	accounting-accounts.status	2xx	3	4	200,401,403,404
+13	GET|HEAD	admin/accounting-accounts/parent-options	accounting-accounts.parent-options	2xx	2	3	200,401
+13	GET|HEAD	admin/accounting-accounts/iva-accounts	accounting-accounts.iva-accounts	2xx	2	2	200,401
+13	POST	admin/accounting-accounts/store-auto-account	accounting-accounts.store-auto-account	3xx	4	8	302,401,403,422
+13	POST	admin/accounting-accounts/iva-bulk-generate	accounting-accounts.iva-bulk-generate	3xx	3	4	302,401,403
+13	DELETE	admin/accounting-accounts-usages/{usage}	accounting-accounts-usages.destroy	sin registro	0	0	-
+13	GET|HEAD	admin/accounting-concepts	accounting-concepts.index	sin registro	0	0	-
+13	GET|HEAD	admin/accounting-options	accounting-options.index	sin registro	0	0	-
+03	GET|HEAD	admin/accounts	accounts.index	2xx	3	3	200,401,403
+03	GET|HEAD	admin/accounts/filtered-data	accounts.filtered-data	2xx	2	2	200,401
+03	GET|HEAD	admin/accounts/create	accounts.create	2xx	2	2	200,401
+03	POST	admin/accounts/store	accounts.store	3xx	3	6	302,401,403,422
+03	GET|HEAD	admin/accounts/{account}/edit	accounts.edit	2xx	3	3	200,401,403
+03	PUT	admin/accounts/{account}	accounts.update	3xx	4	5	302,401,403,422
+03	DELETE	admin/accounts/{account}	accounts.destroy	3xx	4	5	302,401,403
+03	POST	admin/accounts/status	accounts.status	2xx	3	4	200,401,403,404
+17	GET|HEAD	admin/agencies	agencies.index	sin registro	0	0	-
+02	GET|HEAD	admin	dashboard.index	2xx	3	3	200,302
+17	GET|HEAD	admin/amortizations	amortizations.index	sin registro	0	0	-
+17	GET|HEAD	admin/attributes	attributes.index	sin registro	0	0	-
+13	GET|HEAD	admin/bank-accounts	bank-accounts.index	2xx	3	5	200,302,401,403
+13	GET|HEAD	admin/bank-accounts/filtered-data	bank-accounts.filtered-data	2xx	3	4	200,401,403
+13	GET|HEAD	admin/bank-accounts/create	bank-accounts.create	2xx	3	4	200,401,403
+13	POST	admin/bank-accounts/store	bank-accounts.store	3xx	3	3	302,401,403
+13	GET|HEAD	admin/bank-accounts/{account}/edit	bank-accounts.edit	2xx	3	4	200,401,403
+13	PUT	admin/bank-accounts/{account}	bank-accounts.update	3xx	4	8	302,401,403,422
+13	POST	admin/bank-accounts/status	bank-accounts.status	2xx	3	4	200,401,403,404
+13	DELETE	admin/bank-accounts/{account}	bank-accounts.destroy	3xx	3	4	302,401,403
+13	GET|HEAD	admin/banks	banks.index	2xx	2	2	200,401
+13	GET|HEAD	admin/banks/filtered-data	banks.filtered-data	2xx	2	3	200,401
+13	GET|HEAD	admin/banks/create	banks.create	2xx	2	2	200,401
+13	POST	admin/banks/store	banks.store	3xx	3	4	302,401,403,422
+13	GET|HEAD	admin/banks/{bank}/edit	banks.edit	2xx	2	2	200,401
+13	PUT	admin/banks/{bank}	banks.update	3xx	3	5	302,401,403,422
+13	POST	admin/banks/status	banks.status	2xx	3	4	200,401,403,404
+13	DELETE	admin/banks/{bank}	banks.destroy	3xx	3	3	302,401,403
+17	GET|HEAD	admin/batch-patterns	batch-patterns.index	sin registro	0	0	-
+17	GET|HEAD	admin/briefings	briefings.index	sin registro	0	0	-
+17	GET|HEAD	admin/briefing-items	briefing-items.index	sin registro	0	0	-
+17	GET|HEAD	admin/briefing-templates	briefing-templates.index	sin registro	0	0	-
+17	GET|HEAD	admin/briefing-templates-items	briefing-templates-items.index	sin registro	0	0	-
+17	GET|HEAD	admin/budget-forms	budget-forms.index	sin registro	0	0	-
+15	GET|HEAD	admin/budget-patterns	budget-patterns.index	501	3	5	401,403,501
+17	GET|HEAD	admin/budget-settings	budget-settings.index	sin registro	0	0	-
+15	GET|HEAD	admin/budgets	budgets.index	501	3	5	401,403,501
+15	GET|HEAD	admin/budgets-from-providers	budgets-from-providers.index	501	3	5	401,403,501
+16	GET|HEAD	admin/business-areas	business-areas.index	2xx	3	4	200,401,403
+16	GET|HEAD	admin/business-areas/filtered-data	business-areas.filtered-data	2xx	3	4	200,401,403
+16	GET|HEAD	admin/business-areas/create	business-areas.create	2xx	3	4	200,401,403
+16	POST	admin/business-areas/store	business-areas.store	3xx	3	3	302,401,403
+16	GET|HEAD	admin/business-areas/{business_area}/edit	business-areas.edit	2xx	3	4	200,401,403
+16	PUT	admin/business-areas/{business_area}/update	business-areas.update	3xx	3	5	302,401,403,422
+16	DELETE	admin/business-areas/{business_area}	business-areas.destroy	3xx	3	4	302,401,403
+16	POST	admin/business-areas/status	business-areas.status	2xx	3	4	200,401,403,404
+12	GET|HEAD	admin/{environment}/categories	categories.index	2xx	3	3	200,401
+12	GET|HEAD	admin/{environment}/categories/create	categories.create	2xx	2	2	200,401
+12	GET|HEAD	admin/{environment}/categories/{category}/edit	categories.edit	2xx	2	3	200,403,404
+12	POST	admin/{environment}/categories	categories.store	3xx	1	2	302,422
+12	PUT	admin/{environment}/categories/{category}	categories.update	3xx	1	1	302
+12	DELETE	admin/{environment}/categories/{category}	categories.destroy	3xx	2	2	302,404
+12	GET|HEAD	admin/{environment}/categories/tree	categories.tree	2xx	2	2	200
+12	GET|HEAD	admin/{environment}/categories/siblings	categories.siblings	2xx	2	3	200,401
+12	POST	admin/{environment}/categories/status	categories.status	2xx	2	4	200,403,404
+12	PATCH	admin/{environment}/categories/{category}/move	categories.move	2xx	2	5	204,403,404,422
+12	POST	admin/{environment}/categories/bulk	categories.bulk	2xx	2	3	204,401,403
+12	PUT	admin/{environment}/categories/{category}/translations	categories.translations.update	3xx	4	10	302,401,403,404,422
+12	POST	admin/categorizables/assign	categorizables.assign	2xx	6	10	204,401,422
+12	POST	admin/categorizables/unassign	categorizables.unassign	2xx	6	8	204,401
+12	GET|HEAD	admin/categorizables/list	categorizables.list	2xx	5	6	200,401
+03	GET|HEAD	admin/companies	companies.index	2xx	5	6	200,302,401,403
+03	GET|HEAD	admin/companies/filtered-data	companies.filtered-data	2xx	5	7	200,302
+03	GET|HEAD	admin/companies/sectors	companies.sectors	2xx	2	2	200,401
+03	GET|HEAD	admin/companies/sectors/search	companies.sectors.search	2xx	3	4	200,401,404
+03	GET|HEAD	admin/companies/create	companies.create	2xx	3	3	200,401
+03	POST	admin/companies/store	companies.store	3xx	5	9	302,401,403,422,500
+03	GET|HEAD	admin/companies/{company}/show	companies.show	2xx	2	2	200,401
+03	GET|HEAD	admin/companies/{company}/edit/{tab?}	companies.edit	2xx	2	2	200,401
+03	PUT	admin/companies/{company}	companies.update	3xx	6	18	302,403,422
+03	DELETE	admin/companies/{company}	companies.destroy	3xx	4	4	302,401,403
+03	DELETE	admin/companies/{company}/logo	companies.logo.delete	3xx	3	4	302,401,403
+03	POST	admin/companies/status	companies.status	2xx	3	4	200,401,403,404
+03	GET|HEAD	admin/companies/{company}/select	companies.select-get	3xx	3	4	302,403
+03	POST	admin/companies/select	companies.select	3xx	4	6	302,403
+03	GET|HEAD	admin/company-accounts	company-accounts.index	2xx	3	5	200,401,403
+03	GET|HEAD	admin/company-accounts/filtered-data	company-accounts.filtered-data	2xx	3	4	200,401
+03	GET|HEAD	admin/company-accounts/create	company-accounts.create	2xx	2	2	200,401
+03	DELETE	admin/company-accounts/{account}	company-accounts.destroy	3xx	2	5	302,401,403
+05	GET|HEAD	admin/company-emails/{company}	company-emails.get	2xx	2	2	200,401
+05	POST	admin/company-emails	company-emails.store	3xx	2	3	302,401
+05	PUT	admin/company-emails/{companyEmail}	company-emails.update	3xx	2	2	302,401
+05	DELETE	admin/company-emails/{companyEmail}	company-emails.destroy	3xx	2	2	302,401
+05	POST	admin/company-emails/featured	company-emails.featured	3xx	2	2	302,401
+03	GET|HEAD	admin/company-modules	company-modules.index	2xx	3	4	200,401,403
+03	POST	admin/company-modules/toggle/{module_id}	company-modules.toggle	3xx	4	9	302,401,403
+05	POST	admin/company-notes/store	company-notes.store	3xx	3	3	302,401
+05	GET|HEAD	admin/company-notes/{company}/show	company-notes.show	2xx	3	5	200,401
+05	PUT	admin/company-notes/{note}/reminder	company-notes.update-reminder	2xx	3	4	200,401,403
+05	PUT	admin/company-notes/{note}	company-notes.update	2xx	3	4	200,401,403
+05	PUT	admin/company-notes/{note}/relevance	company-notes.update-relevance	2xx	3	5	200,401,403,422
+05	PUT	admin/company-notes/{note}/pin	company-notes.toggle-pin	2xx	3	5	200,401,403,422
+05	PUT	admin/company-notes/{note}/archive	company-notes.toggle-archive	2xx	3	5	200,401,403
+05	DELETE	admin/company-notes/{note}	company-notes.destroy	2xx	3	4	200,401,403
+05	GET|HEAD	admin/company-notes/owner-reminders	company-notes.owner-reminders	2xx	2	3	200,401
+12	GET|HEAD	admin/company-sectors	company-sectors.index	2xx	3	3	200,401,403
+03	GET|HEAD	admin/company-settings	company-settings.index	2xx	1	1	200
+03	PUT	admin/company-settings	company-settings.update	3xx	3	3	302,403,422
+17	GET|HEAD	admin/concourse-patterns	concourse-patterns.index	sin registro	0	0	-
+14	GET|HEAD	admin/contents	contents.index	2xx	3	4	200,302,401,403
+14	GET|HEAD	admin/contents/filtered-data	contents.filtered-data	2xx	3	6	200,302,401,403
+14	GET|HEAD	admin/contents/create	contents.create	2xx	3	3	200,401,403
+14	POST	admin/contents/store	contents.store	3xx	6	14	302,401,403,422,500
+14	GET|HEAD	admin/contents/{content}/edit	contents.edit	2xx	4	4	200,401,403
+14	PUT	admin/contents/{content}/update	contents.update	3xx	7	10	302,401,403,422,500
+14	DELETE	admin/contents/{content}	contents.destroy	3xx	4	4	302,401,403,500
+14	POST	admin/contents/status	contents.status	2xx	5	5	200,401,403,404,500
+17	GET|HEAD	admin/contracts	contracts.index	sin registro	0	0	-
+13	GET|HEAD	admin/cost-centers/{company_id?}	cost-centers.index	2xx	2	5	200,401,403
+13	GET|HEAD	admin/cost-centers/filtered-data/{company?}	cost-centers.filtered-data	2xx	2	7	200,401,403
+13	GET|HEAD	admin/cost-centers/create/{company_id?}	cost-centers.create	2xx	2	5	200,401,403
+13	POST	admin/cost-centers/store	cost-centers.store	3xx	2	2	302,401
+13	GET|HEAD	admin/cost-centers/{cost_center}/edit	cost-centers.edit	2xx	3	8	200,401,403
+13	PUT	admin/cost-centers/{cost_center}/update	cost-centers.update	3xx	4	6	302,401,403,422
+13	DELETE	admin/cost-centers/{cost_center}	cost-centers.destroy	3xx	2	5	302,401,403
+13	POST	admin/cost-centers/status	cost-centers.status	2xx	3	5	200,401,404
+14	GET|HEAD	admin/countries	countries.index	2xx	2	2	200,401
+14	GET|HEAD	admin/countries/filtered-data	countries.filtered-data	2xx	2	3	200,401
+14	GET|HEAD	admin/countries/create	countries.create	2xx	2	2	200,401
+14	POST	admin/countries	countries.store	3xx	5	9	302,401,403,422
+14	GET|HEAD	admin/countries/{country}/edit	countries.edit	2xx	3	3	200,401,403
+14	PUT	admin/countries/{country}	countries.update	3xx	4	7	302,401,403,422
+14	DELETE	admin/countries/{country}	countries.delete	3xx	3	3	302,401,403
+14	POST	admin/countries/status	countries.status	2xx	3	4	200,401,403,404
+06	GET|HEAD	admin/crm-accounts	crm-accounts.index	2xx	3	8	200,401
+06	GET|HEAD	admin/crm-accounts/filtered-data	crm-accounts.filtered-data	2xx	2	3	200,401
+06	GET|HEAD	admin/crm-accounts/search	search	sin registro	0	0	-
+06	GET|HEAD	admin/crm-accounts/create	crm-accounts.create	2xx	2	2	200,401
+06	POST	admin/crm-accounts	crm-accounts.store	3xx	2	3	302,401,422
+06	GET|HEAD	admin/crm-accounts/{account}/show	crm-accounts.show	2xx	3	5	200,401,403
+06	GET|HEAD	admin/crm-accounts/{account}/edit/{tab?}	crm-accounts.edit	2xx	6	13	200,401,403
+06	GET|HEAD	admin/crm-accounts/{account}/users/filtered-data	crm-accounts.users.filtered-data	2xx	4	6	200,401,403
+06	PUT	admin/crm-accounts/{account}	crm-accounts.update	3xx	5	10	302,401,403
+06	DELETE	admin/crm-accounts/{account}	crm-accounts.destroy	3xx	5	10	302,401,403
+06	POST	admin/crm-accounts/status	crm-accounts.status	2xx	4	6	200,401,403,404
+06	POST	admin/crm-accounts/{account}/convert	crm-accounts.convert	3xx	3	12	302,401,404,422
+07	GET|HEAD	admin/crm-contacts	crm-contacts.index	2xx	10	13	200
+07	GET|HEAD	admin/crm-contacts/filtered-data	crm-contacts.filtered-data	2xx	3	5	200
+07	GET|HEAD	admin/crm-contacts/new-contacts	crm-contacts.new	2xx	3	3	200,302,401
+07	GET|HEAD	admin/crm-contacts/import	crm-contacts.import	2xx	3	4	200,302,401,403
+07	POST	admin/crm-contacts/import	crm-contacts.import.store	3xx	15	15	302
+07	GET|HEAD	admin/crm-contacts/import/template	crm-contacts.import.template	2xx	3	4	200,401,403,404
+07	GET|HEAD	admin/crm-contacts/import/sample	crm-contacts.import.sample	2xx	3	3	200,401,403
+07	DELETE	admin/crm-contacts/{contact}	crm-contacts.destroy	2xx	6	6	200,303,404
+07	GET|HEAD	admin/crm-opportunities	crm-opportunities.index	2xx	1	1	200
+07	GET|HEAD	admin/crm-opportunities/filtered-data	crm-opportunities.filtered-data	2xx	1	4	200
+07	GET|HEAD	admin/crm-opportunities/create	crm-opportunities.create	2xx	1	1	200
+07	POST	admin/crm-opportunities	crm-opportunities.store	3xx	3	6	302,422
+07	GET|HEAD	admin/crm-opportunities/{opportunity}/show	crm-opportunities.show	2xx	1	4	200,403
+07	GET|HEAD	admin/crm-opportunities/{opportunity}/edit/{tab?}	crm-opportunities.edit	2xx	1	1	200
+07	PUT	admin/crm-opportunities/{opportunity}	crm-opportunities.update	3xx	2	4	302,403,422
+07	DELETE	admin/crm-opportunities/{opportunity}	crm-opportunities.destroy	3xx	1	2	302,403
+13	GET|HEAD	admin/currencies	currencies.index	2xx	2	2	200,401
+13	GET|HEAD	admin/currencies/filtered-data	currencies.filtered-data	2xx	2	3	200,401
+13	GET|HEAD	admin/currencies/create	currencies.create	2xx	2	2	200,401
+13	POST	admin/currencies	currencies.store	3xx	3	4	302,401,403,422
+13	GET|HEAD	admin/currencies/{currency}/edit	currencies.edit	2xx	2	2	200,401
+13	PUT	admin/currencies/{currency}/update	currencies.update	3xx	3	5	302,401,403,422
+13	DELETE	admin/currencies/{currency}	currencies.destroy	3xx	3	3	302,401,403
+13	POST	admin/currencies/status	currencies.status	2xx	4	6	200,401,403,404
+06	GET|HEAD	admin/customers	customers.index	2xx	3	3	200,401,403
+06	GET|HEAD	admin/customers/filtered-data	customers.filtered-data	2xx	1	3	200
+06	GET|HEAD	admin/customers/create	customers.create	2xx	3	3	200,401,403
+06	GET|HEAD	admin/customers/import	customers.import	sin registro	0	0	-
+06	POST	admin/customers	customers.store	3xx	1	1	302
+06	POST	admin/customer-provider/store-by-list	customer-provider.store-by-list	3xx	2	6	302
+06	GET|HEAD	admin/customers/{customer}	customers.show	sin registro	0	0	-
+06	GET|HEAD	admin/customers/{customer}/edit/{tab?}	customers.edit	2xx	1	3	200,404
+06	PUT	admin/customers/{relation}	customers.update	sin registro	0	0	-
+06	DELETE	admin/customers/{relation}	customers.destroy	3xx	2	3	302,403
+06	POST	admin/customers/status	customers.status	2xx	1	1	200
+11	GET|HEAD	admin/documents	documents.index	2xx	3	4	200,403
+11	POST	admin/documents	documents.store	2xx	5	6	201,302,403,422
+11	GET|HEAD	admin/documents/{document}/download	documents.download	2xx	4	5	200,403,404
+11	GET|HEAD	admin/documents/{document}/preview	documents.preview	2xx	4	6	200,302,403,404
+11	GET|HEAD	admin/documents/{document}/thumb	documents.thumb	2xx	4	5	200,403,404
+11	PATCH	admin/documents/{document}/image-tools	documents.image-tools	2xx	3	5	200,403,422
+11	GET|HEAD	admin/documents/{document}	documents.show	2xx	3	5	200,403
+11	PATCH	admin/documents/{document}	documents.update	2xx	4	5	200,403,422
+11	DELETE	admin/documents/{document}	documents.destroy	2xx	4	4	200,403
+15	GET|HEAD	admin/deliveries	deliveries.index	501	3	5	401,403,501
+17	GET|HEAD	admin/delivery-patterns	delivery-patterns.index	sin registro	0	0	-
+15	GET|HEAD	admin/effects	effects.index	501	4	6	302,401,403,501
+17	GET|HEAD	admin/employees	employees.index	sin registro	0	0	-
+02	GET|HEAD	admin/forbidden	error.403	2xx	2	2	200,401
+17	GET|HEAD	admin/expenses	expenses.index	sin registro	0	0	-
+04	GET|HEAD	admin/functionalities	functionalities.index	2xx	3	4	200,302,401,403
+04	GET|HEAD	admin/functionalities/filtered-data	functionalities.filtered-data	2xx	2	2	200,401
+04	POST	admin/functionalities/store	functionalities.store	3xx	3	5	302,401,403,422
+04	GET|HEAD	admin/functionalities/{functionality}/edit	functionalities.edit	2xx	2	2	200,401
+04	PUT	admin/functionalities/{functionality}/update	functionalities.update	3xx	2	2	302,401
+04	DELETE	admin/functionalities/{functionality}	functionalities.destroy	3xx	2	2	302,401
+10	GET|HEAD	admin/integrations/google/status	admin.integrations.google.status	2xx	1	2	200
+10	GET|HEAD	admin/integrations/google/connect	admin.integrations.google.connect	3xx	2	2	302
+10	GET|HEAD	admin/integrations/google/callback	admin.integrations.google.callback	3xx	2	2	302,403
+10	POST	admin/integrations/google/disconnect	admin.integrations.google.disconnect	2xx	1	2	200
+10	POST	admin/integrations/google/sync	admin.integrations.google.sync	2xx	5	5	200,403,409
+17	GET|HEAD	admin/groups	groups.index	sin registro	0	0	-
+17	GET|HEAD	admin/incidence-patterns	incidence-patterns.index	sin registro	0	0	-
+17	GET|HEAD	admin/incidences	incidences.index	sin registro	0	0	-
+17	GET|HEAD	admin/inventory	inventory.index	sin registro	0	0	-
+17	GET|HEAD	admin/invoice-patterns	invoice-patterns.index	sin registro	0	0	-
+17	GET|HEAD	admin/invoice-queries	invoice-queries.index	sin registro	0	0	-
+17	GET|HEAD	admin/invoice-settings	invoice-settings.index	sin registro	0	0	-
+15	GET|HEAD	admin/invoices	invoices.index	501	4	6	302,401,403,501
+13	GET|HEAD	admin/iva-types	iva-types.index	2xx	2	2	200,401
+13	GET|HEAD	admin/iva-types/filtered-data	iva-types.filtered-data	2xx	2	3	200,401
+13	GET|HEAD	admin/iva-types/create	iva-types.create	2xx	2	2	200,401
+13	POST	admin/iva-types/store	iva-types.store	3xx	4	7	302,401,403,422
+13	GET|HEAD	admin/iva-types/{type}/edit	iva-types.edit	2xx	2	2	200,401
+13	PUT	admin/iva-types/{type}/update	iva-types.update	3xx	4	8	302,401,403,422
+13	DELETE	admin/iva-types/{type}	iva-types.destroy	3xx	3	3	302,401,403
+13	POST	admin/iva-types/status	iva-types.status	2xx	3	4	200,401,403,404
+07	GET|HEAD	admin/crm-leads	crm-leads.index	2xx	4	5	200,403
+07	GET|HEAD	admin/crm-leads/filtered-data	crm-leads.filtered-data	2xx	2	3	200
+08	GET|HEAD	admin/marketing	marketing.index	sin registro	0	0	-
+08	GET|HEAD	admin/marketing-campaigns	marketing-campaigns.index	2xx	1	1	200
+08	GET|HEAD	admin/marketing-campaigns/create	marketing-campaigns.create	2xx	1	1	200
+08	POST	admin/marketing-campaigns/store	marketing-campaigns.store	3xx	6	8	302,403,422
+08	GET|HEAD	admin/marketing-campaigns/{campaign}/show	marketing-campaigns.show	2xx	3	8	200,401,403,404
+08	GET|HEAD	admin/marketing-campaigns/{campaign}/edit/{tab?}	marketing-campaigns.edit	2xx	3	4	200,403
+08	PUT	admin/marketing-campaigns/{campaign}	marketing-campaigns.update	3xx	2	3	302,403,422
+08	DELETE	admin/marketing-campaigns/{campaign}	marketing-campaigns.destroy	3xx	2	3	302,403
+08	POST	admin/marketing-campaigns/status	marketing-campaigns.status	2xx	1	2	200,404
+08	GET|HEAD	admin/marketing-campaigns/{campaign}/lists/filtered-data	marketing-campaigns.lists.filtered-data	2xx	1	3	200
+08	GET|HEAD	admin/marketing-campaigns/{campaign}/lists/search	marketing-campaigns.lists.search	2xx	1	2	200
+08	POST	admin/marketing-campaigns/{campaign}/lists/{list}/attach	marketing-campaigns.lists.attach	2xx	2	5	200,403,422
+08	DELETE	admin/marketing-campaigns/{campaign}/lists/{list}	marketing-campaigns.lists.detach	2xx	1	1	200
+08	GET|HEAD	admin/marketing-lists	marketing-lists.index	2xx	5	5	200
+08	GET|HEAD	admin/marketing-lists/create	marketing-lists.create	2xx	3	3	200,401,403
+08	POST	admin/marketing-lists/store	marketing-lists.store	3xx	1	1	302
+08	POST	admin/marketing-lists/from-contacts	marketing-lists.store-from-contacts	3xx	1	2	302
+08	GET|HEAD	admin/marketing-lists/{list}/show	marketing-lists.show	2xx	1	2	200,403
+08	GET|HEAD	admin/marketing-lists/{list}/edit/{tab?}	marketing-lists.edit	2xx	2	2	200
+08	PUT	admin/marketing-lists/{list}	marketing-lists.update	3xx	1	1	302
+08	DELETE	admin/marketing-lists/{list}	marketing-lists.destroy	3xx	2	2	302,403
+08	POST	admin/marketing-lists/status	marketing-lists.status	2xx	1	1	200
+08	GET|HEAD	admin/marketing-lists/{list}/members/filtered-data	marketing-lists.members.filtered-data	2xx	2	2	200,403
+08	POST	admin/marketing-lists/{list}/export-brevo	marketing-lists.export-brevo	3xx	3	4	302,403
+08	GET|HEAD	admin/marketing-list-users/{list}/search	marketing-list-users.search	2xx	1	1	200
+08	POST	admin/marketing-lists-users	marketing-list-users.store	2xx	2	4	200,422
+08	DELETE	admin/marketing-list-users/{marketing_list_user_id}	marketing-list-users.destroy	3xx	2	2	302,404
+08	POST	admin/marketing-list-users/{list}/clone	marketing-list-users.clone	3xx	1	1	302
+08	POST	admin/marketing-list-users/{list}/from-contacts	marketing-list-users.store-from-contacts	3xx	5	12	302,401,403,422
+04	GET|HEAD	admin/modules	modules.index	2xx	3	4	200,302,401,403
+04	GET|HEAD	admin/modules/filtered-data	modules.filtered-data	2xx	2	2	200,401
+04	GET|HEAD	admin/modules/create	modules.create	2xx	2	2	200,401
+04	POST	admin/modules/store	modules.store	3xx	3	4	302,401,403,422
+04	GET|HEAD	admin/modules/{module}/edit/{tab?}	modules.edit	2xx	2	2	200,401
+04	PUT	admin/modules/{module}/update	modules.update	3xx	3	4	302,401,403,422
+04	DELETE	admin/modules/{module}	modules.destroy	3xx	3	3	302,401,403
+04	POST	admin/modules/status	modules.status	2xx	3	4	200,401,403,404
+17	GET|HEAD	admin/order-patterns	order-patterns.index	sin registro	0	0	-
+17	GET|HEAD	admin/order-settings	order-settings.index	sin registro	0	0	-
+15	GET|HEAD	admin/orders	orders.index	501	3	5	401,403,501
+13	GET|HEAD	admin/payment-methods	payment-methods.index	sin registro	0	0	-
+04	GET|HEAD	admin/permissions	permissions.index	2xx	3	4	200,302,401,403
+04	GET|HEAD	admin/permissions/filtered-data	permissions.filtered-data	2xx	3	3	200,403
+04	GET|HEAD	admin/permissions/create	permissions.create	2xx	2	2	200,401
+04	POST	admin/permissions/store	permissions.store	3xx	3	5	302,401,403,422
+04	GET|HEAD	admin/permissions/{permission}/edit	permissions.edit	sin registro	0	0	-
+04	DELETE	admin/permissions/{permission}	permissions.destroy	3xx	2	2	302,401
+05	GET|HEAD	admin/phones/{id}/get/{model}	phones.get	2xx	3	5	200,401
+05	POST	admin/phones/store	phones.store	3xx	3	8	302,401
+05	GET|HEAD	admin/phones/{phone}/edit	phones.edit	sin registro	0	0	-
+05	PUT	admin/phones/{phone}	phones.update	3xx	2	3	302,401
+05	DELETE	admin/phones/{phone}	phones.destroy	3xx	3	4	302,401
+05	POST	admin/phones/primary	phones.primary	2xx	2	5	200,401,404
+05	POST	admin/phones/verify	phones.verify	2xx	2	5	200,401
+17	GET|HEAD	admin/planning	planning.index	sin registro	0	0	-
+17	GET|HEAD	admin/procedure-patterns	procedure-patterns.index	sin registro	0	0	-
+17	GET|HEAD	admin/procedures	procedures.index	sin registro	0	0	-
+12	GET|HEAD	admin/product-categories	product-categories.index	2xx	2	3	200,401,403
+11	GET|HEAD	admin/product-docs	product-docs.index	sin registro	0	0	-
+11	GET|HEAD	admin/product-docs/{product}/show	product-docs.show	2xx	2	9	200,304,401,403,404
+12	GET|HEAD	admin/product-patterns	product-patterns.index	2xx	3	3	200,401,403
+12	GET|HEAD	admin/product-patterns/filtered-data	product-patterns.filtered-data	2xx	2	4	200
+12	GET|HEAD	admin/product-patterns/create	product-patterns.create	2xx	3	3	200,401,403
+12	POST	admin/product-patterns/store	product-patterns.store	3xx	2	3	302,422
+12	GET|HEAD	admin/product-patterns/{pattern}/edit	product-patterns.edit	2xx	3	4	200,401,403
+12	PUT	admin/product-patterns/{pattern}	product-patterns.update	3xx	1	1	302
+12	DELETE	admin/product-patterns/{pattern}	product-patterns.destroy	3xx	1	2	302,403
+12	POST	admin/product-patterns/status	product-patterns.status	2xx	2	4	200,403,404
+12	GET|HEAD	admin/products	products.index	3xx	1	1	302
+12	GET|HEAD	admin/products/filtered-data	products.filtered-data	2xx	2	3	200,403
+12	GET|HEAD	admin/products/create	products.create	2xx	3	4	200,302,401,403
+12	POST	admin/products/store	products.store	3xx	1	1	302
+12	GET|HEAD	admin/products/{product}/show	products.show	2xx	2	4	200,403,404
+12	GET|HEAD	admin/products/{product}/edit	products.edit	2xx	2	4	200,403,404
+12	PUT	admin/products/{product}	products.update	3xx	2	5	302,403,404,422
+12	DELETE	admin/products/{product}	products.destroy	3xx	2	2	302,404
+12	POST	admin/products/status	products.status	2xx	1	2	200,404
+12	GET|HEAD	admin/project-categories	project-categories.index	2xx	2	3	200,401,403
+17	GET|HEAD	admin/project-patterns	project-patterns.index	sin registro	0	0	-
+17	GET|HEAD	admin/projects	projects.index	sin registro	0	0	-
+17	GET|HEAD	admin/protocols	protocols.index	sin registro	0	0	-
+06	GET|HEAD	admin/providers	providers.index	2xx	3	3	200,401,403
+06	GET|HEAD	admin/providers/filtered-data	providers.filtered-data	2xx	1	3	200
+06	GET|HEAD	admin/providers/create	providers.create	2xx	3	3	200,401,403
+06	GET|HEAD	admin/providers/import	providers.import	sin registro	0	0	-
+06	POST	admin/providers	providers.store	3xx	2	2	302
+06	GET|HEAD	admin/providers/{provider}	providers.showProvider	sin registro	0	0	-
+06	GET|HEAD	admin/providers/{provider}/edit/{tab?}	providers.edit	2xx	1	3	200,404
+06	PUT	admin/providers/{relation}	providers.update	sin registro	0	0	-
+06	DELETE	admin/providers/{relation}	providers.destroy	3xx	2	3	302,403
+06	POST	admin/providers/status	providers.status	2xx	1	1	200
+14	GET|HEAD	admin/provinces/{country}	provinces.index	2xx	3	4	200,401
+14	GET|HEAD	admin/provinces/filtered-data/{country}	provinces.filtered-data	2xx	3	5	200,401
+14	GET|HEAD	admin/provinces/{country}/create	provinces.create	2xx	2	2	200,401
+14	POST	admin/provinces	provinces.store	3xx	6	13	302,401,403,422
+14	GET|HEAD	admin/provinces/{province}/edit	provinces.edit	2xx	3	3	200,401,403
+14	PUT	admin/provinces/{province}	provinces.update	3xx	5	9	302,401,403,422
+14	DELETE	admin/provinces/{province}	provinces.destroy	3xx	3	3	302,401,403
+14	POST	admin/provinces/status	provinces.status	2xx	3	4	200,401,403,404
+17	GET|HEAD	admin/purchase-patterns	purchase-patterns.index	sin registro	0	0	-
+17	GET|HEAD	admin/purchase-products	purchase-products.index	sin registro	0	0	-
+17	GET|HEAD	admin/receiving	receiving.index	sin registro	0	0	-
+17	GET|HEAD	admin/remittance-patterns	remittance-patterns.index	sin registro	0	0	-
+17	GET|HEAD	admin/remittances	remittances.index	sin registro	0	0	-
+04	GET|HEAD	admin/roles	roles.index	2xx	3	4	200,302,401,403
+04	GET|HEAD	admin/roles/filtered-data	roles.filtered-data	2xx	7	11	200,403
+04	GET|HEAD	admin/roles/create	roles.create	2xx	3	3	200,401
+04	POST	admin/roles	roles.store	3xx	5	6	302,401,403,422
+04	GET|HEAD	admin/roles/{role}/edit	roles.edit	2xx	5	9	200,401,403
+04	PUT	admin/roles/{role}/update	roles.update	3xx	5	9	302,401,403
+04	DELETE	admin/roles/{role}	roles.destroy	3xx	5	8	302,401,403
+04	POST	admin/roles/{role}/set-permission	roles.set-permission	3xx	8	13	302,403
+04	POST	admin/roles/{role}/set-multiple-permissions	roles.set-multiple-permissions	2xx	5	9	200,401,403,422
+17	GET|HEAD	admin/sat	sat.index	sin registro	0	0	-
+17	GET|HEAD	admin/sat-patterns	sat-patterns.index	sin registro	0	0	-
+10	GET|HEAD	admin/schedule-event-types	schedule-event-types.index	sin registro	0	0	-
+10	GET|HEAD	admin/schedules	schedules.index	2xx	1	1	200
+10	POST	admin/schedules	schedules.store	3xx	1	1	302
+10	PUT	admin/schedules/{schedule}	schedules.update	3xx	1	1	302
+10	DELETE	admin/schedules/{schedule}	schedules.destroy	3xx	1	2	302,403
+10	PUT	admin/schedules/{schedule}/authorized-users	schedules.authorized-users.update	3xx	2	7	302,403,422
+10	GET|HEAD	admin/schedule-events	schedule-events.index	2xx	1	2	200
+10	POST	admin/schedules/{schedule}/events	schedule-events.store	2xx	5	6	200,403,422
+10	PUT	admin/schedule-events/{event}	schedule-events.update	2xx	3	4	200,403,422
+10	DELETE	admin/schedule-events/{event}	schedule-events.destroy	2xx	5	6	200,403
+17	GET|HEAD	admin/seats	seats.index	sin registro	0	0	-
+17	GET|HEAD	admin/shipment-patterns	shipment-patterns.index	sin registro	0	0	-
+17	GET|HEAD	admin/shipments	shipments.index	sin registro	0	0	-
+07	GET|HEAD	admin/logistics/intake-identity	logistics.intake-identity	2xx	1	1	200
+07	POST	admin/logistics/intake-identity/search	logistics.intake-identity.search	2xx	1	1	200
+07	POST	admin/logistics/intake-identity/ensure	logistics.intake-identity.ensure	3xx	3	4	302
+07	POST	admin/logistics/intake-identity/store	logistics.intake-identity.store	3xx	2	2	302
+17	GET|HEAD	admin/staff-pick	staff-pick.index	sin registro	0	0	-
+12	GET|HEAD	admin/stock-movements	stock-movements.index	2xx	4	17	200,302,401,403
+12	GET|HEAD	admin/stock-movements/filtered-data	stock-movements.filtered-data	2xx	4	20	200,401,403
+12	GET|HEAD	admin/stock-movements/create	stock-movements.create	2xx	3	3	200,401,403
+12	POST	admin/stock-movements/store	stock-movements.store	3xx	6	14	302,401,403,422
+12	GET|HEAD	admin/stock-movements/{movement}/edit	stock-movements.edit	2xx	3	5	200,401,403
+12	PUT	admin/stock-movements/{movement}/update	stock-movements.update	3xx	5	7	302,401,403,422
+12	DELETE	admin/stock-movements/{movement}	stock-movements.destroy	3xx	4	5	302,401,403
+12	POST	admin/stock-movements/status	stock-movements.status	2xx	3	4	200,401,403,404
+17	GET|HEAD	admin/stocks	stocks.index	sin registro	0	0	-
+17	GET|HEAD	admin/stores	stores.index	sin registro	0	0	-
+17	GET|HEAD	admin/teams	teams.index	sin registro	0	0	-
+14	GET|HEAD	admin/towns/{province}	towns.index	2xx	3	4	200,401
+14	GET|HEAD	admin/towns/filtered-data/{province}	towns.filtered-data	2xx	3	5	200,401
+14	GET|HEAD	admin/towns/{province}/create	towns.create	2xx	2	2	200,401
+14	POST	admin/towns	towns.store	3xx	6	13	302,401,403,422
+14	GET|HEAD	admin/towns/{town}/edit	towns.edit	2xx	3	3	200,401,403
+14	PUT	admin/towns/{town}	towns.update	3xx	5	9	302,401,403,422
+14	DELETE	admin/towns/{town}	towns.destroy	3xx	3	3	302,401,403
+14	POST	admin/towns/status	towns.status	2xx	3	4	200,401,403,404
+14	GET|HEAD	admin/units	units.index	2xx	2	2	200,401
+14	GET|HEAD	admin/units/filtered-data	units.filtered-data	2xx	2	3	200,401
+14	GET|HEAD	admin/units/create	units.create	2xx	2	2	200,401
+14	POST	admin/units/store	units.store	3xx	5	7	302,401,403,422
+14	GET|HEAD	admin/units/{unit}/edit	units.edit	2xx	3	3	200,401,403
+14	PUT	admin/units/{unit}/update	units.update	3xx	5	9	302,401,403,422
+14	DELETE	admin/units/{unit}	units.destroy	3xx	3	3	302,401,403
+14	POST	admin/units/status	units.status	2xx	3	4	200,401,403,404
+05	POST	admin/user-addresses	user-addresses.store	3xx	2	4	302,401,422
+05	PUT	admin/user-addresses/{address}	user-addresses.update	3xx	2	3	302,401,403
+05	DELETE	admin/user-addresses/{address}	user-addresses.destroy	3xx	2	2	302,401
+05	POST	admin/user-addresses/primary	user-addresses.primary	2xx	2	3	200,401,404
+02	GET|HEAD	admin/column-preferences	column-preferences.index	2xx	2	2	200,401
+02	POST	admin/column-preferences	column-preferences.store	2xx	2	4	200,401,422
+05	DELETE	admin/user-companies/{user}/signature	user-companies.signature.delete	sin registro	0	0	-
+05	DELETE	admin/user-companies/{uc}/destroy	user-companies.destroy	3xx	1	1	303
+05	GET|HEAD	admin/user-emails/{user}	user-emails.get	2xx	2	3	200,401
+05	POST	admin/user-emails	user-emails.store	2xx	2	3	201,401,422
+05	PUT	admin/user-emails/{email}	user-emails.update	2xx	2	3	200,401,422
+05	DELETE	admin/user-emails/{email}	user-emails.destroy	2xx	2	2	200,401
+05	POST	admin/user-images/store	user-images.store	2xx	2	6	201,400,401,422
+05	DELETE	admin/user-images/{image}	user-images.delete	2xx	2	4	200,401,404
+05	POST	admin/user-images/set-featured	user-images.set-featured	2xx	2	3	200,401
+05	POST	admin/user-notes/store	user-notes.store	3xx	2	2	302,401
+05	GET|HEAD	admin/user-notes/{user}/show	user-notes.show	2xx	3	4	200,401
+05	PUT	admin/user-notes/{note}/reminder	user-notes.update-reminder	2xx	3	5	200,401,403
+05	PUT	admin/user-notes/{note}	user-notes.update	2xx	3	5	200,401,403
+05	PUT	admin/user-notes/{note}/relevance	user-notes.update-relevance	2xx	3	6	200,401,403,422
+05	PUT	admin/user-notes/{note}/pin	user-notes.toggle-pin	2xx	3	6	200,401,403,422
+05	PUT	admin/user-notes/{note}/archive	user-notes.toggle-archive	2xx	3	6	200,401,403
+05	DELETE	admin/user-notes/{note}	user-notes.destroy	2xx	3	5	200,401,403
+05	GET|HEAD	admin/user-notes/owner-reminders	user-notes.owner-reminders	2xx	3	5	200,401
+02	POST	admin/user-preferences/store	user-preferences.store	2xx	2	3	200,204,401
+02	GET|HEAD	admin/user-preferences/destroy/{preference}	user-preferences.destroy	3xx	2	4	302,401,403
+05	GET|HEAD	admin/users/{company_id?}	users.index	2xx	5	7	200,302,401,403
+05	GET|HEAD	admin/users/filtered-data	users.filtered-data	2xx	3	5	200,401
+05	GET|HEAD	admin/users/contacts	users.contacts	2xx	2	2	200,401
+05	GET|HEAD	admin/users/contacts-filtered-data	users.contacts-filtered-data	2xx	3	5	200,401
+05	GET|HEAD	admin/users/create	users.create	2xx	2	2	200,401
+05	POST	admin/users/store	users.store	3xx	7	13	302,403,422
+05	GET|HEAD	admin/users/{user}/show	users.show	2xx	2	3	200,401
+05	GET|HEAD	admin/users/{user}/edit/{profile?}	users.edit	2xx	3	4	200,401
+05	PUT	admin/users/{user}	users.update	3xx	2	9	302,401,422
+05	DELETE	admin/users/{user}	users.destroy	3xx	12	19	302,401,403,404,500
+05	POST	admin/users/status	users.status	2xx	2	6	200,401,403,404
+05	DELETE	admin/users/{user}/signature	users.signature.delete	3xx	2	4	302,401,403
+05	PUT	admin/users/{user}/update-pwd	users.pwd-update	3xx	3	7	302,401,403,422
+05	GET|HEAD	admin/users/search	users.search	2xx	2	3	200,401
+05	GET|HEAD	admin/users-categories	users.categories	2xx	2	2	200,401
+05	GET|HEAD	admin/users-categories/search	users.categories.search	2xx	2	3	200,401,404
+05	GET|HEAD	admin/profile	profile.edit	3xx	1	1	302
+15	GET|HEAD	admin/vehicles	vehicles.index	501	3	5	401,403,501
+17	GET|HEAD	admin/work-order-patterns	work-order-patterns.index	sin registro	0	0	-
+15	GET|HEAD	admin/work-orders	work-orders.index	501	3	5	401,403,501
+16	GET|HEAD	admin/workplaces/{company_id?}	workplaces.index	2xx	4	7	200,302,401,403
+16	GET|HEAD	admin/workplaces/filtered-data/{company?}	workplaces.filtered-data	2xx	4	6	200,401,403
+16	GET|HEAD	admin/workplaces/create/{company_id?}	workplaces.create	2xx	4	6	200,401,403
+16	POST	admin/workplaces/store	workplaces.store	3xx	3	3	302,401,403
+16	GET|HEAD	admin/workplaces/{workplace}/edit	workplaces.edit	2xx	3	4	200,401,403
+16	PUT	admin/workplaces/{workplace}/update	workplaces.update	3xx	3	5	302,401,403,422
+16	DELETE	admin/workplaces/{workplace}	workplaces.destroy	3xx	3	4	302,401,403
+16	DELETE	admin/workplaces/{workplace}/logo	workplaces.logo.delete	3xx	3	4	302,401,403
+16	POST	admin/workplaces/status	workplaces.status	2xx	3	4	200,401,403,404
+16	GET|HEAD	admin/test1	test1.index	sin registro	0	0	-
+03	GET|HEAD	admin/companies/refresh-session	companies.refresh-session	3xx	3	3	302
+03	GET|HEAD	admin/companies/select	companies.select-form	sin registro	0	0	-
+01	GET|HEAD	register	register	3xx	1	1	302
+01	POST	register		3xx	1	1	302
+01	GET|HEAD	forgot-password	password.request	2xx	1	1	200
+01	POST	forgot-password	password.email	3xx	3	3	302
+01	GET|HEAD	reset-password/{token}	password.reset	2xx	1	1	200
+01	POST	reset-password	password.store	3xx	1	1	302
+01	GET|HEAD	verify-email	verification.notice	2xx	1	1	200
+01	GET|HEAD	verify-email/{id}/{hash}	verification.verify	3xx	3	3	302,403
+01	POST	email/verification-notification	verification.send	3xx	4	13	302,401,429
+01	GET|HEAD	confirm-password	password.confirm	2xx	1	1	200
+01	POST	confirm-password		3xx	2	2	302
+01	PUT	password	password.update	3xx	2	2	302
+01	POST	logout	logout	3xx	3	4	302

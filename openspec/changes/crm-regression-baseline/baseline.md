@@ -43,3 +43,7 @@ Playwright con Chrome local, idioma es-ES y tráfico externo bloqueado contra PH
 ## Condiciones para cerrar
 
 Investigar las diferencias antes de actualizar dependencias. Completar MySQL desechable, flujos autenticados, matriz de roles y módulos, simulación de integraciones y capturas por flujo. Mantener separadas las mediciones de referencia y las posteriores a cada corrección.
+
+## Ampliación del inventario en 12.1
+
+La [matriz de escenarios](../define-crm-acceptance/matriz.md), el [inventario de integraciones](../define-crm-acceptance/integraciones.md) y la [trazabilidad HTTP](../define-crm-acceptance/escenarios.tsv) complementan la referencia original. La evidencia de la candidata se conserva por separado en [12.1](../define-crm-acceptance/informe.md). No sustituye las mediciones de Laravel 11 ni cierra la aceptación visual.

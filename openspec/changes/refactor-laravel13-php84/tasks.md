@@ -1,5 +1,5 @@
 ## 1. Referencia y aislamiento
-- [ ] 1.1 Completar el inventario de crm-regression-baseline con las integraciones y escenarios por módulo.
+- [x] 1.1 Completar el inventario de crm-regression-baseline con las integraciones y escenarios por módulo. [Matriz de aceptación de 12.1](../define-crm-acceptance/informe.md).
 - [x] 1.2 Verificar configuración efectiva de pruebas, SQLite, MySQL desechable, servidor E2E y simulación de efectos externos antes de ejecutar.
 - [x] 1.3 Crear datos sintéticos multiempresa y matriz de roles, módulos y accesos directos.
 - [x] 1.4 Registrar resultados originales de PHPUnit, compilaciones cliente y SSR, Playwright y análisis PHP. Separar defectos previos.

@@ -1,0 +1,4 @@
+- [x] 1.1 Revisar la línea base, los requisitos de migración y el aislamiento efectivo.
+- [x] 1.2 Vincular rutas con pruebas y contrastar el resultado con 11.10.
+- [x] 1.3 Documentar escenarios por módulo, integraciones y criterios de aceptación.
+- [x] 1.4 Validar trazabilidad, revisar diferencias y registrar límites.
