@@ -8,6 +8,22 @@ use Illuminate\Validation\Rule;
 use App\Exceptions\CustomAuthorizationException;
 
 class ModuleStoreRequest extends FormRequest{
+    public function after(): array
+    {
+        return [function ($validator) {
+            if ($validator->errors()->has('name')) {
+                return;
+            }
+
+            $slug = \Illuminate\Support\Str::slug($this->input('name'));
+            $module = $this->route('module');
+            if ($slug === '' || \App\Models\Module::withTrashed()->where('slug', $slug)
+                ->when($module, fn ($query) => $query->whereKeyNot($module->getKey()))->exists()) {
+                $validator->errors()->add('name', __('valor_unico_error'));
+            }
+        }];
+    }
+
     /**
      * Determine if the user is authorized to make this request.
      */

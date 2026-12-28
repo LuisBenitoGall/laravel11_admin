@@ -20,7 +20,7 @@ export default function Create({ auth, title, subtitle, module, slug, availableL
     // Set formulario
     const { data, setData, post, reset, errors, processing } = useForm({
         name: '',
-        universal: true,
+        universal: Boolean(props.is_superadmin),
         description: '',
     });
 
@@ -73,6 +73,7 @@ export default function Create({ auth, title, subtitle, module, slug, availableL
                         </div>
 
                         {/* Universal */}
+                        {props.is_superadmin && (
                         <div className="col-lg-2 text-center">
                             <div className="position-relative">
                                 <label htmlFor="universal" className="form-label">{ __('role_universal') }</label>
@@ -87,6 +88,7 @@ export default function Create({ auth, title, subtitle, module, slug, availableL
                             </div>
                         </div>
 
+                        )}
                         {/* Descripción */}
                         <div className="col-12">
                             <div className="position-relative">

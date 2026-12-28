@@ -7,7 +7,7 @@ use Illuminate\Validation\Rule;
 
 use App\Exceptions\CustomAuthorizationException;
 
-class ModuleUpdateRequest extends FormRequest{
+class ModuleUpdateRequest extends ModuleStoreRequest{
     /**
      * Determine if the user is authorized to make this request.
      */

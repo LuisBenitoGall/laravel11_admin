@@ -108,7 +108,7 @@ class RoleController extends Controller{
      * 1.1. Data para exportación.
      */
     public function filteredData(RoleFilterRequest $request){
-        $cacheKey = \App\Support\CompanyResource::filterKey($request);
+        $cacheKey = \App\Support\CompanyResource::filterKey($request).':'.(int) $request->user()->hasRole(config('constants.SUPER_ADMIN_'));
 
         $roles = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
             return $this->dataQuery($request)->get();
@@ -140,12 +140,14 @@ class RoleController extends Controller{
         if($user->hasRole(config('constants.SUPER_ADMIN_'))){
             $query->where(function ($q) use ($currentCompany) {
                 $q->where('company_id', $currentCompany)
-                  ->orWhere('name', config('constants.SUPER_ADMIN_'))
-                  ->orWhere('universal', true);
+                  ->orWhere(fn ($global) => $global->whereNull('company_id')
+                      ->where(fn ($visible) => $visible->where('name', config('constants.SUPER_ADMIN_'))
+                          ->orWhere('universal', true)));
             });
         }else{
             // Si NO es SuperAdmin, solo ve roles de su empresa
             $query->where('company_id', $currentCompany)
+                  ->where('universal', false)
                   ->where('name', '!=', config('constants.SUPER_ADMIN_'));
         }
 
@@ -165,6 +167,7 @@ class RoleController extends Controller{
      */
     public function create(){
         return Inertia::render('Admin/Role/Create', [
+            'is_superadmin' => Auth::user()->hasRole(config('constants.SUPER_ADMIN_')),
             "title" => __($this->option),
             "subtitle" => __('role_nuevo'),
             "module" => $this->module,
@@ -178,7 +181,7 @@ class RoleController extends Controller{
      * 3. Guardar nuevo role.
      */
     public function store(RoleStoreRequest $request){
-        $universal = $request->universal == 'on'? true:false;
+        $universal = $request->boolean('universal');
 
         //Guardamos role:
         $role = Company::saveCompanyRole($request->name, session('currentCompany'), $request->description, $universal);

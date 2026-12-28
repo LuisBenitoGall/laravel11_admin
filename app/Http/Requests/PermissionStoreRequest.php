@@ -23,7 +23,7 @@ class PermissionStoreRequest extends FormRequest{
     public function rules(): array{
         return [
             'name' => 'required|string|max:255|unique:permissions,name',
-            'functionality' => 'required|integer',
+            'functionality' => ['required', 'integer', Rule::exists('functionalities', 'id')->whereNull('deleted_at')],
         ];
     }
 

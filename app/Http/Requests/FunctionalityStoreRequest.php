@@ -22,7 +22,7 @@ class FunctionalityStoreRequest extends FormRequest{
      */
     public function rules(): array{
         return [
-            'module_id' => 'required|integer',
+            'module_id' => ['required', 'integer', Rule::exists('modules', 'id')->whereNull('deleted_at')],
             'name' => 'required|string|max:150',
             'label' => 'required|string|max:150'
         ];

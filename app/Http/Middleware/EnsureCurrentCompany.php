@@ -22,6 +22,10 @@ class EnsureCurrentCompany
                 if ($resource instanceof \App\Models\CrmContact && $route->named('crm-contacts.destroy')) {
                     continue;
                 }
+                if ($resource instanceof \Spatie\Permission\Models\Role && $route->named('roles.*')
+                    && ($resource->company_id === null || $resource->universal || $resource->name === config('constants.SUPER_ADMIN_'))) {
+                    abort_unless($request->user()->hasRole(config('constants.SUPER_ADMIN_')), 403);
+                }
                 if (\App\Support\CompanyResource::outside($resource, $currentCompanyId)) {
                     abort($resource instanceof \App\Models\Product ? 404 : 403);
                 }

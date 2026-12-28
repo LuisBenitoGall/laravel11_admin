@@ -12,7 +12,8 @@ class RoleStoreRequest extends FormRequest{
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool{
-        return $this->user()->can('roles.create');
+        return $this->user()->can('roles.create')
+            && (!$this->boolean('universal') || $this->user()->hasRole(config('constants.SUPER_ADMIN_')));
     }
 
     /**
@@ -21,8 +22,13 @@ class RoleStoreRequest extends FormRequest{
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
     public function rules(): array{
+        $prefix = $this->boolean('universal') ? '' : session('currentCompany').'/';
         return [
-            'name' => 'required|string|max:255|unique:roles,name'
+            'name' => ['bail', 'required', 'string', 'max:'.(255 - strlen($prefix)), function ($attribute, $value, $fail) use ($prefix) {
+                if (\Spatie\Permission\Models\Role::where('name', $prefix.$value)->where('guard_name', 'web')->exists()) {
+                    $fail(__('role_unico_error'));
+                }
+            }],
         ];
     }
 
