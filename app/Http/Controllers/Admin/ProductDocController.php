@@ -53,10 +53,13 @@ class ProductDocController extends Controller
             ->ordered();
 
         // Última modificación (para cache + HTTP cache)
-        $lastUpdated = $baseQuery->clone()->max('updated_at') ?? $product->updated_at;
+        $version = $baseQuery->clone()->reorder()->toBase()
+            ->selectRaw('MAX(updated_at) AS latest, COUNT(*) AS total, MAX(id) AS last_id')
+            ->first();
+        $lastUpdated = $version->latest ? Carbon::parse($version->latest) : $product->updated_at;
 
         $lastUpdatedTs = $lastUpdated ? (string) $lastUpdated->timestamp : '0';
-        $etag = sha1("product_images|{$currentCompanyId}|{$product->id}|{$lastUpdatedTs}");
+        $etag = sha1("product_images|{$currentCompanyId}|{$product->id}|{$lastUpdatedTs}|{$version->total}|{$version->last_id}");
 
         // HTTP cache: si el cliente ya lo tiene, 304 y a otra cosa
         $response = response()->json();
@@ -68,7 +71,7 @@ class ProductDocController extends Controller
             return $response; // 304
         }
 
-        // Cache de aplicación (5 min) con key dependiente de updated_at => invalida solo
+        // La cantidad y el último ID distinguen altas y bajas dentro del mismo segundo.
         $cacheKey = "product_images:{$currentCompanyId}:{$product->id}:{$etag}";
 
         $payload = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($baseQuery) {

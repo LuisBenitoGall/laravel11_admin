@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Models\Company;
+use App\Models\CompanyModule;
+use App\Models\Module;
 use App\Models\Product;
 use App\Models\User;
 use App\Support\CompanyContext;
@@ -194,34 +196,10 @@ class ProductPolicy
         return (int) app(CompanyContext::class)->id();
     }
 
-    /**
-     * Comprueba si el módulo Products está activo para la empresa.
-     * Ajusta el modelo/tabla a tu implementación real (CompanyModule, modules, etc.).
-     */
     private function isModuleActiveForCompany(int $companyId): bool
     {
-        // Si tienes un servicio tipo ModuleContext/CompanyModules, úsalo aquí.
-        // Ejemplo genérico (ajusta namespaces/modelos):
-        if (class_exists(\App\Models\CompanyModule::class)) {
-            return \App\Models\CompanyModule::query()
-                ->where('company_id', $companyId)
-                ->where(function ($q) {
-                    $q->where('module', 'products')
-                      ->orWhere('module_key', 'products')
-                      ->orWhere('module_id', $this->productsModuleIdIfExists());
-                })
-                ->where('enabled', 1)
-                ->exists();
-        }
-
-        // Si no tienes modelo, como mínimo no bloqueamos por defecto.
-        // Pero idealmente esto NUNCA debería quedarse así.
-        return true;
-    }
-
-    private function productsModuleIdIfExists(): ?int
-    {
-        // Placeholder por si tu tabla usa module_id.
-        return null;
+        return CompanyModule::where('company_id', $companyId)
+            ->whereIn('module_id', Module::select('id')->where('slug', 'products')->where('status', 1))
+            ->exists();
     }
 }
