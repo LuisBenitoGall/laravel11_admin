@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
@@ -96,11 +95,7 @@ class StockMovementController extends Controller{
      * 1.1. Data para exportación.
      */
     public function filteredData(StockMovementFilterRequest $request){
-        $cacheKey = 'filtered_stock_movements_' . md5(json_encode($request->all()));
-
-        $stock_movements = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
-            return $this->dataQuery($request)->get();
-        });
+        $stock_movements = $this->dataQuery($request)->get();
 
         return response()->json([
             'stock_movements' => StockMovementResource::collection($stock_movements)
@@ -117,7 +112,7 @@ class StockMovementController extends Controller{
         $filters = [
             'name' => fn($q, $v) => $q->where('name', 'like', "%$v%"),
             'acronym' => fn($q, $v) => $q->where('acronym', 'like', "%$v%"),
-            'sign' => fn($q, $v) => $q->where('sign', 'like', "%$v%"),
+            'sign' => fn($q, $v) => $q->whereIn('sign', self::matchingStoredSigns($v)),
             'explanation' => fn($q, $v) => $q->where('explanation', 'like', "%$v%")
         ];
 
@@ -167,7 +162,7 @@ class StockMovementController extends Controller{
             'module' => $this->module,
             "slug" => 'stock-movements',
             "availableLocales" => LocaleTrait::availableLocales(),
-            "signs" => HasSignStockMovementsTrait::signStockMovements(),
+            "signs" => self::signStockMovements(),
             "permissions" => $this->permissions
         ]);    
     }
@@ -180,7 +175,7 @@ class StockMovementController extends Controller{
         $mov->name = $request->name;
         $mov->slug = $mov->name;
         $mov->acronym = $request->acronym;
-        $mov->sign = $request->sign;
+        $mov->sign = self::STORED_SIGNS[$request->validated('sign')];
         $mov->status = $request->boolean('status', true);
         $mov->explanation = $this->serializeExplanation($request);
         $mov->save();
@@ -216,7 +211,7 @@ class StockMovementController extends Controller{
             "availableLocales" => LocaleTrait::availableLocales(),
             "movement" => $movement,
             "explanations" => $explanations,
-            "sign" => $movement->sign? HasSignStockMovementsTrait::signStockMovements()[$movement->sign]:'',
+            "sign" => self::storedSignLabel($movement->sign),
             "permissions" => $this->permissions
         ]);    
     }

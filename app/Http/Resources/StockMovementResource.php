@@ -27,9 +27,9 @@ class StockMovementResource extends JsonResource{
         $locale = LocaleTrait::languages(session('locale', app()->getLocale()));
 
         $explanations = $this->explanation? unserialize($this->explanation):false;
-        $explanation_ = $explanations? $explanations[$locale[0]]:'';
+        $explanation_ = $explanations[$locale[0]] ?? '';
 
-        $sign_ = $this->sign? HasSignStockMovementsTrait::signStockMovements()[$this->sign]:'';
+        $sign_ = self::storedSignLabel($this->sign);
 
         return [
             'id' => $this->id,

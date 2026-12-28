@@ -33,12 +33,12 @@ class StockMovementStoreRequest extends FormRequest{
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
     public function rules(): array{
-        $validSigns = array_keys(HasSignStockMovementsTrait::signStockMovements());
+        $validSigns = array_keys(self::STORED_SIGNS);
 
         return [
             'name' => 'required|string|max:150',
             'acronym' => 'required|string|max:3|unique:stock_movements,acronym',
-            'sign' => ['required', Rule::in($validSigns)]
+            'sign' => ['required', 'string', Rule::in($validSigns)]
         ];
     }
 

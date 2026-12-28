@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\Admin\StockMovementController;
-use App\Http\Requests\StockMovementStoreRequest;
 use App\Models\Company;
 use App\Models\CompanyModule;
 use App\Models\Module;
@@ -143,25 +141,66 @@ class StockMovementTest extends TestCase
         $this->assertDatabaseCount('stock_movements', 0);
     }
 
-    public function test_store_persists_catalog_fields_given_a_model_compatible_sign(): void
+    public function test_unsupported_signs_are_rejected_without_writes(): void
     {
-        // Prueba directa de persistencia. El formulario no admite el signo del modelo.
-        $controller = app(StockMovementController::class);
-        foreach (['ENT' => false, 'SAL' => true] as $code => $status) {
-            $request = StockMovementStoreRequest::create('/', 'POST', [
-                'name' => 'Operación '.$code, 'acronym' => $code, 'sign' => $status ? '-' : '+',
+        $this->grant('create');
+        foreach (['y', '+', '-', 'T', 'unknown'] as $sign) {
+            $this->postJson(route('stock-movements.store'), [
+                'name' => 'Prueba', 'acronym' => 'PRB', 'sign' => $sign,
+            ])->assertUnprocessable()->assertJsonValidationErrors('sign');
+        }
+        $this->assertDatabaseCount('stock_movements', 0);
+    }
+
+    public function test_catalog_filters_and_current_export_after_writes(): void
+    {
+        $this->grant('create', 'edit', 'index', 'update', 'destroy');
+        $export = route('stock-movements.filtered-data');
+        $this->getJson($export)->assertOk()->assertJsonCount(0, 'stock_movements');
+        $cases = [
+            'ENT' => ['s', '+', 'sumar', 'UMA', false],
+            'SAL' => ['r', '-', 'restar', 'est', true],
+            'TRA' => ['x', 'T', 'traspaso', 'asp', true],
+        ];
+        foreach ($cases as $code => [$input, $stored, $label, $part, $status]) {
+            $this->post(route('stock-movements.store'), [
+                'name' => 'Operación '.$code, 'acronym' => $code, 'sign' => $input,
                 'status' => $status, 'explanation_es' => 'Prueba', 'limit' => 80,
                 'domestic_consumption' => true, 'basic' => true, 'slug' => 'ignorado',
-            ]);
-            $response = $controller->store($request);
-            $this->assertSame(route('stock-movements.index'), $response->getTargetUrl());
+            ])->assertSessionHasNoErrors()->assertRedirect(route('stock-movements.index'));
             $item = StockMovement::where('acronym', $code)->sole();
+            $this->assertSame($stored, $item->sign);
             $this->assertSame('operacion-'.strtolower($code), $item->slug);
             $this->assertSame($status, $item->status);
             $this->assertFalse($item->domestic_consumption);
             $this->assertNull($item->limit);
             $this->assertSame('Prueba', unserialize($item->explanation, ['allowed_classes' => false])['es']);
         }
+
+        $this->withSession(['currentCompany' => $this->other->id]);
+        $this->getJson($export)->assertOk()->assertJsonCount(3, 'stock_movements');
+        foreach ($cases as $code => [$input, $stored, $label, $part]) {
+            $item = StockMovement::where('acronym', $code)->sole();
+            $this->get(route('stock-movements.edit', $item))->assertOk()->assertInertia(fn ($page) => $page
+                ->where('movement.sign', $stored)->where('sign', __($label)));
+            foreach ([$input, $stored, __($label), $part] as $filter) {
+                $this->get(route('stock-movements.index', ['sign' => $filter]))->assertOk()
+                    ->assertInertia(fn ($page) => $page->has('stock_movements.data', 1)
+                        ->where('stock_movements.data.0.id', $item->id)
+                        ->where('stock_movements.data.0.sign', __($label)));
+                $this->getJson(route('stock-movements.filtered-data', ['sign' => $filter]))->assertOk()
+                    ->assertJsonCount(1, 'stock_movements')->assertJsonPath('stock_movements.0.id', $item->id)
+                    ->assertJsonPath('stock_movements.0.sign', __($label));
+            }
+        }
+        $this->getJson(route('stock-movements.filtered-data', ['sign' => 'y']))->assertOk()
+            ->assertJsonCount(0, 'stock_movements');
+        $this->put(route('stock-movements.update', $item), [
+            'name' => 'Cambio', 'acronym' => 'TRA', 'sign' => 's',
+        ])->assertSessionHasNoErrors()->assertRedirect(route('stock-movements.edit', $item));
+        $this->getJson($export)->assertOk()->assertJsonFragment(['name' => 'Cambio', 'sign' => __('traspaso')]);
+        $this->delete(route('stock-movements.destroy', $item))->assertRedirect();
+        $this->getJson($export)->assertOk()->assertJsonCount(2, 'stock_movements')->assertJsonMissing(['name' => 'Cambio']);
     }
 
     public function test_update_renames_and_replaces_the_form_fields_only(): void

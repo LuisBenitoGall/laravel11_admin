@@ -1,0 +1,4 @@
+- [x] 1.1 Validar alcance y escenarios.
+- [x] 1.2 Probar alta HTTP, rechazo de devolución y lectura con filas.
+- [x] 1.3 Corregir equivalencias, selector, filtros y frescura de exportación.
+- [x] 1.4 Verificar regresión, compilación y documentar resultados.

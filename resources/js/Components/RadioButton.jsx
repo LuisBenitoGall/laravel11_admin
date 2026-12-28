@@ -21,6 +21,7 @@ export default function RadioButton({
                         checked={String(value) === String(opt.value)}
                         onChange={(e) => onChange(e)}
                         required={required}
+                        disabled={opt.disabled === true}
                     />
                     <label className="form-check-label" htmlFor={`${name}-${opt.value}`}>
                         {opt.label}

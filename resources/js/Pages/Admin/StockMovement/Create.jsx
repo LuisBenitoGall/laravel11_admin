@@ -28,6 +28,7 @@ export default function Index({ auth, session, title, subtitle, availableLocales
     const signOptions = Object.entries(signs).map(([key, label]) => ({
         value: key,
         label: label,
+        disabled: key === 'y',
     }));
 
     // Set formulario. El campo "explanation" no se declara aquí porque se expande en función de los idiomas disponibles.
