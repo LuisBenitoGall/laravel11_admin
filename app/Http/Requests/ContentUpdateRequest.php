@@ -22,8 +22,8 @@ class ContentUpdateRequest extends FormRequest{
     public function rules(): array{
         return [
             'name' => 'required|string|max:255',
-            'published_at' => 'nullable',
-            'published_end'  => 'nullable|required_with:published_at|after_or_equal:published_at',
+            'published_at' => 'nullable|date',
+            'published_end'  => 'nullable|date|required_with:published_at|after_or_equal:published_at',
         ];
     }
 

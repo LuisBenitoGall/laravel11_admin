@@ -456,6 +456,7 @@ Route::middleware(['web', 'auth', 'admin_user', 'company', 'current_company'])->
     //Contents:
     Route::middleware('module_setted:settings')->group(function (){
         Route::get('/contents', [ContentController::class, 'index'])->name('contents.index')->middleware('permission:contents.index');
+        Route::get('/contents/filtered-data', [ContentController::class, 'filteredData'])->name('contents.filtered-data')->middleware('permission:contents.index');
         Route::get('/contents/create', [ContentController::class, 'create'])->name('contents.create')->middleware('permission:contents.create');
         Route::post('/contents/store', [ContentController::class, 'store'])->name('contents.store')->middleware('permission:contents.create');
         Route::get('/contents/{content}/edit', [ContentController::class, 'edit'])->name('contents.edit')->middleware('permission:contents.edit');

@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
-use File;
+use Illuminate\Support\Facades\File;
 use Carbon\Carbon;
 
 //Models:
@@ -76,9 +76,9 @@ class ContentController extends Controller{
     protected function validateCode(array $arrCode, ?int $ignoreId = null){
         return Validator::make($arrCode, [
             'code' => [
-                Rule::unique('contents')
-                    ->ignore($ignoreId)
-                    ->whereNull('deleted_at')           // en store será null
+                'required', 'max:255',
+                Rule::unique('contents', 'code')->ignore($ignoreId),
+                Rule::unique('contents', 'slug')->ignore($ignoreId),
             ],
         ], [
             'code.unique' => __('contenido_nombre_existe'),
@@ -117,11 +117,7 @@ class ContentController extends Controller{
      * 1.1. Data para exportación.
      */
     public function filteredData(ContentFilterRequest $request){
-        $cacheKey = 'filtered_contents_' . md5(json_encode($request->all()));
-
-        $contents = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
-            return $this->dataQuery($request)->get();
-        });
+        $contents = $this->dataQuery($request)->get();
 
         return response()->json([
             'contents' => ContentResource::collection($contents)
@@ -196,35 +192,26 @@ class ContentController extends Controller{
     public function info($code){
         $path = storage_path('json/contents.json');
 
-        if(!file_exists($path)){
-            return response()->json(['error' => 'Archivo no encontrado'], 404);
+        if (!is_file($path)) {
+            return response()->json(['error' => __('archivo_no_encontrado')], 404);
         }
 
-        //$json = json_decode(file_get_contents($path), true);
-        $json = cache()->remember('contents_json', 3600, function () use ($path){
-            return json_decode(file_get_contents($path), true);
+        $json = Cache::remember('contents_json', 3600, function () use ($path) {
+            $raw = file_get_contents($path);
+            $rows = json_decode($raw, true);
+            if (!str_starts_with(ltrim($raw), '[') || !is_array($rows) || !array_is_list($rows)) {
+                abort(500, __('error_generico'));
+            }
+            return $rows;
         });
 
-        if(!is_array($json) || count($json) === 0){
-            return response()->json(['error' => 'JSON vacío o no es un array'], 500);
-        }
-
-        $content = collect($json)->firstWhere('code', $code);
-
+        $content = collect($json)->first(fn ($row) => ($row['code'] ?? null) === $code && ($row['status'] ?? true));
         if (!$content) {
-            //return response()->json(['error' => 'Código no encontrado: ' . $code], 404);
-            return false;
+            return response()->json(['title' => false, 'excerpt' => false], 404);
         }
 
-        logger('Contenido encontrado:', $content); 
-
-        try {
-            $title = is_string($content['title']) ? unserialize($content['title']) : [];
-            $excerpt = is_string($content['excerpt']) ? unserialize($content['excerpt']) : [];
-        } catch (\Throwable $e) {
-            //return response()->json(['error' => 'Unserialization error', 'details' => $e->getMessage()], 500);
-            return false;
-        }
+        $title = $this->translations($content['title'] ?? null);
+        $excerpt = $this->translations($content['excerpt'] ?? null);
 
         $locale = session('locale', app()->getLocale());
         $titleText = $title[$locale] ?? collect($title)->filter()->first() ?? false;
@@ -288,20 +275,42 @@ class ContentController extends Controller{
     /**
      * 3.2. Generar .json de contenidos.
      */
-    public function jsonContents(){
-        $cont = Content::where('status', 1)->get();
-        $jsondata = json_encode(
-            $cont->map->toArray(), // ->toArray() para serializar correctamente
-            JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE
-        );
-        file_put_contents(storage_path('json/contents.json'), $jsondata);
+    public function jsonContents(): void
+    {
+        $json = json_encode(Content::active()->get(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $path = storage_path('json/contents.json');
+        File::ensureDirectoryExists(dirname($path));
+        $temporary = $path.'.'.Str::uuid().'.tmp';
+        try {
+            if (File::put($temporary, $json) !== strlen($json) || !File::move($temporary, $path)) {
+                throw new \RuntimeException('contents.json');
+            }
+        } finally {
+            if (is_file($temporary)) {
+                File::delete($temporary);
+            }
+        }
+    }
 
-        //Reseteo de caché:
+    private function persist(Content $content, bool $delete = false): void
+    {
+        DB::transaction(function () use ($content, $delete) {
+            $saved = $delete ? $content->delete() : $content->save();
+            if (!$saved) {
+                throw new \RuntimeException('contents');
+            }
+            $this->jsonContents();
+        });
         Cache::forget('contents_json');
+    }
 
-        // $images = ContentImage::all();
-        // $jsonimages = json_encode($images);
-        // file_put_contents(storage_path()."/json/content-images.json", $jsondata);
+    private function translations(mixed $value): array
+    {
+        if (is_string($value) && str_starts_with($value, 'a:')) {
+            $value = unserialize($value, ['allowed_classes' => false]);
+        }
+
+        return is_array($value) ? $value : [];
     }
 
     /**
@@ -328,10 +337,7 @@ class ContentController extends Controller{
         $content->created_by = Auth::user()->id;
         $content->updated_by = Auth::user()->id;
         $content->status = $status;
-        $content->save();
-
-        //Generar .json de contenidos:
-        $this->jsonContents();
+        $this->persist($content);
 
         return redirect()->route('contents.edit', $content->id)
             ->with('msg', __('contenido_creado_msg'));
@@ -343,36 +349,12 @@ class ContentController extends Controller{
     public function edit(Content $content){
         $locale = LocaleTrait::languages(session('locale', app()->getLocale()));  
 
-        //Deserializamos las columnas serializadas:
-        $locales = LocaleTrait::availableLocales();
+        $empty = array_fill_keys(LocaleTrait::availableLocales(), '');
+        $titles = array_merge($empty, $this->translations($content->title));
+        $tags = array_merge($empty, $this->translations($content->tags));
+        $excerpts = array_merge($empty, $this->translations($content->excerpt));
+        $contents = array_merge($empty, $this->translations($content->content));
 
-        $titles = $content->title? unserialize($content->title):[];
-        //Aseguramos que haya una entrada para cada locale (vacía si no existe)
-        $titles = array_merge(
-            array_fill_keys($locales, ''), 
-            $titles
-        );
-
-        $tags = $content->tags? unserialize($content->tags):[];
-        //Aseguramos que haya una entrada para cada locale (vacía si no existe)
-        $tags = array_merge(
-            array_fill_keys($locales, ''), 
-            $tags
-        );
-
-        $excerpts = $content->excerpt? unserialize($content->excerpt):[];
-        $excerpts = array_merge(
-            array_fill_keys($locales, ''), 
-            $excerpts
-        );
-
-        $contents = $content->content? unserialize($content->content):[];
-        //Aseguramos que haya una entrada para cada locale (vacía si no existe)
-        $contents = array_merge(
-            array_fill_keys($locales, ''), 
-            $contents
-        );
-        
         //Formateo de datos:
         $content->formatted_created_at = Carbon::parse($content->created_at)->format($locale[4].' H:i:s');
         $content->formatted_updated_at = Carbon::parse($content->updated_at)->format($locale[4].' H:i:s');  
@@ -457,27 +439,19 @@ class ContentController extends Controller{
             $arrContents[$lang] = $request->input($content_);
         }
 
-        $strTitle = serialize($arrTitles);
-        $strTag = serialize($arrTags);
-        $strExcerpt = serialize($arrExcerpts);
-        $strContent = serialize($arrContents);
-
         $content->name = $request->input('name');
         $content->slug = Str::slug($request->input('name'));
         $content->code = $code;
-        $content->title = $strTitle;
-        $content->tags = $strTag;
-        $content->excerpt = $strExcerpt;
-        $content->content = $strContent;
+        $content->title = $arrTitles;
+        $content->tags = $arrTags;
+        $content->excerpt = $arrExcerpts;
+        $content->content = $arrContents;
         $content->status = filter_var($request->status, FILTER_VALIDATE_BOOLEAN)? 1:0;
         $content->observations = $request->observations;
         $content->published_at = $publishedAt;
         $content->published_end = $publishedEnd;
         $content->updated_by = Auth::user()->id;
-        $content->save();
-
-        //Generar .json de contenidos:
-        $this->jsonContents();
+        $this->persist($content);
 
         return redirect()->route('contents.edit', $content->id)
             ->with('msg', __('contenido_actualizado_msg'));
@@ -487,10 +461,7 @@ class ContentController extends Controller{
      * 7. Eliminar contenido.
      */
     public function destroy(Content $content){
-        $content->delete();
-
-        //Generar .json de contenidos:
-        $this->jsonContents();
+        $this->persist($content, true);
 
         return redirect()->route('contents.index')->with('msg', __('contenido_eliminado'));
     }
@@ -506,10 +477,7 @@ class ContentController extends Controller{
         }
         
         $content->status = !$content->status;
-        $content->save(); 
-
-        //Generar .json de contenidos:
-        $this->jsonContents();
+        $this->persist($content);
 
         return response()->json([
             'success' => true,

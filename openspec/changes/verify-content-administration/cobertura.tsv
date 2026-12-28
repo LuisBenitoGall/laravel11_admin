@@ -1,0 +1,47 @@
+metodos	nombre	uri	antes	ahora	estados
+GET|HEAD		api/admin/content/{code}	solo 401	2xx	200,401,404,500
+GET|HEAD		secondary-menu	solo 401	solo 401	401
+GET|HEAD	bank-accounts.index	admin/bank-accounts	solo 401	solo 401	401
+GET|HEAD	bank-accounts.filtered-data	admin/bank-accounts/filtered-data	solo 401	solo 401	401
+GET|HEAD	bank-accounts.create	admin/bank-accounts/create	solo 401	solo 401	401
+GET|HEAD	budget-patterns.index	admin/budget-patterns	solo 401	solo 401	401
+GET|HEAD	budgets.index	admin/budgets	solo 401	solo 401	401
+GET|HEAD	budgets-from-providers.index	admin/budgets-from-providers	solo 401	solo 401	401
+GET|HEAD	business-areas.index	admin/business-areas	solo 401	solo 401	401
+GET|HEAD	business-areas.filtered-data	admin/business-areas/filtered-data	solo 401	solo 401	401
+GET|HEAD	business-areas.create	admin/business-areas/create	solo 401	solo 401	401
+GET|HEAD	company-sectors.index	admin/company-sectors	solo 401	solo 401	401
+GET|HEAD	contents.index	admin/contents	solo 401	2xx	200,302,401,403
+GET|HEAD	contents.create	admin/contents/create	solo 401	2xx	200,401,403
+POST	contents.store	admin/contents/store	solo 401	3xx sin 2xx	302,401,403,422,500
+GET|HEAD	contents.edit	admin/contents/{content}/edit	solo 401	2xx	200,401,403
+PUT	contents.update	admin/contents/{content}/update	solo 401	3xx sin 2xx	302,401,403,422,500
+DELETE	contents.destroy	admin/contents/{content}	solo 401	3xx sin 2xx	302,401,403,500
+POST	contents.status	admin/contents/status	solo 401	2xx	200,401,403,404,500
+GET|HEAD	crm-contacts.new	admin/crm-contacts/new-contacts	solo 401	solo 401	401
+GET|HEAD	crm-contacts.import	admin/crm-contacts/import	solo 401	solo 401	401
+GET|HEAD	crm-contacts.import.template	admin/crm-contacts/import/template	solo 401	solo 401	401
+GET|HEAD	crm-contacts.import.sample	admin/crm-contacts/import/sample	solo 401	solo 401	401
+GET|HEAD	customers.index	admin/customers	solo 401	solo 401	401
+GET|HEAD	customers.create	admin/customers/create	solo 401	solo 401	401
+GET|HEAD	deliveries.index	admin/deliveries	solo 401	solo 401	401
+GET|HEAD	effects.index	admin/effects	solo 401	solo 401	401
+GET|HEAD	error.403	admin/forbidden	solo 401	solo 401	401
+GET|HEAD	invoices.index	admin/invoices	solo 401	solo 401	401
+GET|HEAD	marketing-lists.create	admin/marketing-lists/create	solo 401	solo 401	401
+POST	marketing-list-users.store-from-contacts	admin/marketing-list-users/{list}/from-contacts	solo 401	solo 401	401
+GET|HEAD	orders.index	admin/orders	solo 401	solo 401	401
+GET|HEAD	product-docs.show	admin/product-docs/{product}/show	solo 401	solo 401	401
+GET|HEAD	product-patterns.index	admin/product-patterns	solo 401	solo 401	401
+GET|HEAD	product-patterns.create	admin/product-patterns/create	solo 401	solo 401	401
+GET|HEAD	product-patterns.edit	admin/product-patterns/{pattern}/edit	solo 401	solo 401	401
+GET|HEAD	products.create	admin/products/create	solo 401	solo 401	401
+GET|HEAD	providers.index	admin/providers	solo 401	solo 401	401
+GET|HEAD	providers.create	admin/providers/create	solo 401	solo 401	401
+GET|HEAD	vehicles.index	admin/vehicles	solo 401	solo 401	401
+GET|HEAD	work-orders.index	admin/work-orders	solo 401	solo 401	401
+GET|HEAD	workplaces.index	admin/workplaces/{company_id?}	solo 401	solo 401	401
+GET|HEAD	workplaces.filtered-data	admin/workplaces/filtered-data/{company?}	solo 401	solo 401	401
+GET|HEAD	workplaces.create	admin/workplaces/create/{company_id?}	solo 401	solo 401	401
+POST	verification.send	email/verification-notification	solo 401	solo 401	401
+GET|HEAD	contents.filtered-data	admin/contents/filtered-data	sin ruta	2xx	200,302,401,403

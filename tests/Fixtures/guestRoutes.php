@@ -94,6 +94,7 @@ return [
     'company-notes.owner-reminders',
     'company-sectors.index',
     'contents.index',
+    'contents.filtered-data',
     'contents.create',
     'contents.store',
     'contents.edit',
