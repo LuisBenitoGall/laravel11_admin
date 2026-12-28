@@ -316,6 +316,21 @@ class MarketingCampaignController extends Controller
             ->with('msg', __('campanya_creada_msg'));
     }
 
+    public function show(Request $request, MarketingCampaign $campaign): \Illuminate\Http\JsonResponse
+    {
+        $format = LocaleTrait::languages(session('locale', app()->getLocale()))[4];
+
+        return response()->json(['data' => [
+            'id' => $campaign->id,
+            'name' => $campaign->name,
+            'code' => $campaign->campaign_code,
+            'type' => $campaign->campaign_type,
+            'start_at' => $campaign->start_at?->format($format) ?? '',
+            'finish_at' => $campaign->finish_at?->format($format) ?? '',
+            'can_edit' => $request->user()->can('marketing-campaigns.edit'),
+        ]]);
+    }
+
     /**
      * 4. Editar campaña.
      */

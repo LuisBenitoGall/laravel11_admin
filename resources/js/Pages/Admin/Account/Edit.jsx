@@ -15,8 +15,6 @@ import TextInput from '@/Components/TextInput';
 import { useSweetAlert } from '@/Hooks/useSweetAlert';
 import { useTranslation } from '@/Hooks/useTranslation';
 
-//Utils:
-import { useHandleDelete } from '@/Utils/useHandleDelete.jsx';
 
 export default function Index({ auth, session, title, subtitle, account, currency, availableLocales }){
     const __ = useTranslation();
@@ -48,8 +46,6 @@ export default function Index({ auth, session, title, subtitle, account, currenc
         }
     };
 
-    //Confirmación de eliminación:
-    const { handleDelete } = useHandleDelete('cuenta', 'accounts.delete', [account.id]);
 
     //Envío formulario:
 	function handleSubmit(e) {

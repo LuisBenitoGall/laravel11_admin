@@ -32,7 +32,6 @@ return [
     'invoice-queries.index' => 'App\Http\Controllers\Admin\InvoiceQueryController@index',
     'invoice-settings.index' => 'App\Http\Controllers\Admin\InvoiceSettingController@index',
     'marketing.index' => 'App\Http\Controllers\Admin\MarketingController@index',
-    'marketing-campaigns.show' => 'App\Http\Controllers\Admin\MarketingCampaignController@show',
     'order-patterns.index' => 'App\Http\Controllers\Admin\OrderPatternController@index',
     'order-settings.index' => 'App\Http\Controllers\Admin\OrderSettingController@index',
     'payment-methods.index' => 'App\Http\Controllers\Admin\PaymentMethodController@index',

@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -57,6 +58,44 @@ class MarketingCampaignTest extends TestCase
         $this->assertEquals($this->company->id, $campaign->company_id);
 
         return $campaign;
+    }
+
+    public function test_campaign_preview_requires_marketing_and_separates_edit_access(): void
+    {
+        $campaign = $this->campaign();
+        $campaign->forceFill([
+            'campaign_code' => 'B01', 'campaign_type' => 'Email',
+            'start_at' => '2026-03-05', 'finish_at' => '2026-03-20',
+        ])->save();
+        $before = $campaign->refresh()->getAttributes();
+        $url = route('marketing-campaigns.show', $campaign);
+        $this->actor->removeRole('Super Admin');
+        $this->getJson($url)->assertForbidden();
+        $this->actor->givePermissionTo(Permission::findOrCreate('marketing', 'web'));
+        $this->getJson($url.'?company_id='.$this->other->id)->assertOk()->assertExactJson(['data' => [
+            'id' => $campaign->id, 'name' => 'Boletín', 'code' => 'B01', 'type' => 'Email',
+            'start_at' => '05/03/2026', 'finish_at' => '20/03/2026', 'can_edit' => false,
+        ]]);
+        $this->getJson(route('marketing-campaigns.edit', $campaign))->assertForbidden();
+        $this->actor->givePermissionTo(Permission::findOrCreate('marketing-campaigns.edit', 'web'));
+        $this->getJson($url)->assertOk()->assertJsonPath('data.can_edit', true);
+        $this->get(route('marketing-campaigns.edit', $campaign))->assertOk();
+        $this->assertSame($before, $campaign->refresh()->getAttributes());
+        $this->withSession(['currentCompany' => $this->other->id]);
+        $this->getJson($url)->assertForbidden();
+    }
+
+    public function test_campaign_preview_keeps_super_admin_in_the_active_company_and_excludes_deleted_records(): void
+    {
+        $campaign = $this->campaign();
+        $url = route('marketing-campaigns.show', $campaign);
+        $this->withSession(['currentCompany' => $this->other->id]);
+        $this->getJson($url)->assertForbidden();
+        $this->withSession(['currentCompany' => $this->company->id]);
+        $this->getJson($url)->assertOk()->assertJsonPath('data.id', $campaign->id)
+            ->assertJsonPath('data.start_at', '')->assertJsonPath('data.finish_at', '');
+        $campaign->delete();
+        $this->getJson($url)->assertNotFound();
     }
 
     public function test_campaign_lifecycle_and_company_switch(): void

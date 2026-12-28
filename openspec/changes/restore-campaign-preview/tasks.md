@@ -1,0 +1,4 @@
+- [x] 1.1 Revisar referencias, dependencias y decisiones. Validar OpenSpec.
+- [x] 1.2 Probar la lectura autorizada, denegada, ajena y eliminada.
+- [x] 1.3 Conectar la vista rápida, actualizar el inventario y retirar las dos referencias sin uso.
+- [x] 1.4 Comprobar interfaz, regresión y documentar rutas pendientes.

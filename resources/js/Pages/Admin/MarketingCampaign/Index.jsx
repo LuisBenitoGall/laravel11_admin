@@ -152,7 +152,9 @@ export default function Index({ auth, session, title, subtitle, campaigns, query
 
                                     {columns.map(col => (
                                         <td key={col.key} className={`${col.class_td ?? ''} ${visibleColumns.includes(col.key) ? '' : 'd-none'}`.trim()}>
-                                            {renderCellContent(campaign[col.key], col, campaign)}
+                                            {col.key === 'name' && !permissions?.['marketing-campaigns.edit']
+                                                ? campaign.name
+                                                : renderCellContent(campaign[col.key], col, campaign)}
                                         </td>
                                     ))}
 

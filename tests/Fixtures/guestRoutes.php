@@ -160,6 +160,7 @@ return [
     'iva-types.update',
     'iva-types.destroy',
     'iva-types.status',
+    'marketing-campaigns.show',
     'marketing-lists.create',
     'marketing-list-users.store-from-contacts',
     'modules.index',

@@ -684,7 +684,7 @@ Route::middleware(['web', 'auth', 'admin_user', 'company', 'current_company'])->
     Route::get('/marketing-campaigns', [MarketingCampaignController::class, 'index'])->name('marketing-campaigns.index')->middleware('permission:marketing');
     Route::get('/marketing-campaigns/create', [MarketingCampaignController::class, 'create'])->name('marketing-campaigns.create')->middleware('permission:marketing-campaigns.create');
     Route::post('/marketing-campaigns/store', [MarketingCampaignController::class, 'store'])->name('marketing-campaigns.store')->middleware('permission:marketing-campaigns.create');
-    Route::get('/marketing-campaigns/{campaign}/show', [MarketingCampaignController::class, 'show'])->name('marketing-campaigns.show');
+    Route::get('/marketing-campaigns/{campaign}/show', [MarketingCampaignController::class, 'show'])->name('marketing-campaigns.show')->middleware('permission:marketing');
     Route::get('/marketing-campaigns/{campaign}/edit/{tab?}', [MarketingCampaignController::class, 'edit'])->name('marketing-campaigns.edit')->middleware('permission:marketing-campaigns.edit');
     Route::put('/marketing-campaigns/{campaign}', [MarketingCampaignController::class, 'update'])->name('marketing-campaigns.update')->middleware('permission:marketing-campaigns.edit');
     Route::delete('/marketing-campaigns/{campaign}', [MarketingCampaignController::class, 'destroy'])->name('marketing-campaigns.destroy')->middleware('permission:marketing-campaigns.destroy');
