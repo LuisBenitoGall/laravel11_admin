@@ -169,6 +169,39 @@ class CompanyAdministrationTest extends TestCase
         }
     }
 
+    public function test_module_toggle_requires_index_permission_before_any_activation_or_removal(): void
+    {
+        $optional = $this->module('opcional');
+        $linked = $this->module('vinculado');
+        CompanyModule::create(['company_id' => $this->active->id, 'module_id' => $linked->id]);
+        $this->withSession(['companyModules' => ['account', 'vinculado']]);
+        $before = CompanyModule::withTrashed()->orderBy('id')->get()->toArray();
+
+        foreach ([$optional, $linked] as $module) {
+            $this->postJson(route('company-modules.toggle', $module->id), ['company_id' => $this->other->id])
+                ->assertForbidden()->assertSessionHas('companyModules', ['account', 'vinculado']);
+            $this->assertSame($before, CompanyModule::withTrashed()->orderBy('id')->get()->toArray());
+        }
+    }
+
+    public function test_authorized_direct_toggle_keeps_support_for_modules_outside_the_listing(): void
+    {
+        $this->grant('company-modules.index');
+        $hidden = [$this->module('inactivo', 3, false), $this->module('interno', 2)];
+        $this->get(route('company-modules.index'))->assertOk()->assertInertia(fn ($page) => $page
+            ->has('modules', 0));
+
+        foreach ($hidden as $module) {
+            foreach ([true, false] as $enabled) {
+                $this->post(route('company-modules.toggle', $module->id))
+                    ->assertRedirect(route('company-modules.index'))
+                    ->assertSessionHas('companyModules', fn ($slugs) => in_array($module->slug, $slugs, true) === $enabled);
+                $this->assertSame($enabled, CompanyModule::where('company_id', $this->active->id)
+                    ->where('module_id', $module->id)->exists());
+            }
+        }
+    }
+
     public function test_optional_module_changes_refresh_only_the_active_company_session(): void
     {
         $module = $this->module('opcional');

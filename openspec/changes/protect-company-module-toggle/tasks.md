@@ -1,0 +1,4 @@
+- [x] 1.1 Validar alcance y escenarios.
+- [x] 1.2 Cubrir permisos, empresa y módulos fuera del listado.
+- [x] 1.3 Proteger el POST y comprobar regresión e inventario.
+- [x] 1.4 Documentar resultados y diferencias conservadas.

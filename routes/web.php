@@ -425,7 +425,7 @@ Route::middleware(['web', 'auth', 'admin_user', 'company', 'current_company'])->
 
     //Company Modules:
     Route::get('/company-modules', [CompanyModuleController::class, 'index'])->name('company-modules.index')->middleware('permission:company-modules.index');
-    Route::post('/company-modules/toggle/{module_id}', [CompanyModuleController::class, 'toggle'])->name('company-modules.toggle');
+    Route::post('/company-modules/toggle/{module_id}', [CompanyModuleController::class, 'toggle'])->name('company-modules.toggle')->middleware('permission:company-modules.index');
 
     //Company Notes:
     Route::post('/company-notes/store', [CompanyNoteController::class, 'store'])->name('company-notes.store');
