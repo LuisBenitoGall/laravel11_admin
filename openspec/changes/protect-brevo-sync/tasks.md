@@ -1,0 +1,4 @@
+- [x] 1.1 Validar alcance y decisiones.
+- [x] 1.2 Caracterizar consentimiento y reproducir fallos de lectura sin tráfico real.
+- [x] 1.3 Interrumpir la sincronización de miembros ante lectura incompleta.
+- [x] 1.4 Verificar regresión y documentar riesgos.

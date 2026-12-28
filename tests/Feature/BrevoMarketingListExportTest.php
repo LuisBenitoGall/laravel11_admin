@@ -301,6 +301,78 @@ class BrevoMarketingListExportTest extends TestCase
     // syncListMembers: altas y bajas
     // -------------------------------------------------------------------------
 
+    private function listWithActiveMember(): MarketingList
+    {
+        $list = MarketingList::factory()->syncedWithBrevo()->create(['company_id' => $this->company->id]);
+        $this->user->forceFill(['status' => 1, 'accept_emails' => true, 'email' => 'member@example.test'])->save();
+        MarketingListUser::create([
+            'marketing_list_id' => $list->id, 'user_id' => $this->user->id, 'status' => 1,
+            'created_by' => $this->user->id, 'updated_by' => $this->user->id,
+        ]);
+
+        return $list;
+    }
+
+    public static function readFailures(): array
+    {
+        return [['http'], ['connection'], ['invalid'], ['missing'], ['malformed'], ['second-page']];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('readFailures')]
+    public function test_failed_read_stops_all_member_writes(string $failure): void
+    {
+        $list = $this->listWithActiveMember();
+        $previous = $list->refresh()->brevo_synced_at;
+        $methods = [];
+        Http::fake(function ($request) use ($failure, &$methods) {
+            $methods[] = $request->method();
+            if ($request->method() !== 'GET') {
+                return Http::response([], 200);
+            }
+            if ($failure === 'second-page' && count($methods) === 1) {
+                return Http::response(['contacts' => array_fill(0, 500, ['email' => 'old@example.test'])]);
+            }
+
+            return match ($failure) {
+                'connection' => throw new \Illuminate\Http\Client\ConnectionException('offline'),
+                'invalid' => Http::response('{'),
+                'missing' => Http::response(['count' => 1]),
+                'malformed' => Http::response(['contacts' => [false]]),
+                default => Http::response(['message' => 'unavailable'], 503),
+            };
+        });
+
+        (new BrevoMarketingService())->syncListMembers($list);
+
+        $this->assertSame($failure === 'second-page' ? ['GET', 'GET'] : ['GET'], $methods);
+        $this->assertSame('error', $list->refresh()->brevo_sync_status);
+        $this->assertSame('fetch', json_decode($list->brevo_sync_error, true)[0]['stage']);
+        $this->assertTrue($previous->equalTo($list->brevo_synced_at));
+        $this->assertDatabaseHas('marketing_list_users', [
+            'marketing_list_id' => $list->id, 'user_id' => $this->user->id, 'status' => 1,
+        ]);
+    }
+
+    public function test_current_sync_still_includes_a_member_after_consent_is_withdrawn(): void
+    {
+        $list = $this->listWithActiveMember();
+        $this->user->forceFill(['accept_emails' => false])->save();
+        $this->assertFalse($this->user->canReceiveMarketingEmails());
+        Http::fake([
+            '*/contacts/lists/99/contacts*' => Http::response(['items' => []]),
+            '*/contacts' => Http::response(['id' => 1], 201),
+        ]);
+
+        (new BrevoMarketingService())->syncListMembers($list);
+
+        $this->assertSame('ok', $list->refresh()->brevo_sync_status);
+        Http::assertSent(fn ($request) => $request->method() === 'POST'
+            && $request['email'] === 'member@example.test' && $request['listIds'] === [99]);
+        $this->assertDatabaseHas('marketing_list_users', [
+            'marketing_list_id' => $list->id, 'user_id' => $this->user->id, 'status' => 1,
+        ]);
+    }
+
     #[\PHPUnit\Framework\Attributes\Test]
     public function syncs_members_to_brevo_list(): void
     {
@@ -319,7 +391,7 @@ class BrevoMarketingListExportTest extends TestCase
 
         Http::fake([
             // Lista actual en Brevo: vacía
-            '*/contacts/lists/99/contacts' => Http::response(['contacts' => []], 200),
+            '*/contacts/lists/99/contacts*' => Http::response(['contacts' => []], 200),
             // Upsert del miembro
             '*/contacts' => Http::response(['id' => 1], 201),
         ]);

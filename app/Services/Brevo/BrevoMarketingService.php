@@ -320,6 +320,13 @@ class BrevoMarketingService
         // (es decir, quitamos todos los contactos de la lista remota).
         // 2) Estado actual en Brevo
         $brevoEmails = $this->fetchListEmailsFromBrevo($list->brevo_list_id);
+        if ($brevoEmails === null) {
+            $list->brevo_sync_status = 'error';
+            $list->brevo_sync_error = json_encode([['stage' => 'fetch', 'error' => 'incomplete_contact_list']]);
+            $list->save();
+
+            return;
+        }
 
         $toAddOrUpdate = array_diff($crmEmails, []); // todos los de CRM se aseguran arriba
         $toRemove      = array_diff($brevoEmails, $crmEmails);
@@ -516,7 +523,7 @@ class BrevoMarketingService
      * Aquí la implementación depende de cómo exponga Brevo los contactos por lista.
      * Lo que hacemos es paginar hasta que no haya más resultados.
      */
-    protected function fetchListEmailsFromBrevo(int $brevoListId): array
+    protected function fetchListEmailsFromBrevo(int $brevoListId): ?array
     {
         $allEmails = [];
         $limit = 500;
@@ -530,25 +537,28 @@ class BrevoMarketingService
                         'offset' => $offset,
                     ]);
 
-                if ($response->failed()) {
+                if (!$response->successful()) {
                     Log::warning('Brevo: error fetching list contacts', [
                         'brevo_list_id' => $brevoListId,
                         'status'        => $response->status(),
-                        'body'          => $response->body(),
+                        'offset'        => $offset,
                     ]);
-                    break;
+                    return null;
                 }
 
-                $data = $response->json();
-
-                $contacts = $data['contacts'] ?? $data['items'] ?? [];
-                if (empty($contacts)) {
-                    break;
+                // Una página ausente o ilegible no equivale a una lista vacía.
+                $data = $response->object();
+                $contacts = $data->contacts ?? $data->items ?? null;
+                if (!is_array($contacts)) {
+                    return null;
                 }
 
                 foreach ($contacts as $contact) {
-                    if (!empty($contact['email'])) {
-                        $email = strtolower(trim($contact['email']));
+                    if (!is_object($contact) || (isset($contact->email) && !is_string($contact->email))) {
+                        return null;
+                    }
+                    if (!empty($contact->email)) {
+                        $email = strtolower(trim($contact->email));
                         if ($email !== '') {
                             $allEmails[$email] = true;
                         }
@@ -564,9 +574,10 @@ class BrevoMarketingService
             } catch (Throwable $e) {
                 Log::error('Brevo: exception fetching list contacts', [
                     'brevo_list_id' => $brevoListId,
-                    'error'         => $e->getMessage(),
+                    'offset'        => $offset,
+                    'exception'     => $e::class,
                 ]);
-                break;
+                return null;
             }
         }
 
