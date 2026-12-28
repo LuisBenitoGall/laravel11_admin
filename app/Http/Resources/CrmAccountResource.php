@@ -27,6 +27,7 @@ class CrmAccountResource extends JsonResource{
 
         return [
             'id' => $this->id,
+            'can_delete' => $request->user()->can('delete', $this->resource),
             'name' => $this->name,
             'tradename' => $this->tradename,
             'owner' => $this->user_name.' '.$this->surname,

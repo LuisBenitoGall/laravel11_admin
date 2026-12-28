@@ -1,17 +1,14 @@
 <?php
 
 namespace App\Http\Requests;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
-
-use App\Exceptions\CustomAuthorizationException;
 
 class CrmAccountUpdateRequest extends FormRequest{
     /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool{
-        return $this->user()->can('crm-accounts.update');
+        return $this->user()->can('update', $this->route('account'));
     }
 
     /**
@@ -31,9 +28,5 @@ class CrmAccountUpdateRequest extends FormRequest{
             // 'name.required' => __('empresa_nombre_oblig'),
             // 'tradename.required' => __('empresa_nombre_comercial_oblig')
         ];
-    }
-
-    protected function failedAuthorization() {
-        throw new CustomAuthorizationException(__('permiso_carente_aviso'));
     }
 }

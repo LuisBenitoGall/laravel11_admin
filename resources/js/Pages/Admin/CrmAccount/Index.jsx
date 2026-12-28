@@ -245,7 +245,7 @@ export default function Index({
                       </OverlayTrigger>
                     )}
 
-                    {permissions?.['crm-accounts.destroy'] && (
+                    {account.can_delete && (
                       <OverlayTrigger
                         key={`delete-${account.id}`}
                         placement="top"

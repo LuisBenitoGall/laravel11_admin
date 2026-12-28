@@ -13,6 +13,7 @@ use App\Support\Filters\AdHocFilterApplier;
 use App\Models\CrmContact;
 use App\Models\Document;
 use App\Models\Product;
+use App\Models\CrmAccount;
 use App\Models\UserCompany;
 use App\Observers\CrmContactObserver;
 use App\Observers\UserCompanyObserver;
@@ -53,6 +54,7 @@ class AppServiceProvider extends ServiceProvider{
             // Las políticas deben comprobar la empresa incluso para Super Admin.
             $subject = $arguments[0] ?? null;
             if ($subject instanceof Document || $subject === Document::class
+                || $subject instanceof CrmAccount || $subject === CrmAccount::class
                 || $subject instanceof Product || $subject === Product::class) {
                 return null;
             }

@@ -609,6 +609,8 @@ class CrmAccountController extends Controller{
             "availableLocales" => LocaleTrait::availableLocales(),
             "company" => $company,
             "crm_account" => $account,
+            "can_update_account" => auth()->user()->can('update', $account),
+            "can_delete_account" => auth()->user()->can('delete', $account),
             "users" => $users,
             "rows" => $table,
             "salutations" => $salutations,
@@ -735,6 +737,7 @@ class CrmAccountController extends Controller{
      * 7. Eliminar cuenta.
      */
     public function destroy(CrmAccount $account){
+        \Illuminate\Support\Facades\Gate::authorize('delete', $account);
         $account_id = $account->id;
     
         $account->delete();

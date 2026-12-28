@@ -38,6 +38,7 @@ class AuthServiceProvider extends BaseAuthServiceProvider{
         CustomerProvider::class => CustomerProviderPolicy::class,
         GoogleCalendarIntegration::class => GoogleCalendarIntegrationPolicy::class,
         Product::class => ProductPolicy::class,
+        \App\Models\CrmAccount::class => \App\Policies\Crm\CrmAccountPolicy::class,
         Schedule::class => SchedulePolicy::class,
         ScheduleEvent::class => ScheduleEventPolicy::class
     ];

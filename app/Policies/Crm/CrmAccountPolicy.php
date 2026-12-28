@@ -3,20 +3,15 @@
 namespace App\Policies\Crm;
 
 use App\Models\User;
-use App\Models\Crm\CrmAccount;
+use App\Models\CrmAccount;
 
 class CrmAccountPolicy{
     protected function sameCompany(User $user, CrmAccount $account): bool
     {
-        if (method_exists($user, 'companies')) {
-            return $user->companies()->whereKey($account->company_id)->exists();
-        }
-        if (isset($user->current_company_id)) {
-            return (int) $user->current_company_id === (int) $account->company_id;
-        }
-        return (int) session('company_id') === (int) $account->company_id;
-    }
+        $active = (int) session('currentCompany');
 
+        return $active > 0 && $active === (int) $account->company_id;
+    }
     protected function owns(User $user, CrmAccount $account): bool
     {
         return (int) $account->owner_id === (int) $user->id;
@@ -45,18 +40,9 @@ class CrmAccountPolicy{
     {
         if (!$this->sameCompany($user, $account)) return false;
 
-        if ($user->can('crm-accounts.update') || $user->can('crm-accounts.edit')) {
-            return true;
-        }
-
-        if ($this->owns($user, $account)
-            && ($user->can('crm-accounts.update.own') || $user->can('crm-accounts.edit.own'))) {
-            return true;
-        }
-
-        return false;
+        return $user->can('crm-accounts.update')
+            || ($this->owns($user, $account) && $user->can('crm-accounts.update.own'));
     }
-
     public function delete(User $user, CrmAccount $account): bool
     {
         if (!$this->sameCompany($user, $account)) return false;

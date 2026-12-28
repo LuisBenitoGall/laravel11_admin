@@ -13,6 +13,7 @@ import Checkbox from '@/Components/Checkbox';
 
 export default function CrmAccountAddressTab({
     account,
+    canUpdate = false,
     countries = [],
     currencies = [],
 }) {
@@ -76,6 +77,7 @@ export default function CrmAccountAddressTab({
 
     const onSubmit = e => {
         e.preventDefault();
+        if (!canUpdate) return;
         // Si está activado copiar, replica billing sobre shipping antes de enviar
         let payload = { ...data };
         if (payload.copy_billing_to_shipping) {
@@ -264,7 +266,7 @@ export default function CrmAccountAddressTab({
             </div>
 
             <div className="d-flex justify-content-end gap-2">
-                <PrimaryButton type="submit" disabled={processing}>
+                <PrimaryButton type="submit" disabled={processing || !canUpdate}>
                 {processing ? __('guardando') : __('guardar')}
                 </PrimaryButton>
             </div>

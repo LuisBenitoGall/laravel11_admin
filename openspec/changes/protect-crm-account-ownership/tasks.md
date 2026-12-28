@@ -1,0 +1,4 @@
+- [x] 1.1 Validar especificación y decisiones.
+- [x] 1.2 Aplicar la política y reflejarla en la interfaz.
+- [x] 1.3 Probar titularidad, empresa, edición y conversión.
+- [x] 1.4 Registrar regresión, compilación y revisión del cambio.

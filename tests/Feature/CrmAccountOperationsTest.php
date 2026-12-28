@@ -184,6 +184,90 @@ class CrmAccountOperationsTest extends TestCase
         }
     }
 
+    public static function ownership(): array
+    {
+        return [
+            'titular' => ['self', false, true],
+            'otro titular' => ['other', false, false],
+            'sin titular' => ['none', false, false],
+            'general con otro titular' => ['other', true, true],
+            'general sin titular' => ['none', true, true],
+        ];
+    }
+
+    #[DataProvider('ownership')]
+    public function test_account_actions_follow_persisted_ownership(string $owner, bool $general, bool $allowed): void
+    {
+        $suffix = $general ? '' : '.own';
+        $this->grant('crm-accounts.index', 'crm-accounts.edit', 'crm-accounts.update'.$suffix, 'crm-accounts.destroy'.$suffix);
+        $account = $this->account($this->active, $this->partner);
+        $account->owner_id = match ($owner) {
+            'self' => $this->actor->id,
+            'other' => User::factory()->create()->id,
+            default => null,
+        };
+        $account->save();
+        $contact = $this->contact($this->active, $account);
+        $before = $account->refresh()->getAttributes();
+        $this->get(route('crm-accounts.index'))->assertOk()->assertInertia(fn ($page) => $page
+            ->where('accounts.data.0.can_delete', $allowed));
+        $this->get(route('crm-accounts.edit', $account))->assertOk()->assertInertia(fn ($page) => $page
+            ->where('can_update_account', $allowed)->where('can_delete_account', $allowed));
+
+        $response = $this->putJson(route('crm-accounts.update', $account), [
+            'billing_city' => 'Madrid', 'owner_id' => $this->actor->id,
+        ]);
+        if (!$allowed) {
+            $response->assertForbidden();
+            $this->deleteJson(route('crm-accounts.destroy', $account))->assertForbidden();
+            $this->assertSame($before, $account->refresh()->getAttributes());
+            $this->assertEquals($account->id, $contact->refresh()->crm_account_id);
+            return;
+        }
+
+        $response->assertRedirect(route('crm-accounts.edit', $account));
+        $this->assertSame('Madrid', $account->refresh()->billing_city);
+        $this->assertSame($before['owner_id'], $account->owner_id);
+        $this->delete(route('crm-accounts.destroy', $account))->assertRedirect(route('crm-accounts.index'));
+        $this->assertSoftDeleted($account);
+        $this->assertNull($contact->refresh()->crm_account_id);
+    }
+
+    public function test_own_does_not_allow_edit_side_effects_contacts_or_status(): void
+    {
+        $this->grant('crm-accounts.update.own', 'crm-accounts.destroy.own', 'crm-accounts.edit.own');
+        $missing = $this->account($this->active);
+        $linked = $this->account($this->active, $this->partner);
+        $this->partner->delete();
+        $count = Company::withTrashed()->count();
+        foreach ([$missing, $linked] as $account) {
+            $before = $account->refresh()->getAttributes();
+            $this->getJson(route('crm-accounts.edit', $account))->assertForbidden();
+            $this->getJson(route('crm-accounts.users.filtered-data', $account))->assertForbidden();
+            $this->postJson(route('crm-accounts.status'), ['id' => $account->id])->assertForbidden();
+            $this->assertSame($before, $account->refresh()->getAttributes());
+        }
+        $this->assertSame($count, Company::withTrashed()->count());
+        $this->assertSoftDeleted($this->partner);
+    }
+
+    public function test_edit_alone_does_not_authorize_mutations_and_super_admin_stays_local(): void
+    {
+        $this->grant('crm-accounts.edit');
+        $local = $this->account($this->active, $this->partner);
+        $foreign = $this->account($this->other);
+        foreach (['update', 'delete'] as $ability) {
+            $this->assertFalse($this->actor->can($ability, $local));
+        }
+        $this->putJson(route('crm-accounts.update', $local))->assertForbidden();
+        $this->deleteJson(route('crm-accounts.destroy', $local))->assertForbidden();
+        $this->actor->assignRole('Super Admin');
+        foreach (['update', 'delete'] as $ability) {
+            $this->assertTrue($this->actor->can($ability, $local));
+            $this->assertFalse($this->actor->can($ability, $foreign));
+        }
+    }
+
     public static function directions(): array
     {
         return ['cliente' => [true, false], 'proveedor' => [false, true], 'ambos' => [true, true]];

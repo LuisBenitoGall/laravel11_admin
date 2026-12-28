@@ -220,7 +220,7 @@ export default function Edit({
         });
     }
 
-    if (permissions?.['crm-accounts.destroy'] && isCrmAccount) {
+    if (props.can_delete_account && isCrmAccount) {
         actions.push({
             text: __('eliminar'),
             icon: 'la-trash',
@@ -271,6 +271,7 @@ export default function Edit({
             content: (
                 <CrmAccountAddressTab
                     account={crm_account}
+                    canUpdate={props.can_update_account}
                     countries={countries ?? []}
                     currencies={currencies ?? []}
                 />
