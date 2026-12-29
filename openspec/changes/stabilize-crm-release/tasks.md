@@ -1,0 +1,9 @@
+- [x] 13.1 Brevo, consentimiento, fallos y reintentos. [Evidencia](../stabilize-brevo-sync/informe.md).
+- [ ] 13.2 Revisar permisos y aislamiento multiempresa.
+- [ ] 13.3 Resolver dependencias y riesgos residuales.
+- [ ] 13.4 Medir y optimizar rendimiento sin retirar controles de empresa.
+- [ ] 13.5 Corregir y verificar presentación móvil y traducciones.
+- [ ] 13.6 Clasificar limitaciones y contrastar acciones visibles.
+- [ ] 13.6.1 Ejecutar la regresión integral de la rama y emitir acta por revisión.
+- [ ] 13.7 Ensayar conmutación y reversión en preproducción autorizada.
+- [ ] 13.8 Revalidar la candidata y emitir dictamen final.

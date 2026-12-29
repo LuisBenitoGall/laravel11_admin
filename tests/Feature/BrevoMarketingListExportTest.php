@@ -353,7 +353,7 @@ class BrevoMarketingListExportTest extends TestCase
         ]);
     }
 
-    public function test_current_sync_still_includes_a_member_after_consent_is_withdrawn(): void
+    public function test_withdrawal_prevents_readding_an_absent_member(): void
     {
         $list = $this->listWithActiveMember();
         $this->user->forceFill(['accept_emails' => false])->save();
@@ -366,8 +366,8 @@ class BrevoMarketingListExportTest extends TestCase
         (new BrevoMarketingService())->syncListMembers($list);
 
         $this->assertSame('ok', $list->refresh()->brevo_sync_status);
-        Http::assertSent(fn ($request) => $request->method() === 'POST'
-            && $request['email'] === 'member@example.test' && $request['listIds'] === [99]);
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request) => $request->method() === 'GET');
         $this->assertDatabaseHas('marketing_list_users', [
             'marketing_list_id' => $list->id, 'user_id' => $this->user->id, 'status' => 1,
         ]);
@@ -380,7 +380,7 @@ class BrevoMarketingListExportTest extends TestCase
             'company_id' => 1,
         ]);
 
-        $member = User::factory()->create(['email' => 'test@example.com', 'status' => 1]);
+        $member = User::factory()->create(['email' => 'test@example.com', 'status' => 1, 'accept_emails' => true]);
         MarketingListUser::create([
             'marketing_list_id' => $list->id,
             'user_id'           => $member->id,
@@ -477,6 +477,137 @@ class BrevoMarketingListExportTest extends TestCase
             ->post(route('marketing-lists.export-brevo', $list->id))
             ->assertForbidden();
         Queue::assertNothingPushed();
+    }
+
+    public function test_withdrawal_only_removes_the_contact_from_the_remote_list(): void
+    {
+        $list = $this->listWithActiveMember();
+        Http::fake(function ($request) {
+            if ($request->method() === 'GET') {
+                $this->user->forceFill(['accept_emails' => false])->save();
+
+                return Http::response(['contacts' => [['email' => 'MEMBER@example.test']]]);
+            }
+
+            return Http::response([], 204);
+        });
+
+        (new BrevoMarketingService())->syncListMembers($list);
+
+        Http::assertSentCount(2);
+        Http::assertSent(fn ($request) => $request->method() === 'POST'
+            && str_ends_with($request->url(), '/contacts/lists/99/contacts/remove')
+            && $request['emails'] === ['member@example.test']);
+        $this->assertSame('ok', $list->refresh()->brevo_sync_status);
+        $this->assertDatabaseHas('marketing_list_users', [
+            'marketing_list_id' => $list->id, 'user_id' => $this->user->id, 'status' => 1,
+        ]);
+        $this->assertFalse($this->user->refresh()->canReceiveMarketingEmails());
+    }
+
+    public function test_missing_remote_id_stops_the_job_before_member_sync(): void
+    {
+        $list = $this->listWithActiveMember();
+        $list->forceFill(['brevo_list_id' => null, 'brevo_sync_status' => 'pending'])->save();
+        Http::fake([
+            '*/contacts/folders/55' => Http::response(['id' => 55]),
+            '*/contacts/lists' => Http::response([], 201),
+            '*' => Http::response([], 400),
+        ]);
+
+        (new SyncMarketingListToBrevo($list->id))->handle(app(BrevoMarketingService::class));
+        Http::assertSentCount(2);
+        $this->assertSame('error', $list->refresh()->brevo_sync_status);
+        $this->assertNull($list->brevo_list_id);
+    }
+
+    public function test_unreadable_remote_list_never_triggers_a_rename_or_member_changes(): void
+    {
+        $list = $this->listWithActiveMember();
+        Http::fake([
+            '*/contacts/folders/55' => Http::response(['id' => 55]),
+            '*/contacts/lists/99' => Http::response([], 503),
+            '*' => Http::response([], 400),
+        ]);
+
+        (new SyncMarketingListToBrevo($list->id))->handle(app(BrevoMarketingService::class));
+        Http::assertSentCount(2);
+        Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
+        $this->assertSame('error', $list->refresh()->brevo_sync_status);
+    }
+
+    public function test_failed_preparation_cannot_be_overwritten_by_member_sync(): void
+    {
+        $list = $this->listWithActiveMember();
+        $previous = $list->brevo_synced_at;
+        $list->forceFill(['brevo_sync_status' => 'pending'])->save();
+        Http::fake([
+            '*/contacts/folders/55' => Http::response(['id' => 55]),
+            '*/contacts/lists/99' => Http::sequence()->push(['name' => 'Old'])->push(['message' => 'offline'], 503),
+            '*' => Http::response(['contacts' => []]),
+        ]);
+
+        (new SyncMarketingListToBrevo($list->id))->handle(app(BrevoMarketingService::class));
+
+        $this->assertSame('error', $list->refresh()->brevo_sync_status);
+        $this->assertNotEmpty($list->brevo_sync_error);
+        $this->assertTrue($previous->equalTo($list->brevo_synced_at));
+        Http::assertSentCount(3);
+    }
+
+    public function test_manual_export_has_one_reserved_delivery_and_can_be_repeated_after_error(): void
+    {
+        $list = $this->listWithActiveMember();
+        $url = route('marketing-lists.export-brevo', $list);
+        $this->actingAs($this->user)->withSession(['currentCompany' => 1]);
+        $states = [];
+        Http::fake(function ($request) use ($list, &$states) {
+            $states[] = $list->fresh()->brevo_sync_status;
+            return match (count($states)) {
+                1 => Http::response([], 503),
+                2 => Http::response(['id' => 55]),
+                3 => Http::response(['name' => "{$list->name} [ERP#1-{$list->id}]"]),
+                4 => Http::response(['contacts' => []]),
+                5 => Http::response([], 201),
+                default => Http::response([], 400),
+            };
+        });
+        $queue = Queue::connection('brevo');
+        $this->post($url)->assertRedirect();
+        $this->post($url)->assertRedirect();
+        $this->assertDatabaseCount('jobs', 1);
+        $this->assertSame(1, $queue->size('brevo'));
+        $delivery = $queue->pop('brevo');
+        $this->assertSame(1, $delivery->maxTries());
+        $this->assertGreaterThan(3600, config('queue.connections.brevo.retry_after'));
+        $this->travel(3601)->seconds();
+        $this->assertNull($queue->pop('brevo'));
+        $this->travelBack();
+        $delivery->fire();
+        $this->assertSame('error', $list->refresh()->brevo_sync_status);
+        $this->assertSame(0, $queue->size('brevo'));
+        Http::assertSentCount(1);
+
+        $this->post($url)->assertRedirect();
+        $this->assertSame('pending', $list->refresh()->brevo_sync_status);
+        $this->assertSame(1, $queue->size('brevo'));
+        $queue->pop('brevo')->fire();
+        $this->assertSame(array_fill(0, 5, 'pending'), $states);
+        $this->assertSame('ok', $list->refresh()->brevo_sync_status);
+        $this->assertNull($list->brevo_sync_error);
+        $this->assertSame(0, $queue->size('brevo'));
+    }
+
+    public function test_dispatch_failure_does_not_leave_an_orphaned_pending_status(): void
+    {
+        $list = $this->listWithActiveMember();
+        $before = $list->brevo_sync_status;
+        \Illuminate\Support\Facades\Bus::shouldReceive('dispatch')->once()->andThrow(new \RuntimeException('offline'));
+        $this->actingAs($this->user)->withSession(['currentCompany' => 1])
+            ->post(route('marketing-lists.export-brevo', $list))
+            ->assertRedirect()->assertSessionHas('alert');
+        $this->assertSame($before, $list->refresh()->brevo_sync_status);
+        $this->assertDatabaseCount('jobs', 0);
     }
 
     public function test_job_reconciles_members_after_partial_failure_and_replay(): void

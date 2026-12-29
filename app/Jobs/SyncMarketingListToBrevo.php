@@ -26,9 +26,11 @@ class SyncMarketingListToBrevo implements ShouldQueue
      * Se ajusta en el constructor según el tamaño de la lista.
      */
     public $timeout = 300;
+    public int $tries = 1;
 
     public function __construct(int $listId, ?int $triggeredBy = null)
     {
+        $this->onConnection('brevo')->onQueue('brevo');
         $this->listId      = $listId;
         $this->triggeredBy = $triggeredBy;
 
@@ -52,17 +54,28 @@ class SyncMarketingListToBrevo implements ShouldQueue
         }
 
         try {
-            // Misma lógica que tenías en el controlador
             $brevo->ensureRemoteList($list);
+            if ($list->brevo_sync_status === 'error') {
+                return;
+            }
+            if (! $list->brevo_list_id) {
+                throw new \RuntimeException('Missing remote list ID');
+            }
+
             $brevo->syncListMembers($list);
         } catch (\Throwable $e) {
             Log::error('Brevo sync job failed', [
                 'list_id'      => $list->id,
                 'triggered_by' => $this->triggeredBy,
-                'error'        => $e->getMessage(),
+                'exception'    => $e::class,
             ]);
 
-            // El propio servicio ya actualiza brevo_sync_status / brevo_sync_error
+            if ($list->refresh()->brevo_sync_status !== 'error') {
+                $list->forceFill([
+                    'brevo_sync_status' => 'error',
+                    'brevo_sync_error' => 'sync_failed',
+                ])->save();
+            }
         }
     }
 

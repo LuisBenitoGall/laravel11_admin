@@ -1,0 +1,10 @@
+# Regresión integral de refactor_laravel13
+
+Ejecutar tras 13.6 y antes de 13.7. Repetir si cambia la candidata. El resultado de cada subfase cubre solo su ámbito. Comparar con el [dictamen inicial](../assess-release-readiness/informe.md).
+
+1. Registrar raíz, rama, SHA, estado limpio, versiones, hashes de ambos bloqueos y diferencia acumulada frente al origen 7ce421ed. Usar una copia privada nueva del commit completo, sin archivos de entorno heredados ni configuración cacheada. Verificar conexiones, discos, URL local de Playwright y simulaciones antes de ejecutar.
+2. Reconstruir desde los bloqueos según el [procedimiento](../assess-release-readiness/reversion.md). Validar Composer, requisitos de plataforma, auditorías, cliente, manifiesto, SSR y cachés. Contrastar las rutas antes y después de cachear con las 488 inventariadas y explicar cualquier cambio.
+3. Ejecutar PHPUnit sin filtros en SQLite en memoria y MySQL desechable. Contrastar las omisiones y las [17 áreas](../define-crm-acceptance/matriz.md), pruebas positivas y negativas, persistencia, reversión ante fallos y aislamiento incluso para Super Admin. Registrar por separado las 74 limitaciones y cualquier reclasificación aprobada.
+4. Repetir [acceso y sesión](../verify-access-acceptance/informe.md), [flujos operativos](../verify-operational-acceptance/informe.md) e [integraciones](../verify-integration-resilience/informe.md), incluidos consumidor Brevo privado, retirada de consentimiento, fallos y repetición manual. Sin proveedores reales, cron ni trabajadores compartidos.
+5. Repetir Playwright, hidratación, historial, formularios y exportaciones, [capturas y mediciones](../verify-visual-performance/informe.md) con los dos idiomas y tamaños, incluyendo recorridos corregidos. Verificar controles accesibles y separar tiempos de kernel, navegador y SSR.
+6. Registrar por SHA comandos, resultados, omisiones, incidencias, diferencias autorizadas y responsables. Verificar cierre de procesos, diff y OpenSpec estricto. Una fuga, pérdida, efecto externo real o diferencia sin explicar bloquea la aceptación. Ensayar la reversión de infraestructura únicamente con autorización independiente.

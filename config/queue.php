@@ -43,6 +43,16 @@ return [
             'after_commit' => false,
         ],
 
+        // Misma conexión que las listas para confirmar el trabajo y el estado juntos.
+        'brevo' => [
+            'driver' => 'database',
+            'connection' => null,
+            'table' => 'jobs',
+            'queue' => 'brevo',
+            'retry_after' => 3900,
+            'after_commit' => false,
+        ],
+
         'beanstalkd' => [
             'driver' => 'beanstalkd',
             'host' => env('BEANSTALKD_QUEUE_HOST', 'localhost'),

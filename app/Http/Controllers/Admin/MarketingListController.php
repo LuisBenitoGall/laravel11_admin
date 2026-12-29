@@ -848,16 +848,26 @@ class MarketingListController extends Controller
             abort(403, 'Empresa no válida para esta lista.');
         }
 
-        if ($list->brevo_sync_status === 'pending') {
-            return back()->with('msg', __('lista_export_brevo_en_proceso'));
+        try {
+            DB::transaction(function () use ($list, $currentCompanyId) {
+                $locked = MarketingList::where('company_id', $currentCompanyId)
+                    ->lockForUpdate()->findOrFail($list->id);
+                if ($locked->brevo_sync_status === 'pending') {
+                    return;
+                }
+
+                $locked->forceFill([
+                    'brevo_sync_status' => 'pending',
+                    'brevo_sync_error' => null,
+                ])->save();
+
+                \Illuminate\Support\Facades\Bus::dispatch(new SyncMarketingListToBrevo($locked->id, Auth::id()));
+            });
+        } catch (\Throwable $e) {
+            \Log::error('Brevo dispatch failed', ['list_id' => $list->id, 'exception' => $e::class]);
+
+            return back()->with('alert', __('error_exportando_lista_brevo'));
         }
-
-        $list->forceFill([
-            'brevo_sync_status' => 'pending',
-            'brevo_sync_error'  => null,
-        ])->save();
-
-        SyncMarketingListToBrevo::dispatch($list->id, Auth::id());
 
         return back()->with('msg', __('lista_export_brevo_en_proceso'));
     }

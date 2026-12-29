@@ -1,0 +1,4 @@
+- [x] 1.1 Validar especificación y reproducir los fallos.
+- [x] 1.2 Proteger consentimiento y errores de preparación.
+- [x] 1.3 Aislar entrega, probar reserva y documentar consumidor.
+- [x] 1.4 Repetir suite en ambos motores y revisar cambios.

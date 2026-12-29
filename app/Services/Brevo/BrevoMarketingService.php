@@ -48,9 +48,7 @@ class BrevoMarketingService
             $alignResult = $this->alignRemoteListName($list, $remoteName);
 
             if ($alignResult === 'ok') {
-                $list->brevo_sync_status = 'ok';
-                $list->brevo_sync_error = null;
-                $list->save();
+                $this->savePreparation($list);
 
                 return $list;
             }
@@ -75,10 +73,11 @@ class BrevoMarketingService
 
                 if ($response->successful()) {
                     $data = $response->json();
-                    $list->brevo_list_id = $data['id'] ?? null;
-                    $list->brevo_sync_status = 'ok';
-                    $list->brevo_sync_error = null;
-                    $list->save();
+                    if (! filter_var($data['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
+                        throw new \RuntimeException('Brevo list id missing in response.');
+                    }
+                    $list->brevo_list_id = $data['id'];
+                    $this->savePreparation($list);
 
                     return $list;
                 }
@@ -87,9 +86,7 @@ class BrevoMarketingService
                 $existingId = $this->findListIdInFolderByName((int) $list->brevo_folder_id, $remoteName);
                 if ($existingId !== null) {
                     $list->brevo_list_id = $existingId;
-                    $list->brevo_sync_status = 'ok';
-                    $list->brevo_sync_error = null;
-                    $list->save();
+                    $this->savePreparation($list);
 
                     $this->alignRemoteListName($list, $remoteName);
 
@@ -133,10 +130,12 @@ class BrevoMarketingService
         $remoteList = $this->fetchRemoteList((int) $list->brevo_list_id);
 
         if ($remoteList === null) {
-            Log::warning('Brevo: no se pudo leer la lista remota antes de renombrar', [
-                'list_id' => $list->id,
-                'brevo_list_id' => $list->brevo_list_id,
-            ]);
+            $list->forceFill([
+                'brevo_sync_status' => 'error',
+                'brevo_sync_error' => 'list_read_failed',
+            ])->save();
+
+            return 'error';
         } elseif (! empty($remoteList['gone'])) {
             Log::info('Brevo: lista remota inexistente, se vuelve a crear o enlazar', [
                 'crm_list_id' => $list->id,
@@ -209,13 +208,13 @@ class BrevoMarketingService
                 return ['gone' => true];
             }
 
-            if ($response->failed()) {
+            if (! $response->successful()) {
                 return null;
             }
 
             $data = $response->json();
 
-            return is_array($data) ? $data : null;
+            return is_string($data['name'] ?? null) && trim($data['name']) !== '' ? $data : null;
         } catch (Throwable $e) {
             Log::warning('Brevo: exception fetching remote list', [
                 'brevo_list_id' => $brevoListId,
@@ -224,6 +223,16 @@ class BrevoMarketingService
 
             return null;
         }
+    }
+
+    private function savePreparation(MarketingList $list): void
+    {
+        // Una exportación en curso solo termina al conciliar los miembros.
+        if ($list->brevo_sync_status !== 'pending') {
+            $list->brevo_sync_status = 'ok';
+        }
+        $list->brevo_sync_error = null;
+        $list->save();
     }
 
     protected function isRenameNoOpError(string $message): bool
@@ -293,9 +302,21 @@ class BrevoMarketingService
     {
         if (!$list->brevo_list_id) {
             $this->ensureRemoteList($list);
+            if ($list->brevo_sync_status === 'error' || ! $list->brevo_list_id) {
+                return;
+            }
         }
 
-        // 1) Estado en CRM
+        $brevoEmails = $this->fetchListEmailsFromBrevo($list->brevo_list_id);
+        if ($brevoEmails === null) {
+            $list->brevo_sync_status = 'error';
+            $list->brevo_sync_error = json_encode([['stage' => 'fetch', 'error' => 'incomplete_contact_list']]);
+            $list->save();
+
+            return;
+        }
+
+        // Consultar el consentimiento después de leer todas las páginas remotas.
         $members = MarketingListUser::query()
             ->where('marketing_list_id', $list->id)
             ->where('status', 1)
@@ -303,7 +324,7 @@ class BrevoMarketingService
                 $q->where('status', 1);
             }])
             ->get()
-            ->filter(fn (MarketingListUser $mlu) => $mlu->user !== null && !empty($mlu->user->email));
+            ->filter(fn (MarketingListUser $mlu) => $mlu->user?->canReceiveMarketingEmails());
 
         // Map CRM: email => User
         $crmByEmail = [];
@@ -315,18 +336,6 @@ class BrevoMarketingService
         }
 
         $crmEmails = array_keys($crmByEmail);
-
-        // Si no hay miembros en CRM, la lista debería quedar vacía en Brevo
-        // (es decir, quitamos todos los contactos de la lista remota).
-        // 2) Estado actual en Brevo
-        $brevoEmails = $this->fetchListEmailsFromBrevo($list->brevo_list_id);
-        if ($brevoEmails === null) {
-            $list->brevo_sync_status = 'error';
-            $list->brevo_sync_error = json_encode([['stage' => 'fetch', 'error' => 'incomplete_contact_list']]);
-            $list->save();
-
-            return;
-        }
 
         $toAddOrUpdate = array_diff($crmEmails, []); // todos los de CRM se aseguran arriba
         $toRemove      = array_diff($brevoEmails, $crmEmails);
@@ -660,9 +669,7 @@ class BrevoMarketingService
             }
 
             $list->brevo_folder_id   = $folderId;
-            $list->brevo_sync_status = 'ok';
-            $list->brevo_sync_error  = null;
-            $list->save();
+            $this->savePreparation($list);
         } catch (Throwable $e) {
             Log::error('Brevo: exception creating folder', [
                 'list_id' => $list->id,
