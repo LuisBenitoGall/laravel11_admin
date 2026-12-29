@@ -10,7 +10,7 @@
 - [x] 2.2 Preparar y verificar Laravel 12 con pruebas de rutas, formularios, documentos y almacenamiento.
 - [x] 2.3 Resolver la compatibilidad de Inertia, revisar las importaciones antiguas y comparar cliente, SSR e historial. [Evidencia de 9.5.5](../prepare-crm-staging/informe.md).
 - [x] 2.4 Resolver las dependencias de Laravel 13 y PHPUnit 12. Probar autenticación, CSRF, permisos, caché y trabajos. [Ensayos de 12.4](../verify-integration-resilience/informe.md).
-- [ ] 2.5 Registrar por etapa el cambio OpenSpec, las versiones, diferencias, pruebas y punto de reversión antes de continuar.
+- [x] 2.5 Registrar por etapa el cambio OpenSpec, las versiones, diferencias, pruebas y punto de reversión antes de continuar. [Registro retrospectivo y límites de reversión](../assess-release-readiness/etapas.md).
 
 ## 3. Aceptación y entrega
 - [ ] 3.1 Comparar todos los flujos inventariados, incluidos contactos, oportunidades, campañas, documentos, calendario y formularios externos.

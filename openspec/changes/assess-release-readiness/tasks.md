@@ -1,0 +1,3 @@
+- [x] 1.1 Contrastar revisión, bloqueos y resultados.
+- [x] 1.2 Registrar etapas, construcción, controles y reversión.
+- [x] 1.3 Emitir dictamen, revisar enlaces y validar OpenSpec.
