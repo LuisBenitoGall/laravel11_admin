@@ -9,6 +9,7 @@ use App\Models\Module;
 use App\Models\User;
 use App\Models\UserCompany;
 use App\Support\CompanyContext;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -50,6 +51,34 @@ class CompanySessionTest extends TestCase
     private function revoke(Company $company): void
     {
         UserCompany::where('user_id', $this->actor->id)->where('company_id', $company->id)->delete();
+    }
+
+    public function test_company_selection_requires_csrf_protection_and_an_active_link(): void
+    {
+        // Mantener la validación real de Laravel incluso en el proceso PHPUnit.
+        $this->app->instance(PreventRequestForgery::class, new class($this->app, $this->app['encrypter']) extends PreventRequestForgery {
+            protected function runningUnitTests(): bool
+            {
+                return false;
+            }
+        });
+
+        $url = route('companies.select');
+        $payload = ['selectedCompany' => $this->second->id];
+        $token = $this->app['session']->token();
+        foreach ([[], ['X-CSRF-TOKEN' => 'invalid']] as $headers) {
+            $this->postJson($url, $payload, $headers)->assertStatus(419)
+                ->assertSessionHas('currentCompany', $this->first->id)
+                ->assertSessionHas('companyModules', ['crm']);
+        }
+
+        $headers = ['X-CSRF-TOKEN' => $token];
+        $this->postJson($url, ['selectedCompany' => $this->foreign->id], $headers)
+            ->assertForbidden()->assertSessionHas('currentCompany', $this->first->id);
+        $this->postJson($url, $payload, $headers)->assertRedirect()
+            ->assertSessionHas('currentCompany', $this->second->id)
+            ->assertSessionHas('companyModules', ['products'])
+            ->assertSessionHas('companySettings', fn ($settings) => $settings->company_id === $this->second->id);
     }
 
     public function test_both_selectors_replace_company_context_modules_and_settings(): void

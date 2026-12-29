@@ -409,7 +409,7 @@ Route::middleware(['web', 'auth', 'admin_user', 'company', 'current_company'])->
         Route::delete('/companies/{company}/logo', [CompanyController::class, 'deleteLogo'])->name('companies.logo.delete')->middleware('permission:companies.edit');
         Route::post('/companies/status', [CompanyController::class, 'status'])->name('companies.status')->middleware('permission:companies.edit');
         Route::get('/companies/{company}/select', [CompanyController::class, 'selectCompany'])->name('companies.select-get')->middleware('permission:companies.index');
-        Route::post('/companies/select', [CompanyController::class, 'selectCompanyPost'])->name('companies.select')->withoutMiddleware(VerifyCsrfToken::class);
+        Route::post('/companies/select', [CompanyController::class, 'selectCompanyPost'])->name('companies.select');
         //->middleware('permission:companies.index')
     //});
 

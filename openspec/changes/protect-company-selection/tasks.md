@@ -1,0 +1,3 @@
+- [x] 1.1 Reproducir el cambio sin token antes de la corrección.
+- [x] 1.2 Retirar las excepciones y verificar denegaciones y acceso autorizado.
+- [x] 1.3 Documentar la regresión y validar OpenSpec.
