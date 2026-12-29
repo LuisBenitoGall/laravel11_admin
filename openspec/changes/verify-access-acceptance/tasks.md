@@ -1,0 +1,4 @@
+- [x] 1.1 Verificar aislamiento y validar los escenarios.
+- [x] 1.2 Comprobar sesión y CSRF en servidor local con navegador.
+- [x] 1.3 Verificar acceso, permisos, cambio y revocación en las pruebas aisladas.
+- [x] 1.4 Registrar resultados, discrepancias y alcance pendiente.
