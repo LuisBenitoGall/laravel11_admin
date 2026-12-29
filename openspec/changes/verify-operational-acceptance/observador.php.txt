@@ -1,0 +1,26 @@
+<?php
+namespace Tests;
+require __DIR__.'/vendor/autoload.php';
+abstract class TestCase extends \Illuminate\Foundation\Testing\TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $events=$this->app['events'];
+        $ops=null;
+        $events->listen(\Illuminate\Routing\Events\RouteMatched::class, function () use (&$ops) { $ops=[]; });
+        $events->listen(\Illuminate\Database\Events\QueryExecuted::class, function ($q) use (&$ops) {
+            if (is_array($ops) && preg_match('/^\s*(insert|update|delete|replace)\b/i',$q->sql,$m)) $ops[]=strtolower($m[1]);
+        });
+        $events->listen(\Illuminate\Foundation\Http\Events\RequestHandled::class, function ($event) use (&$ops) {
+            $r=$event->request->route();
+            if ($r instanceof \Illuminate\Routing\Route) {
+                $res=$event->response;
+                $validation=($res->exception ?? null) instanceof \Illuminate\Validation\ValidationException;
+                $ops ??= []; sort($ops);
+                file_put_contents(__DIR__.'/requests1203.tsv',implode("\t",[implode('|',$r->methods()),$r->uri(),$res->getStatusCode(),static::class,$this->name(),(int)$validation,implode(',',$ops)])."\n",FILE_APPEND);
+            }
+            $ops=null;
+        });
+    }
+}

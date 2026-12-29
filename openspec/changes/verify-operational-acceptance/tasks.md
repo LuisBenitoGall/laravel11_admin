@@ -1,0 +1,3 @@
+- [x] 1.1 Validar alcance y copia.
+- [x] 1.2 Contrastar escenarios en ambos motores y documentar diferencias.
+- [x] 1.3 Revisar referencias de interfaz y límites de aceptación.
