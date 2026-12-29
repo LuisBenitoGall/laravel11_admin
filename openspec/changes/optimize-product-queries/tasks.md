@@ -1,0 +1,3 @@
+- [x] 1.1 Verificar copia y medir la referencia.
+- [x] 1.2 Probar y optimizar ambas respuestas.
+- [x] 1.3 Repetir mediciones, contrastar tiempos y ejecutar regresión en ambos motores.

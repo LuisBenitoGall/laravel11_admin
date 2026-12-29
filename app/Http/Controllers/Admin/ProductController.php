@@ -129,7 +129,8 @@ class ProductController extends Controller{
         $ctx = app(CompanyContext::class);
         $currentCompanyId = (int) $ctx->id();
 
-        $query = Product::where('company_id', $currentCompanyId);
+        $query = Product::where('company_id', $currentCompanyId)
+            ->with(['createdBy.avatar', 'createdBy.phones', 'updatedBy.avatar', 'updatedBy.phones']);
 
         // Filtros dinámicos
         $filters = [

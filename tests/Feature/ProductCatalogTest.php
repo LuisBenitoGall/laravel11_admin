@@ -64,6 +64,59 @@ class ProductCatalogTest extends TestCase
         ]);
     }
 
+    #[\PHPUnit\Framework\Attributes\TestWith(['products.index'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['products.filtered-data'])]
+    public function test_product_authorship_queries_are_bounded(string $route): void
+    {
+        $this->grant('module_products', 'products.index');
+        $editor = User::factory()->create();
+        $editor->phones()->create(['e164' => '+12025550123']);
+        \App\Models\UserImage::create([
+            'user_id' => $editor->id, 'image' => 'editor.png', 'public' => true, 'featured' => true,
+        ]);
+        $this->product($this->other);
+        $local = $this->product($this->active);
+        $local->update(['updated_by' => $editor->id]);
+        $url = route($route, ['ref' => 'REF-', 'per_page' => 10]);
+        $headers = ['X-Inertia' => 'true', 'X-Inertia-Version' => (new \App\Http\Middleware\HandleInertiaRequests())->version(request())];
+        $reads = 0;
+        \Illuminate\Support\Facades\DB::listen(function ($query) use (&$reads) {
+            if (preg_match('/\bfrom\s+[\x60"]?(users|user_images|phones)\b/i', $query->sql)) {
+                $reads++;
+            }
+        });
+
+        foreach ([1, 10] as $size) {
+            for ($i = 2; $i <= $size; $i++) {
+                $local->replicate()->forceFill([
+                    'name' => "Item $i", 'slug' => "item-$i", 'ref' => "REF-$i",
+                ])->save();
+            }
+            $reads = 0;
+            if ($route === 'products.index') {
+                $response = $this->get($url, $headers)->assertOk();
+                $response->assertJsonPath('props.table.rows.meta.total', $size);
+                $rows = $response->json('props.table.rows.data');
+            } else {
+                $rows = $this->getJson($url)->assertOk()->json('products');
+            }
+            self::assertCount($size, $rows);
+            self::assertSame($local->id, $rows[0]['id']);
+            foreach ($rows as $row) {
+                self::assertSame($this->actor->id, $row['created_by']['id']);
+                self::assertSame($editor->id, $row['updated_by']['id']);
+                self::assertStringEndsWith('/users/editor.png', $row['updated_by']['avatar']);
+                self::assertSame(1, $row['updated_by']['phones_count']);
+            }
+            if ($size === 1) {
+                self::assertGreaterThan(0, $reads);
+                $baseline = $reads;
+            } else {
+                self::assertLessThanOrEqual($baseline, $reads);
+            }
+        }
+    }
+
     public function test_product_creation_export_and_soft_delete_use_active_company(): void
     {
         $this->grant('module_products', 'products.create', 'products.index', 'products.destroy');
