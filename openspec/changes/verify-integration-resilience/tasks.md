@@ -1,0 +1,3 @@
+- [x] 1.1 Validar alcance y aislar servicios.
+- [x] 1.2 Probar recuperación de variantes y sincronización.
+- [x] 1.3 Contrastar motores y documentar las integraciones y límites.

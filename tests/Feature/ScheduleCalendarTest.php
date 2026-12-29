@@ -303,5 +303,32 @@ class ScheduleCalendarTest extends TestCase
         $this->assertSoftDeleted($event);
         Http::assertNothingSent();
     }
+
+    public function test_expired_google_authorization_recovers_after_outage_and_reuses_renewal(): void
+    {
+        $current = $this->integration();
+        $other = $this->integration($this->member);
+        $current->forceFill(['token_expires_at' => now()->subMinute(), 'refresh_token' => 'synthetic'])->save();
+        $client = new \App\Services\GoogleCalendarService($current);
+        Http::preventStrayRequests();
+        Http::fakeSequence('https://oauth2.googleapis.com/token')
+            ->push([], 503)
+            ->push(['access_token' => 'renewed', 'expires_in' => 3600]);
+
+        try {
+            $client->getValidAccessToken();
+            $this->fail('Se esperaba un fallo temporal de renovación');
+        } catch (\RuntimeException $error) {
+            $this->assertStringContainsString('503', $error->getMessage());
+        }
+        $this->assertTrue($current->refresh()->token_expires_at->isPast());
+        $this->assertSame('synthetic', $current->access_token);
+        $this->assertSame('renewed', $client->getValidAccessToken());
+        $this->assertTrue($current->refresh()->token_expires_at->isFuture());
+        $this->assertSame('renewed', $client->getValidAccessToken());
+        $this->assertSame('synthetic', $other->refresh()->access_token);
+        Http::assertSentCount(2);
+    }
+
 }
 

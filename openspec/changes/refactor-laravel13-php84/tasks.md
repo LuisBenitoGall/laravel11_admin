@@ -9,12 +9,12 @@
 - [x] 2.1 En un cambio independiente, reproducir y corregir el error sintáctico y los tres avisos. Validar Laravel 11 con PHP 8.4.
 - [x] 2.2 Preparar y verificar Laravel 12 con pruebas de rutas, formularios, documentos y almacenamiento.
 - [x] 2.3 Resolver la compatibilidad de Inertia, revisar las importaciones antiguas y comparar cliente, SSR e historial. [Evidencia de 9.5.5](../prepare-crm-staging/informe.md).
-- [ ] 2.4 Resolver las dependencias de Laravel 13 y PHPUnit 12. Probar autenticación, CSRF, permisos, caché y trabajos.
+- [x] 2.4 Resolver las dependencias de Laravel 13 y PHPUnit 12. Probar autenticación, CSRF, permisos, caché y trabajos. [Ensayos de 12.4](../verify-integration-resilience/informe.md).
 - [ ] 2.5 Registrar por etapa el cambio OpenSpec, las versiones, diferencias, pruebas y punto de reversión antes de continuar.
 
 ## 3. Aceptación y entrega
 - [ ] 3.1 Comparar todos los flujos inventariados, incluidos contactos, oportunidades, campañas, documentos, calendario y formularios externos.
-- [ ] 3.2 Verificar aislamiento, integridad en MySQL, reintentos simulados y ausencia de efectos externos reales.
+- [x] 3.2 Verificar aislamiento, integridad en MySQL, reintentos simulados y ausencia de efectos externos reales. [Ensayos de 12.4](../verify-integration-resilience/informe.md).
 - [ ] 3.3 Comparar capturas, tiempos y consultas bajo las mismas condiciones. Investigar desviaciones y cerrar regresiones.
 - [x] 3.4 Ensayar la reversión aislada y documentar el procedimiento de entrega sin desplegar.
 - [ ] 3.5 Revisar evidencias, validar OpenSpec en modo estricto y archivar solo tras completar los cambios asociados.

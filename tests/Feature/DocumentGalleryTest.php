@@ -371,4 +371,63 @@ class DocumentGalleryTest extends TestCase
         $this->assertSame([30, 20], array_slice(getimagesize($disk->path($doc->path)), 0, 2));
         $this->assertSame([30, 20, $disk->size($doc->path)], [$doc->width, $doc->height, $doc->size_bytes]);
     }
+
+    public function test_variant_job_recovers_after_interruption_without_duplicate_files(): void
+    {
+        $doc = $this->createDocument([
+            'is_image' => true, 'extension' => 'jpg', 'mime_type' => 'image/jpeg',
+            'path' => "companies/{$this->companyA->id}/documents/originals/retry.jpg",
+        ]);
+        $disk = Storage::disk('local');
+        $job = new ProcessDocumentVariants($doc->id);
+        $service = app(\App\Services\DocumentService::class);
+        $job->handle($service);
+        $this->assertDatabaseCount('document_variants', 0);
+        $disk->put($doc->path, 'invalid');
+        $job->handle($service);
+        $this->assertDatabaseCount('document_variants', 0);
+
+        $image = imagecreatetruecolor(800, 400);
+        imagefill($image, 0, 0, imagecolorallocate($image, 210, 40, 20));
+        imagejpeg($image, $disk->path($doc->path), 90);
+        $original = $disk->get($doc->path);
+        $queue = new \Illuminate\Queue\DatabaseQueue($this->app['db']->connection(), 'jobs', 'variants-test');
+        $queue->setContainer($this->app);
+        $queue->setConnectionName('database');
+        $queue->push($job);
+        $first = $queue->pop();
+        $this->assertSame(1, $first->attempts());
+        $broken = \Mockery::mock(\App\Services\DocumentService::class);
+        $broken->shouldReceive('resolveVariantPath')->once()->andReturnUsing([$service, 'resolveVariantPath']);
+        $broken->shouldReceive('resolveVariantPath')->once()->andThrow(new \RuntimeException('interrupted'));
+        $this->app->instance(\App\Services\DocumentService::class, $broken);
+        try {
+            $first->fire();
+            $this->fail('Se esperaba una interrupción de la segunda variante');
+        } catch (\RuntimeException $error) {
+            $this->assertSame('interrupted', $error->getMessage());
+            $first->release(0);
+        } finally {
+            $this->app->instance(\App\Services\DocumentService::class, $service);
+        }
+
+        $this->assertDatabaseCount('document_variants', 1);
+        $second = $queue->pop();
+        $this->assertSame(2, $second->attempts());
+        $second->fire();
+        $this->assertSame(0, $queue->size());
+        $job->handle($service);
+        $this->assertSame($original, $disk->get($doc->path));
+        $this->assertCount(4, $disk->allFiles());
+        $this->assertDatabaseCount('document_variants', 3);
+        foreach (['thumb_sm' => 200, 'thumb_md' => 480, 'preview' => 800] as $variant => $width) {
+            $row = \App\Models\DocumentVariant::where('document_id', $doc->id)->where('variant', $variant)->sole();
+            $this->assertEquals($doc->company_id, $row->company_id);
+            $this->assertSame($service->resolveVariantPath($doc->company_id, $doc->uuid, $variant, 'jpg'), $row->path);
+            $copy = imagecreatefromstring($disk->get($row->path));
+            $this->assertSame([$width, intdiv($width, 2)], [imagesx($copy), imagesy($copy)]);
+            $this->assertGreaterThan(190, imagecolorat($copy, 0, 0) >> 16);
+        }
+    }
+
 }

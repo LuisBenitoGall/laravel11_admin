@@ -59,4 +59,25 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
         $response->assertRedirect('/');
     }
+
+    public function test_strict_login_denies_low_score_and_service_unavailability(): void
+    {
+        config(['security.strict_auth' => true, 'services.recaptcha.min_score' => 0.5]);
+        $user = User::factory()->create(['isAdmin' => true, 'password' => bcrypt('synthetic')]);
+        \Illuminate\Support\Facades\Http::preventStrayRequests();
+        \Illuminate\Support\Facades\Http::fakeSequence('https://www.google.com/recaptcha/api/siteverify')
+            ->push(['success' => true, 'action' => 'login', 'score' => 0.1])
+            ->push([], 503);
+
+        foreach (['low', 'offline'] as $token) {
+            $this->post('/login', [
+                'email' => $user->email,
+                'password' => 'synthetic',
+                'recaptcha_token' => $token,
+            ])->assertSessionHasErrors('email')->assertSessionMissing('pending_login');
+            $this->assertGuest();
+        }
+        \Illuminate\Support\Facades\Http::assertSentCount(2);
+    }
+
 }

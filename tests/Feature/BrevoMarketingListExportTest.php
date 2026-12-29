@@ -478,4 +478,76 @@ class BrevoMarketingListExportTest extends TestCase
             ->assertForbidden();
         Queue::assertNothingPushed();
     }
+
+    public function test_job_reconciles_members_after_partial_failure_and_replay(): void
+    {
+        $list = $this->listWithActiveMember();
+        $remote = ['obsolete@example.test' => true];
+        $updates = $removals = 0;
+        $calls = [];
+        Http::preventStrayRequests();
+        Http::fake(function ($request) use ($list, &$remote, &$updates, &$removals, &$calls) {
+            $path = parse_url($request->url(), PHP_URL_PATH);
+            $calls[] = $request->method();
+            if ($request->method() === 'GET' && str_ends_with($path, "/folders/{$list->brevo_folder_id}")) {
+                return Http::response(['id' => $list->brevo_folder_id]);
+            }
+            if ($request->method() === 'GET' && str_ends_with($path, "/lists/{$list->brevo_list_id}")) {
+                return Http::response(['name' => "{$list->name} [ERP#{$list->company_id}-{$list->id}]"]);
+            }
+            if ($request->method() === 'GET' && str_ends_with($path, "/lists/{$list->brevo_list_id}/contacts")) {
+                return Http::response(['contacts' => array_map(fn ($email) => ['email' => $email], array_keys($remote))]);
+            }
+            if ($request->method() === 'POST' && str_ends_with($path, '/contacts')
+                && $request['updateEnabled'] === true && $request['listIds'] == [$list->brevo_list_id]
+                && $request['email'] === $this->user->email) {
+                $updates++;
+                $remote[$request['email']] = true;
+                return Http::response([], 201);
+            }
+            if ($request->method() === 'POST' && str_ends_with($path, "/lists/{$list->brevo_list_id}/contacts/remove")
+                && $request['emails'] === ['obsolete@example.test']) {
+                if (++$removals === 1) {
+                    return Http::response(['message' => 'offline'], 503);
+                }
+                unset($remote['obsolete@example.test']);
+                return Http::response([], 204);
+            }
+            $calls[] = 'unexpected';
+            return Http::response([], 400);
+        });
+
+        $job = new SyncMarketingListToBrevo($list->id, $this->user->id);
+        $service = app(BrevoMarketingService::class);
+        $job->handle($service);
+        $this->assertSame('partial', $list->refresh()->brevo_sync_status);
+        $this->assertCount(2, $remote);
+        $this->assertNotEmpty($list->brevo_sync_error);
+        foreach ([2, 3] as $attempt) {
+            $job->handle($service);
+            $this->assertSame('ok', $list->refresh()->brevo_sync_status);
+            $this->assertNull($list->brevo_sync_error);
+            $this->assertSame([$this->user->email], array_keys($remote));
+            $this->assertSame([$attempt, 2], [$updates, $removals]);
+        }
+        $this->assertSame(['GET' => 9, 'POST' => 5], array_count_values($calls));
+        $this->assertSame(1, MarketingListUser::where('marketing_list_id', $list->id)->count());
+    }
+
+    public function test_terminal_failure_only_marks_pending_sync_and_preserves_a_later_success(): void
+    {
+        Http::fake();
+        $list = $this->listWithActiveMember();
+        $job = new SyncMarketingListToBrevo($list->id);
+        $list->forceFill(['brevo_sync_status' => 'pending'])->save();
+        $job->failed(new \RuntimeException('timeout'));
+        $this->assertSame('error', $list->refresh()->brevo_sync_status);
+        $this->assertSame('timeout', $list->brevo_sync_error);
+        $list->forceFill(['brevo_sync_status' => 'ok', 'brevo_sync_error' => null])->save();
+        $job->failed(new \RuntimeException('late'));
+        $this->assertSame('ok', $list->refresh()->brevo_sync_status);
+        $this->assertNull($list->brevo_sync_error);
+        Http::assertNothingSent();
+    }
+
 }
