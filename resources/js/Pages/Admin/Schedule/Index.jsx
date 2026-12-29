@@ -583,7 +583,7 @@ export default function Index({
                     {/* Calendario principal */}
                     <div className="col-md-9">
                         <div className="card">
-                            <div className="card-header d-flex justify-content-between align-items-center">
+                            <div className="card-header d-flex flex-wrap flex-md-nowrap row-gap-2 justify-content-between align-items-center">
                                 <div className="btn-group" role="group">
                                     <button
                                         className={`btn btn-sm ${currentView === 'dayGridMonth' ? 'btn-primary' : 'btn-outline-primary'}`}

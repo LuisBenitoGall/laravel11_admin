@@ -1,0 +1,3 @@
+- [x] 1.1 Medir los desbordamientos y revisar etiquetas.
+- [x] 1.2 Ajustar estilos y traducciones.
+- [x] 1.3 Compilar, repetir la muestra y registrar resultados.
