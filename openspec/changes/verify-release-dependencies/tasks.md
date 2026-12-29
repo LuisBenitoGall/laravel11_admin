@@ -1,0 +1,4 @@
+- [x] 1.1 Verificar identidad, manifiestos y auditorías por perfil.
+- [x] 1.2 Comprobar instalación limpia y construcción.
+- [x] 1.3 Ensayar editor y exportación y registrar riesgos.
+- [x] 1.4 Revisar el bloqueo acotado y repetir regresión PHP.

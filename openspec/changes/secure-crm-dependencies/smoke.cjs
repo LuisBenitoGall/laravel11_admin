@@ -23,7 +23,7 @@ const assert = require('node:assert/strict');
                 const bytes = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
                 window.cell = XLSX.read(bytes, { type: 'array' }).Sheets.Sheet1.A2.v;
                 createRoot(document.querySelector('main')).render(
-                    <Textarea name="test" wysiwyg value='<p><strong>Texto</strong> https://example.org</p>'
+                    <Textarea name="test" wysiwyg value='<p><strong>Texto</strong> <a href="https://example.org/">Enlace</a> final</p>'
                         onChange={event => window.html = event.target.value} />
                 );
             `;
@@ -53,7 +53,20 @@ const assert = require('node:assert/strict');
         await page.keyboard.type(' prueba');
         await page.waitForFunction(() => window.html?.includes('prueba'), null, { timeout: 5000 });
         assert.match(await page.evaluate(() => window.html), /<strong>Texto<\/strong>/);
+        assert.match(await page.evaluate(() => window.html), /href="https:\/\/example\.org\/"/);
+        const toolbar = page.locator('.wysiwyg-toolbar');
+        for (const group of ['inline', 'list', 'link', 'history']) {
+            assert.equal(await toolbar.locator('.rdw-' + group + '-wrapper').count(), 1);
+        }
+        await page.keyboard.press('Enter');
+        await toolbar.locator('.rdw-list-wrapper .rdw-option-wrapper').first().click({ timeout: 5000 });
+        await page.keyboard.type('Elemento');
+        await page.waitForFunction(() => window.html?.includes('<ul>') && window.html.includes('Elemento'), null, { timeout: 5000 });
+        await page.keyboard.press('Control+z');
+        await page.waitForFunction(() => !window.html?.includes('Elemento'), null, { timeout: 5000 });
+        assert.match(await page.evaluate(() => window.html), /<strong>Texto<\/strong>/);
+        assert.equal(await page.locator('.rdw-embedded-wrapper, .rdw-embedded-modal').count(), 0);
         assert.deepEqual(errors, []);
-        console.log('OK PDF, XLSX, editor HTML');
+        console.log('OK PDF, XLSX, editor HTML, enlaces, listas y deshacer');
     } finally { await browser.close(); }
 })().catch(error => { console.error(error.message.slice(0, 300)); process.exitCode = 1; });
