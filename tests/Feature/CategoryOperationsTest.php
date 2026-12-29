@@ -35,7 +35,7 @@ class CategoryOperationsTest extends TestCase
         Notification::fake();
         Queue::fake();
         Storage::fake('public');
-        $this->actor = User::factory()->create(['isAdmin' => true]);
+        $this->actor = User::factory()->create(['isAdmin' => true, 'status' => 1]);
         [$this->active, $this->other] = Company::factory()->count(2)->create([
             'status' => 1, 'created_by' => $this->actor->id, 'updated_by' => $this->actor->id,
         ]);
@@ -143,7 +143,8 @@ class CategoryOperationsTest extends TestCase
     public function test_user_assignments_do_not_cross_companies(): void
     {
         $this->actor->assignRole('Super Admin');
-        $user = User::factory()->create();
+        $user = User::factory()->create(['status' => 1]);
+        $user->companies()->attach([$this->active->id, $this->other->id], ['position' => 'test']);
         $target = ['environment' => 'users', 'type' => User::class, 'id' => $user->id];
         $first = $this->category('primera', 'users');
         $second = $this->category('segunda', 'users', $this->other);
@@ -210,13 +211,9 @@ class CategoryOperationsTest extends TestCase
         $this->assertDatabaseCount('categorizables', 1);
     }
 
-    public function test_current_links_accept_an_unresolved_type_without_specific_permissions(): void
+    private function assertTargetAllowed(array $target, Category $category): void
     {
-        $category = $this->category('sector');
-        $target = ['environment' => 'sectors', 'type' => 'SyntheticTarget', 'id' => 17];
         $payload = $target + ['category_id' => $category->id];
-
-        $this->assertTrue($this->actor->getAllPermissions()->isEmpty());
         $this->postJson(route('categorizables.assign'), $payload)->assertNoContent();
         $this->getJson(route('categorizables.list', $target))->assertOk()
             ->assertJsonPath('category_ids', [$category->id]);
@@ -224,9 +221,97 @@ class CategoryOperationsTest extends TestCase
         $this->assertDatabaseCount('categorizables', 0);
     }
 
-    // Fase 11.3: caracterización temporal hasta definir el rechazo de lotes.
-    public function test_current_batches_include_missing_targets_alongside_existing_ones(): void
+    public function test_only_current_commercial_links_allow_company_categories(): void
     {
+        $category = $this->category('sector');
+        $target = ['environment' => 'sectors', 'type' => Company::class, 'id' => $this->other->id];
+        $this->assertTrue($this->actor->getAllPermissions()->isEmpty());
+        $this->assertTargetDenied($target, $category);
+        foreach (['customer_id', 'provider_id'] as $side) {
+            $link = \App\Models\CustomerProvider::create([
+                'customer_id' => $side === 'customer_id' ? $this->other->id : $this->active->id,
+                'provider_id' => $side === 'provider_id' ? $this->other->id : $this->active->id,
+                'status' => true, 'created_by' => $this->actor->id, 'updated_by' => $this->actor->id,
+            ]);
+            $this->assertTargetAllowed($target, $category);
+            $link->update(['status' => false]);
+            $this->assertTargetDenied($target, $category);
+            $link->update(['status' => true]);
+            $link->delete();
+            $this->assertTargetDenied($target, $category);
+        }
+
+        $account = new \App\Models\CrmAccount();
+        $account->company_id = $this->active->id;
+        $account->linked_company_id = $this->other->id;
+        $account->name = 'Cuenta local';
+        $account->owner_id = $account->created_by = $account->updated_by = $this->actor->id;
+        $account->status = 1;
+        $account->save();
+        $this->assertTargetAllowed($target, $category);
+        $account->update(['status' => 0]);
+        $this->assertTargetDenied($target, $category);
+        $account->update(['status' => 1]);
+        $this->other->update(['status' => 0]);
+        $this->assertTargetDenied($target, $category);
+        $this->other->update(['status' => 1]);
+        $this->other->delete();
+        $this->assertTargetDenied($target, $category);
+    }
+
+    public function test_users_require_current_membership_or_an_active_local_contact(): void
+    {
+        $user = User::factory()->create(['status' => 1]);
+        $category = $this->category('grupo', 'users');
+        $target = ['environment' => 'users', 'type' => User::class, 'id' => $user->id];
+        $user->companies()->attach($this->other->id, ['position' => 'test']);
+        $this->assertTargetDenied($target, $category);
+        $user->companies()->attach($this->active->id, ['position' => 'test']);
+        $this->assertTargetAllowed($target, $category);
+        \App\Models\UserCompany::where('company_id', $this->active->id)->where('user_id', $user->id)->delete();
+        $this->assertTargetDenied($target, $category);
+
+        $contact = \App\Models\CrmContact::factory()->create([
+            'company_id' => $this->active->id, 'user_id' => $user->id, 'status' => 1,
+        ]);
+        $this->assertTargetAllowed($target, $category);
+        $contact->update(['status' => 0]);
+        $this->assertTargetDenied($target, $category);
+        $contact->update(['status' => 1]);
+        $user->update(['status' => 0]);
+        $this->assertTargetDenied($target, $category);
+        $user->update(['status' => 1]);
+        $contact->delete();
+        $this->assertTargetDenied($target, $category);
+    }
+
+    public function test_unknown_types_and_mismatched_environments_are_denied(): void
+    {
+        $this->actor->assignRole('Super Admin');
+        $category = $this->category('sector');
+        foreach ([
+            ['environment' => 'sectors', 'type' => 'SyntheticTarget', 'id' => 17],
+            ['environment' => 'users', 'type' => Company::class, 'id' => $this->active->id],
+            ['environment' => 'contacts', 'type' => User::class, 'id' => $this->actor->id],
+            ['environment' => 'customers', 'type' => Company::class, 'id' => $this->active->id],
+        ] as $target) {
+            $this->assertTargetDenied($target, $category);
+        }
+        $this->assertDatabaseCount('categorizables', 0);
+    }
+
+    private function assertTargetDenied(array $target, Category $category): void
+    {
+        $this->getJson(route('categorizables.list', $target))->assertForbidden();
+        foreach (['assign', 'unassign'] as $action) {
+            $this->postJson(route('categorizables.'.$action), $target + ['category_id' => $category->id])
+                ->assertForbidden();
+        }
+    }
+
+    public function test_missing_targets_block_the_entire_batch_in_both_directions(): void
+    {
+        $this->actor->assignRole('Super Admin');
         foreach ([User::class => 'users', Company::class => 'companies'] as $type => $module) {
             $existing = $type === User::class ? $this->actor->id : $this->active->id;
             $missing = $type::withTrashed()->max('id') + 1;
@@ -237,23 +322,22 @@ class CategoryOperationsTest extends TestCase
                 'categorizable_ids' => [$existing, $missing],
                 'category_ids' => [$category->id],
             ];
-
-            $this->postJson(route('categorizables.assign'), $payload)->assertNoContent();
-            foreach ([$existing, $missing] as $id) {
-                $this->assertDatabaseHas('categorizables', [
-                    'company_id' => $this->active->id, 'category_id' => $category->id,
-                    'categorizable_type' => $type, 'categorizable_id' => $id,
-                ]);
-            }
-            $this->assertFalse($type::withTrashed()->whereKey($missing)->exists());
-            $this->postJson(route('categorizables.unassign'), $payload)->assertNoContent();
+            $valid = array_replace($payload, ['categorizable_ids' => [$existing]]);
+            $this->postJson(route('categorizables.assign'), $payload)->assertForbidden();
+            $this->assertDatabaseCount('categorizables', 0);
+            $this->postJson(route('categorizables.assign'), $valid)->assertNoContent();
+            $this->postJson(route('categorizables.unassign'), $payload)->assertForbidden();
+            $this->assertDatabaseCount('categorizables', 1);
+            $this->postJson(route('categorizables.unassign'), $valid)->assertNoContent();
             $this->assertDatabaseCount('categorizables', 0);
         }
     }
 
     public function test_mixed_batches_only_process_active_local_categories_for_the_module(): void
     {
-        $users = User::factory()->count(2)->create()->modelKeys();
+        $users = User::factory()->count(2)->create(['status' => 1])->each(function ($user) {
+            $user->companies()->attach($this->active->id, ['position' => 'test']);
+        })->modelKeys();
         $valid = $this->category('grupo', 'users');
         $inactive = $this->category('pausa', 'users');
         $wrong = $this->category('sector');

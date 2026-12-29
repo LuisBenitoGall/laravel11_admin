@@ -10,22 +10,45 @@ use App\Support\CompanyContext;
 // Models
 use App\Models\Category;
 use App\Models\Categorizable;
+use App\Models\Company;
+use App\Models\CrmAccount;
+use App\Models\CrmContact;
+use App\Models\CustomerProvider;
+use App\Models\User;
+use App\Models\UserCompany;
 
 class CategorizableController extends Controller{
     /**
      * 0. Utilidades
      */
-    private function moduleSlugFor(string $environment): string
+    private function moduleForTargets(string $environment, string $type, array $ids, int $companyId): string
     {
-        // Mismo criterio que en CategoryController
-        return match ($environment) {
-            'sectors'   => 'companies',
-            'customers' => 'companies',
-            'providers' => 'companies',
-            'crm'       => 'crm',
-            'users', 'contacts' => 'users',
-            default     => 'companies',
-        };
+        if ($type === Company::class && $environment === 'sectors') {
+            $module = 'companies';
+            $targets = Company::query()->where(function ($query) use ($companyId) {
+                $query->whereKey($companyId)
+                    ->orWhereIn('id', CustomerProvider::select('customer_id')
+                        ->where('provider_id', $companyId)->where('status', 1))
+                    ->orWhereIn('id', CustomerProvider::select('provider_id')
+                        ->where('customer_id', $companyId)->where('status', 1))
+                    ->orWhereIn('id', CrmAccount::select('linked_company_id')
+                        ->where('company_id', $companyId)->where('status', 1));
+            });
+        } elseif ($type === User::class && $environment === 'users') {
+            $module = 'users';
+            $targets = User::query()->where(function ($query) use ($companyId) {
+                $query->whereIn('id', UserCompany::select('user_id')->where('company_id', $companyId))
+                    ->orWhereIn('id', CrmContact::select('user_id')
+                        ->where('company_id', $companyId)->where('status', 1));
+            });
+        } else {
+            abort(403);
+        }
+
+        // Los modelos excluyen las bajas lógicas tanto del destino como del vínculo.
+        abort_unless($targets->where('status', 1)->whereKey($ids)->count() === count($ids), 403);
+
+        return $module;
     }
 
     private function idArray(Request $request, string $singleKey, string $pluralKey): array
@@ -85,7 +108,7 @@ class CategorizableController extends Controller{
             return redirect($url);
         }
 
-        $module = $this->moduleSlugFor($data['environment']); // usa tu helper
+        $module = $this->moduleForTargets($data['environment'], $data['type'], [$data['id']], $currentCompanyId);
 
         $links = Categorizable::query()
             ->where('categorizables.company_id', $currentCompanyId)
@@ -159,8 +182,6 @@ class CategorizableController extends Controller{
             return redirect($url);
         }
 
-        $module    = $this->moduleSlugFor($data['environment']);
-
         $targetIds   = $this->idArray($request, 'categorizable_id', 'categorizable_ids');
         $categoryIds = $this->idArray($request, 'category_id', 'category_ids');
 
@@ -168,6 +189,7 @@ class CategorizableController extends Controller{
             return response()->json(['message' => 'Parámetros insuficientes'], 422);
         }
 
+        $module = $this->moduleForTargets($data['environment'], $data['categorizable_type'], $targetIds, $currentCompanyId);
         $validCategoryIds = $this->validateCategoriesScope($categoryIds, $currentCompanyId, $module);
         if (empty($validCategoryIds)) {
             return response()->json(['message' => 'Categorías no válidas en este ámbito'], 422);
@@ -227,8 +249,6 @@ class CategorizableController extends Controller{
             return redirect($url);
         }
 
-        $module      = $this->moduleSlugFor($data['environment']);
-
         $targetIds   = $this->idArray($request, 'categorizable_id', 'categorizable_ids');
         $categoryIds = $this->idArray($request, 'category_id', 'category_ids');
 
@@ -236,6 +256,7 @@ class CategorizableController extends Controller{
             return response()->json(['message' => 'Parámetros insuficientes'], 422);
         }
 
+        $module = $this->moduleForTargets($data['environment'], $data['categorizable_type'], $targetIds, $currentCompanyId);
         $validCategoryIds = $this->validateCategoriesScope($categoryIds, $currentCompanyId, $module);
         if (empty($validCategoryIds)) {
             return response()->noContent();
@@ -287,8 +308,6 @@ class CategorizableController extends Controller{
             return redirect($url);
         }
 
-        $module      = $this->moduleSlugFor($data['environment']);
-
         $targetIds   = $this->idArray($request, 'categorizable_id', 'categorizable_ids');
         $categoryIds = $this->idArray($request, 'category_id', 'category_ids');
 
@@ -296,6 +315,7 @@ class CategorizableController extends Controller{
             return response()->json(['message' => 'Parámetros insuficientes'], 422);
         }
 
+        $module = $this->moduleForTargets($data['environment'], $data['categorizable_type'], $targetIds, $currentCompanyId);
         $validCategoryIds = $this->validateCategoriesScope($categoryIds, $currentCompanyId, $module);
 
         DB::transaction(function () use ($currentCompanyId, $data, $targetIds, $validCategoryIds) {

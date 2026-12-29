@@ -81,18 +81,29 @@ class CompanySessionTest extends TestCase
             ->assertSessionHas('companySettings', fn ($settings) => $settings->company_id === $this->second->id);
     }
 
-    public function test_both_selectors_replace_company_context_modules_and_settings(): void
+    public function test_only_post_replaces_company_context_modules_and_settings(): void
     {
         $this->post(route('companies.select'), ['selectedCompany' => $this->second->id])
             ->assertRedirect()->assertSessionHas('currentCompany', $this->second->id)
             ->assertSessionHas('companyModules', ['products'])
             ->assertSessionHas('companySettings', fn ($s) => $s->company_id === $this->second->id);
         $this->assertSame($this->second->id, app(CompanyContext::class)->id());
-        $this->get(route('companies.select-get', $this->first))->assertRedirect()
-            ->assertSessionHas('currentCompany', $this->first->id)
-            ->assertSessionHas('companyModules', ['crm'])
-            ->assertSessionHas('companySettings', fn ($s) => $s->company_id === $this->first->id);
-        $this->assertSame($this->first->id, app(CompanyContext::class)->id());
+        $this->get(route('companies.select-get', $this->first))
+            ->assertStatus(405)->assertHeader('Allow', 'POST')
+            ->assertSessionHas('currentCompany', $this->second->id)
+            ->assertSessionHas('companyModules', ['products'])
+            ->assertSessionHas('companySettings', fn ($s) => $s->company_id === $this->second->id);
+        $this->assertSame($this->second->id, app(CompanyContext::class)->id());
+    }
+
+    public function test_legacy_selector_still_requires_the_directory_permission(): void
+    {
+        $this->actor->removeRole('Super Admin');
+        $url = route('companies.select-get', $this->second);
+        $this->getJson($url)->assertForbidden()->assertSessionHas('currentCompany', $this->first->id);
+        $this->actor->givePermissionTo(\Spatie\Permission\Models\Permission::findOrCreate('companies.index', 'web'));
+        $this->getJson($url)->assertStatus(405)->assertHeader('Allow', 'POST')
+            ->assertSessionHas('currentCompany', $this->first->id);
     }
 
     public function test_unlinked_or_revoked_target_cannot_replace_valid_session(): void
@@ -106,7 +117,7 @@ class CompanySessionTest extends TestCase
     private function assertRejected(Company $target): void
     {
         $this->postJson(route('companies.select'), ['selectedCompany' => $target->id])->assertForbidden();
-        $this->getJson(route('companies.select-get', $target))->assertForbidden()
+        $this->getJson(route('companies.select-get', $target))->assertStatus(405)->assertHeader('Allow', 'POST')
             ->assertSessionHas('currentCompany', $this->first->id)
             ->assertSessionHas('companyModules', ['crm']);
         $this->assertAuthenticatedAs($this->actor);

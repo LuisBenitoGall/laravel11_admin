@@ -1,0 +1,4 @@
+- [x] 1.1 Validar alcance y pruebas de autorización.
+- [x] 1.2 Proteger selector y ficha compartida.
+- [x] 1.3 Validar destinos y revisar permisos heredados.
+- [x] 1.4 Repetir regresión y documentar excepciones.

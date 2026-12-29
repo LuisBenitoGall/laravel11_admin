@@ -1,5 +1,5 @@
 - [x] 13.1 Brevo, consentimiento, fallos y reintentos. [Evidencia](../stabilize-brevo-sync/informe.md).
-- [ ] 13.2 Revisar permisos y aislamiento multiempresa.
+- [x] 13.2 Revisar permisos y aislamiento multiempresa. [Evidencia](../harden-company-access/informe.md).
 - [ ] 13.3 Resolver dependencias y riesgos residuales.
 - [ ] 13.4 Medir y optimizar rendimiento sin retirar controles de empresa.
 - [ ] 13.5 Corregir y verificar presentación móvil y traducciones.

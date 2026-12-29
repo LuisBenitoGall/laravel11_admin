@@ -210,6 +210,16 @@ class CommercialRelationsTest extends TestCase
         $account->save();
         $data = ['name' => 'Ficha actualizada', 'tradename' => 'Comercial', 'side' => 'companies',
             'crm_account_id' => $account->id, 'email' => 'crm@example.test'];
+        $url = route('companies.update', $this->partner);
+        $this->putJson($url, $data)->assertForbidden();
+        $this->grant('crm-accounts.update.own');
+        foreach ([null, User::factory()->create()->id] as $owner) {
+            $account->forceFill(['owner_id' => $owner])->save();
+            $this->putJson($url, $data + ['owner_id' => $this->actor->id])->assertForbidden();
+            $this->assertSame($this->partner->name, $this->partner->fresh()->name);
+            $this->assertSame('Cuenta inicial', $account->fresh()->name);
+        }
+        $account->forceFill(['owner_id' => $this->actor->id])->save();
         $this->putJson(route('companies.update', $this->other), $data)->assertForbidden();
         $this->assertSame($this->other->name, $this->other->fresh()->name);
         $this->put(route('companies.update', $this->partner), $data)
@@ -217,6 +227,13 @@ class CommercialRelationsTest extends TestCase
         $this->assertSame('Ficha actualizada', $this->partner->fresh()->name);
         $this->assertSame('Ficha actualizada', $account->fresh()->name);
         $this->assertSame('crm@example.test', $account->fresh()->main_email);
+
+        $this->grant('crm-accounts.update');
+        $account->forceFill(['owner_id' => null])->save();
+        $data['name'] = 'Actualización general';
+        $this->put($url, $data)->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame($data['name'], $account->fresh()->name);
+        $this->assertSame($data['name'], $this->partner->fresh()->name);
     }
 
     public function test_direct_master_edit_requires_the_active_company(): void

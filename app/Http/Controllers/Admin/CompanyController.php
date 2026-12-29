@@ -334,9 +334,9 @@ class CompanyController extends Controller{
                 $account = CrmAccount::where('company_id', $activeId)
                     ->where('linked_company_id', $company->id)
                     // La ficha maestra es el origen de estos datos, como en la edición anterior.
-                    ->select('id', 'tradename', 'main_email', 'cost_center_id', 'business_type')
+                    ->select('id', 'company_id', 'owner_id', 'tradename', 'main_email', 'cost_center_id', 'business_type')
                     ->lockForUpdate()->find($accountId);
-                abort_unless($account, 403);
+                abort_unless($account && $request->user()->can('update', $account), 403);
             }
 
             if (in_array($side, ['customers', 'providers'], true)) {
@@ -439,37 +439,10 @@ class CompanyController extends Controller{
         ]);
     }
 
-    /**
-     * 9. Seleccionar empresa para la sesión.
-     *
-     * @param \App\Models\Company $company
-     * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Http\RedirectResponse|\Illuminate\Routing\Redirector
-     */
-    public function selectCompany(Request $request, Company $company, CompanyContext $ctx){
-        // 1) Seguridad: que el usuario pertenezca a la empresa
-        $isLinked = $request->user()->companies()->whereKey($company->id)->exists();
-
-        if (! $isLinked) {
-            abort(403, __('empresa_usuario_no_autorizado'));
-        }
-
-        // 2) Fija empresa en sesión (persistencia) y en contexto (memoria)
-        $request->session()->put('currentCompany', $company->id);
-        $ctx->set($company->id);
-
-        // 3) Carga módulos y settings en sesión (si así lo usas)
-        $modules = \App\Models\CompanyModule::getCompanyModules($company->id);
-        $request->session()->put('companyModules', $modules);
-
-        $settings = \App\Models\CompanySetting::companySettings($company->id);
-        $request->session()->put('companySettings', $settings);
-
-        // 4) Notifica cambio de empresa
-        event(new CompanyChanged($request->user(), $company->id));
-
-        // 5) Redirección segura al origen, con fallback
-        return redirect()->back(fallback: route('dashboard.index'))
-            ->with('msg', __('Empresa cambiada'));
+    // La selección de empresa solo se admite mediante el POST protegido.
+    public function selectCompany(Company $company)
+    {
+        return response('', 405, ['Allow' => 'POST']);
     }
 
     /**
