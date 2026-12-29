@@ -1,0 +1,3 @@
+- [x] 1.1 Verificar la referencia de 13.6 y el contrato Ziggy.
+- [x] 1.2 Filtrar destinos antes de construir enlaces.
+- [x] 1.3 Compilar y probar grupos mixtos, ausentes y permitidos.

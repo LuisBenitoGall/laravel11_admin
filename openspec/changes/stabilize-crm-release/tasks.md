@@ -4,6 +4,7 @@
 - [x] 13.4 Medir y optimizar rendimiento sin retirar controles de empresa. [Evidencia](../optimize-product-queries/informe.md).
 - [x] 13.5 Corregir y verificar presentación móvil y traducciones. [Evidencia](../fix-mobile-localization/informe.md).
 - [x] 13.6 Clasificar limitaciones y contrastar acciones visibles. [Evidencia y bloqueo de navegación](../classify-release-limitations/informe.md).
+- [x] 13.6.A Omitir destinos ausentes del menú dinámico. [Evidencia](../guard-sidebar-routes/informe.md).
 - [ ] 13.6.1 Ejecutar la regresión integral de la rama y emitir acta por revisión.
 - [ ] 13.7 Ensayar conmutación y reversión en preproducción autorizada.
 - [ ] 13.8 Revalidar la candidata y emitir dictamen final.

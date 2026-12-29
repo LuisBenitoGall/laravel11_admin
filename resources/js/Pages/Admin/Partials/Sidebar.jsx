@@ -422,7 +422,7 @@ export default function Sidebar() {
                                 .map(module => {
                                     const functionalities = Array.isArray(module.functionalities)
                                         ? module.functionalities
-                                            .filter(f => Number(f.status) === 1)
+                                            .filter(f => Number(f.status) === 1 && route().has(`${f.slug}.index`))
                                             .slice() // evitar mutar el array original antes de sort
                                             .sort((a, b) => {
                                                 const sa = Number(a.sort ?? 0);
