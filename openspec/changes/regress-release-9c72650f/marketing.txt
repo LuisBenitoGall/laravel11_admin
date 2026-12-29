@@ -1,0 +1,30 @@
+CHECK login-get 200
+CHECK guest 401
+CHECK no-token 419
+CHECK bad-token 419
+CHECK campaign-list 200
+CHECK campaign-component true
+CHECK reload 200
+CHECK back true
+CHECK forward true
+CHECK renewed true
+CHECK local-A 200
+CHECK foreign-B 403
+CHECK no-edit 403
+CHECK expired-token 419
+CHECK unlinked 403
+CHECK switch-no-token 419
+CHECK switch-stale-token 419
+CHECK still-A 200
+CHECK switch 302
+CHECK blocked-A 403
+CHECK local-B 200
+CHECK browser-return-A 200
+CHECK browser-active-A 200
+CHECK browser-select-B 200
+CHECK browser-active-B 200
+CHECK revoked 302
+CHECK logged-out 401
+CHECK page-errors 0
+BLOCKED 24
+PASS

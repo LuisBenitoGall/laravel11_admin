@@ -1,0 +1,4 @@
+- [x] 1.1 Reconstrucción, auditorías y cachés.
+- [x] 1.2 Regresión de ambos motores y 17 áreas.
+- [x] 1.3 Navegador, integraciones y rendimiento.
+- [x] 1.4 Dictamen y verificación de cierre.
