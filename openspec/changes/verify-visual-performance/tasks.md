@@ -1,0 +1,4 @@
+- [x] 1.1 Validar alcance y copias.
+- [x] 1.2 Repetir capturas y comprobar fichas, avisos, hidratación e historial.
+- [x] 1.3 Comparar coste e investigar diferencias.
+- [x] 1.4 Registrar resultados y límites.

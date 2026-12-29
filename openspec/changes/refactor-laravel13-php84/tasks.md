@@ -3,7 +3,7 @@
 - [x] 1.2 Verificar configuración efectiva de pruebas, SQLite, MySQL desechable, servidor E2E y simulación de efectos externos antes de ejecutar.
 - [x] 1.3 Crear datos sintéticos multiempresa y matriz de roles, módulos y accesos directos.
 - [x] 1.4 Registrar resultados originales de PHPUnit, compilaciones cliente y SSR, Playwright y análisis PHP. Separar defectos previos.
-- [ ] 1.5 Capturar referencias visuales y funcionales por flujo, idioma y tamaño de ventana. Registrar huecos de cobertura.
+- [x] 1.5 Capturar referencias visuales y funcionales por flujo, idioma y tamaño de ventana. Registrar huecos de cobertura. [Muestra y límites de 12.5](../verify-visual-performance/informe.md).
 
 ## 2. Cambios incrementales
 - [x] 2.1 En un cambio independiente, reproducir y corregir el error sintáctico y los tres avisos. Validar Laravel 11 con PHP 8.4.
