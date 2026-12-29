@@ -6,5 +6,6 @@
 - [x] 13.6 Clasificar limitaciones y contrastar acciones visibles. [Evidencia y bloqueo de navegación](../classify-release-limitations/informe.md).
 - [x] 13.6.A Omitir destinos ausentes del menú dinámico. [Evidencia](../guard-sidebar-routes/informe.md).
 - [x] 13.6.1 Ejecutar la regresión integral de la rama y emitir acta por revisión. [9c72650f · aceptación pendiente](../regress-release-9c72650f/informe.md).
+- [x] 13.6.2 Diagnosticar y estabilizar el ensayo de navegación de Marketing. [Evidencia](../verify-marketing-navigation/informe.md).
 - [ ] 13.7 Ensayar conmutación y reversión en preproducción autorizada.
 - [ ] 13.8 Revalidar la candidata y emitir dictamen final.

@@ -1,0 +1,1 @@
+<?php foreach (["http","https","ftp","ftps"] as $protocol) { if(in_array($protocol,stream_get_wrappers(),true) && !stream_wrapper_unregister($protocol)) exit(2); }

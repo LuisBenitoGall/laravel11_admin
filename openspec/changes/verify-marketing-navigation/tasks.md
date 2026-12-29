@@ -1,0 +1,3 @@
+- [x] 1.1 Instrumentar y contrastar el transporte.
+- [x] 1.2 Repetir navegador y acceso.
+- [x] 1.3 Documentar diferencias y validar cierre.

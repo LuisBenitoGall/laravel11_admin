@@ -1,0 +1,111 @@
+CHECK login-get 200
+BODY 251170 251170 true
+CHECK guest 401
+CHECK no-token 419
+CHECK bad-token 419
+BODY 255230 255230 true
+BODY 260227 260227 true
+CHECK campaign-list 200
+CHECK campaign-component true
+BODY 260227 260227 true
+CHECK reload 200
+BODY 255230 255230 true
+CHECK back true
+BODY 260227 260227 true
+CHECK forward true
+CHECK renewed true
+CHECK local-A 200
+CHECK foreign-B 403
+CHECK no-edit 403
+CHECK expired-token 419
+CHECK unlinked 403
+CHECK switch-no-token 419
+CHECK switch-stale-token 419
+CHECK still-A 200
+CHECK switch 302
+CHECK blocked-A 403
+CHECK local-B 200
+CHECK browser-return-A 200
+CHECK browser-active-A 200
+CHECK browser-select-B 200
+CHECK browser-active-B 200
+CHECK revoked 302
+CHECK logged-out 401
+CHECK page-errors 0
+CHECK complete true
+BLOCKED 24
+PASS
+BODY 251170 251170 true
+CHECK login-get 200
+CHECK guest 401
+CHECK no-token 419
+CHECK bad-token 419
+BODY 255187 255187 true
+BODY 260132 260132 true
+CHECK campaign-list 200
+CHECK campaign-component true
+BODY 260132 260132 true
+CHECK reload 200
+BODY 255187 255187 true
+CHECK back true
+BODY 260132 260132 true
+CHECK forward true
+CHECK renewed true
+CHECK local-A 200
+CHECK foreign-B 403
+CHECK no-edit 403
+CHECK expired-token 419
+CHECK unlinked 403
+CHECK switch-no-token 419
+CHECK switch-stale-token 419
+CHECK still-A 200
+CHECK switch 302
+CHECK blocked-A 403
+CHECK local-B 200
+CHECK browser-return-A 200
+CHECK browser-active-A 200
+CHECK browser-select-B 200
+CHECK browser-active-B 200
+CHECK revoked 302
+CHECK logged-out 401
+CHECK page-errors 0
+CHECK complete true
+BLOCKED 24
+PASS
+BODY 251170 251170 true
+CHECK login-get 200
+CHECK guest 401
+CHECK no-token 419
+CHECK bad-token 419
+BODY 255209 255209 true
+BODY 260182 260182 true
+CHECK campaign-list 200
+CHECK campaign-component true
+BODY 260182 260182 true
+CHECK reload 200
+BODY 255209 255209 true
+CHECK back true
+BODY 260182 260182 true
+CHECK forward true
+CHECK renewed true
+CHECK local-A 200
+CHECK foreign-B 403
+CHECK no-edit 403
+CHECK expired-token 419
+CHECK unlinked 403
+CHECK switch-no-token 419
+CHECK switch-stale-token 419
+CHECK still-A 200
+CHECK switch 302
+CHECK blocked-A 403
+CHECK local-B 200
+CHECK browser-return-A 200
+CHECK browser-active-A 200
+CHECK browser-select-B 200
+CHECK browser-active-B 200
+CHECK revoked 302
+CHECK logged-out 401
+CHECK page-errors 0
+CHECK complete true
+BLOCKED 24
+PASS

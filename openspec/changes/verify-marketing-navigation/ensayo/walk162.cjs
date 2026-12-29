@@ -1,0 +1,70 @@
+const {chromium}=require('@playwright/test'),fs=require('fs'),{execFileSync}=require('child_process');
+const env=process.env, base=env.PLAYWRIGHT_BASE_URL;
+if(base!=='http://127.0.0.1:18764'||env.APP_URL!==base||env.APP_ENV!=='testing')throw Error('guard');
+const [ids,cam]=JSON.parse(fs.readFileSync('storage/framework/'+env.CRM_RUN+'/ids.json'));
+const fixture=op=>execFileSync(env.CRM_PHP,['-d','auto_prepend_file=block.php','-d','disable_functions=curl_exec,curl_multi_exec,fsockopen,pfsockopen,stream_socket_client,mail','router162.php',op],{stdio:'ignore'});
+let step='launch',browser;
+(async()=>{
+ browser=await chromium.launch({executablePath:env.CHROME,headless:true,args:['--disable-background-networking']});
+ const ctx=await browser.newContext({baseURL:base,serviceWorkers:'block'}), page=await ctx.newPage();
+ let external=0,errors=0;
+const checks=[];
+page.on('response', r=>{
+ if(r.request().resourceType()!=='document'||r.status()!==200)return;
+ checks.push((async()=>{
+ const body=await r.body();
+ const same=require('node:crypto').createHash('sha256').update(body).digest('hex')===r.headers()['x-probe-hash'];
+ console.log('BODY',r.headers()['x-probe-size'],body.length,same);
+ return same;
+ })().catch(()=>{console.log('BODY unavailable');return false}));
+});
+ await ctx.route('**/*',r=>{if(new URL(r.request().url()).origin!==base){external++;return r.abort()}const path=new URL(r.request().url()).pathname;
+if(/^\/build\/assets\/[\w.-]+$/.test(path)&&fs.existsSync('public'+path))return r.fulfill({path:'public'+path});
+return r.continue()});
+ page.on('pageerror',e=>{errors++;console.log('JSERROR',step,e.name,/Network Error|Failed to fetch|aborted|cancelled/i.test(e.message)?'network':/Ziggy/i.test(e.message)?'route':'other',e.stack?.match(/assets\/[\w.-]+\.js:\d+:\d+/)?.[0])});page.on('dialog',d=>d.dismiss());
+ page.on('response',r=>{if(new URL(r.url()).origin===base && (r.request().method()==='POST'||r.request().resourceType()==='document'||r.request().resourceType()==='xhr'))console.log('WEB',r.request().method(),r.status(),new URL(r.url()).pathname.replace(/\d+/g,'#').slice(0,55))});
+ const check=(name,got,want)=>{step=name;console.log('CHECK',name,typeof got==='number'?got:got===want);if(got!==want)throw Error('check')};
+ const token=async()=>decodeURIComponent((await ctx.cookies()).find(c=>c.name==='XSRF-TOKEN').value);
+ const req=async(name,path,code,body,csrf)=>{
+  step=name; const headers={Accept:'application/json'};if(csrf)headers['X-XSRF-TOKEN']=csrf;
+  const r=await ctx.request.fetch(base+path,{method:body?'POST':'GET',headers,data:body,maxRedirects:0,timeout:45000});check(name,r.status(),code);return r;
+ };
+ const show=i=>'/admin/marketing-campaigns/'+cam[i]+'/show',change='/admin/companies/select',data=i=>({selectedCompany:ids[i]});
+ step='login-screen';check('login-get',(await page.goto(base+'/login',{waitUntil:'domcontentloaded'})).status(),200);
+ await page.locator('#email').waitFor({timeout:35000});const old=await token();
+ await req('guest',show(0),401);await req('no-token','/login',419,{});await req('bad-token','/login',419,{},'invalid');
+ step='login-submit';await page.fill('#email','acceptance@example.test');await page.fill('#password',env.CRM_PASS);
+ const dashboard=page.waitForResponse(r=>new URL(r.url()).pathname==='/admin' && r.status()===200,{timeout:45000}); await page.locator('button[type=submit]').first().click({timeout:5000});
+ await dashboard;await page.waitForTimeout(1200);await page.waitForTimeout(600); console.log('WEB panel-path',new URL(page.url()).pathname==='/admin','errors',errors);
+ await page.waitForLoadState('networkidle');step='navigation'; page.setDefaultNavigationTimeout(30000);
+ const dest='/admin/marketing-campaigns';
+ check('campaign-list',(await page.goto(base+dest)).status(),200);
+ await page.waitForTimeout(500);
+ check('campaign-component',await page.locator('#app').evaluate(el=>JSON.parse(el.dataset.page).component.includes('Campaign')),true);
+ await page.waitForLoadState('networkidle');check('reload',(await page.reload()).status(),200);
+ await page.waitForLoadState('networkidle');await page.goBack();await page.waitForLoadState('networkidle');await page.waitForFunction(()=>document.querySelector('#app')?.innerText.length>10);check('back',new URL(page.url()).pathname,'/admin');
+ await page.goForward();await page.waitForLoadState('networkidle');await page.waitForFunction(()=>document.getElementById('app')?.innerText.length>10);check('forward',new URL(page.url()).pathname,dest);
+ check('renewed',old!==await token(),true);
+ await req('local-A',show(0),200);await req('foreign-B',show(1),403);
+ await req('no-edit','/admin/marketing-campaigns/'+cam[0]+'/edit',403);
+ await req('expired-token','/logout',419,{},old);
+ step='attach';fixture('attach');
+ await req('unlinked',change,403,data(2),await token());
+ await req('switch-no-token',change,419,data(1));
+ await req('switch-stale-token',change,419,data(1),old);
+ await req('still-A',show(0),200);
+ await req('switch',change,302,data(1),await token());
+ await req('blocked-A',show(0),403); await req('local-B',show(1),200);
+ step='browser-change';
+ const browserChange=async selectedCompany=>page.evaluate(async selectedCompany=>{
+ const cookie=document.cookie.split('; ').find(x=>x.startsWith('XSRF-TOKEN='));
+ const r=await fetch('/admin/companies/select',{method:'POST',headers:{'Content-Type':'application/json','X-XSRF-TOKEN':decodeURIComponent(cookie.slice(11))},body:JSON.stringify({selectedCompany})});return r.status;
+ },selectedCompany);
+ check('browser-return-A',await browserChange(ids[0]),200);
+ await req('browser-active-A',show(0),200);
+ check('browser-select-B',await browserChange(ids[1]),200);
+ await req('browser-active-B',show(1),200);
+ step='revoke';fixture('revoke');await req('revoked',show(1),302);
+ await req('logged-out',show(0),401);
+ check('page-errors',errors,0);const results=await Promise.all(checks);check('complete',results.length===6&&results.every(Boolean),true);console.log('BLOCKED',external);console.log('PASS');
+})().catch(e=>{console.log('FAIL',step,e.name);process.exitCode=1}).finally(async()=>{if(browser)await browser.close();global.front?.close();global.front?.closeAllConnections()})
