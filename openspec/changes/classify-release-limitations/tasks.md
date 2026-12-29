@@ -1,0 +1,3 @@
+- [x] 1.1 Contrastar rutas y métodos por reflexión.
+- [x] 1.2 Clasificar enlaces, acciones y riesgos con evidencia.
+- [x] 1.3 Verificar avisos y permisos, revisar el diff y validar.

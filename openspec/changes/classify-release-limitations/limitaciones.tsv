@@ -1,0 +1,75 @@
+area	metodos	uri	nombre	limitacion	modulo_menu	exposicion
+13	DELETE	admin/accounting-account-types/{type}	accounting-account-types.destroy	método ausente	-	baja condicionada
+13	DELETE	admin/accounting-accounts-usages/{usage}	accounting-accounts-usages.destroy	método ausente	-	sin enlace identificado
+13	GET|HEAD	admin/accounting-concepts	accounting-concepts.index	método ausente	accounting	enlace de menú
+13	GET|HEAD	admin/accounting-options	accounting-options.index	método ausente	accounting	enlace de menú
+17	GET|HEAD	admin/agencies	agencies.index	método ausente	logistics	enlace de menú
+17	GET|HEAD	admin/amortizations	amortizations.index	método ausente	accounting	enlace de menú
+17	GET|HEAD	admin/attributes	attributes.index	método ausente	products	enlace de menú
+17	GET|HEAD	admin/batch-patterns	batch-patterns.index	método ausente	production	enlace de menú
+17	GET|HEAD	admin/briefings	briefings.index	método ausente	-	sin enlace identificado
+17	GET|HEAD	admin/briefing-items	briefing-items.index	método ausente	-	sin enlace identificado
+17	GET|HEAD	admin/briefing-templates	briefing-templates.index	método ausente	-	sin enlace identificado
+17	GET|HEAD	admin/briefing-templates-items	briefing-templates-items.index	método ausente	-	sin enlace identificado
+17	GET|HEAD	admin/budget-forms	budget-forms.index	método ausente	budgets	enlace de menú
+15	GET|HEAD	admin/budget-patterns	budget-patterns.index	501	budgets	enlace de menú
+17	GET|HEAD	admin/budget-settings	budget-settings.index	método ausente	budgets	enlace de menú
+15	GET|HEAD	admin/budgets	budgets.index	501	budgets	enlace de menú
+15	GET|HEAD	admin/budgets-from-providers	budgets-from-providers.index	501	budgets	enlace de menú
+17	GET|HEAD	admin/concourse-patterns	concourse-patterns.index	método ausente	budgets	enlace de menú
+17	GET|HEAD	admin/contracts	contracts.index	método ausente	rrhh	enlace de menú
+06	GET|HEAD	admin/crm-accounts/search	search	método ausente	-	sin enlace identificado
+06	GET|HEAD	admin/customers/import	customers.import	método ausente	-	acción comentada
+06	GET|HEAD	admin/customers/{customer}	customers.show	método ausente	-	sin enlace identificado
+06	PUT	admin/customers/{relation}	customers.update	método ausente	-	manejador sin conectar
+15	GET|HEAD	admin/deliveries	deliveries.index	501	logistics	enlace de menú
+17	GET|HEAD	admin/delivery-patterns	delivery-patterns.index	método ausente	logistics	enlace de menú
+15	GET|HEAD	admin/effects	effects.index	501	accounting	enlace de menú
+17	GET|HEAD	admin/employees	employees.index	método ausente	rrhh	enlace de menú
+17	GET|HEAD	admin/expenses	expenses.index	método ausente	accounting	enlace de menú
+17	GET|HEAD	admin/groups	groups.index	método ausente	rrhh	enlace de menú
+17	GET|HEAD	admin/incidence-patterns	incidence-patterns.index	método ausente	quality	enlace de menú
+17	GET|HEAD	admin/incidences	incidences.index	método ausente	quality	enlace de menú
+17	GET|HEAD	admin/inventory	inventory.index	método ausente	stocks	enlace de menú
+17	GET|HEAD	admin/invoice-patterns	invoice-patterns.index	método ausente	accounting	enlace de menú
+17	GET|HEAD	admin/invoice-queries	invoice-queries.index	método ausente	accounting	enlace de menú
+17	GET|HEAD	admin/invoice-settings	invoice-settings.index	método ausente	accounting	enlace de menú
+15	GET|HEAD	admin/invoices	invoices.index	501	accounting	enlace de menú
+08	GET|HEAD	admin/marketing	marketing.index	clase ausente	-	sin enlace identificado
+17	GET|HEAD	admin/order-patterns	order-patterns.index	método ausente	-	sin enlace identificado
+17	GET|HEAD	admin/order-settings	order-settings.index	método ausente	-	sin enlace identificado
+15	GET|HEAD	admin/orders	orders.index	501	orders	enlace de menú
+13	GET|HEAD	admin/payment-methods	payment-methods.index	método ausente	accounting	enlace de menú
+04	GET|HEAD	admin/permissions/{permission}/edit	permissions.edit	método ausente	-	sin enlace identificado
+05	GET|HEAD	admin/phones/{phone}/edit	phones.edit	método ausente	-	sin enlace identificado
+17	GET|HEAD	admin/planning	planning.index	método ausente	production	enlace de menú
+17	GET|HEAD	admin/procedure-patterns	procedure-patterns.index	método ausente	procedures	enlace de menú
+17	GET|HEAD	admin/procedures	procedures.index	método ausente	procedures	enlace de menú
+11	GET|HEAD	admin/product-docs	product-docs.index	método ausente	-	sin enlace identificado
+17	GET|HEAD	admin/project-patterns	project-patterns.index	método ausente	projects	enlace de menú
+17	GET|HEAD	admin/projects	projects.index	método ausente	projects	enlace de menú
+17	GET|HEAD	admin/protocols	protocols.index	método ausente	rrhh	enlace de menú
+06	GET|HEAD	admin/providers/import	providers.import	método ausente	-	acción comentada
+06	GET|HEAD	admin/providers/{provider}	providers.showProvider	método ausente	-	sin enlace identificado
+06	PUT	admin/providers/{relation}	providers.update	método ausente	-	manejador sin conectar
+17	GET|HEAD	admin/purchase-patterns	purchase-patterns.index	método ausente	-	sin enlace identificado
+17	GET|HEAD	admin/purchase-products	purchase-products.index	método ausente	products	función inactiva
+17	GET|HEAD	admin/receiving	receiving.index	método ausente	logistics	enlace de menú
+17	GET|HEAD	admin/remittance-patterns	remittance-patterns.index	método ausente	accounting	enlace de menú
+17	GET|HEAD	admin/remittances	remittances.index	método ausente	accounting	enlace de menú
+17	GET|HEAD	admin/sat	sat.index	método ausente	sat	enlace de menú
+17	GET|HEAD	admin/sat-patterns	sat-patterns.index	método ausente	sat	enlace de menú
+10	GET|HEAD	admin/schedule-event-types	schedule-event-types.index	método ausente	schedule	módulo oculto en barra
+17	GET|HEAD	admin/seats	seats.index	método ausente	accounting	enlace de menú
+17	GET|HEAD	admin/shipment-patterns	shipment-patterns.index	método ausente	logistics	enlace de menú
+17	GET|HEAD	admin/shipments	shipments.index	método ausente	logistics	enlace de menú
+17	GET|HEAD	admin/staff-pick	staff-pick.index	método ausente	rrhh	enlace de menú
+17	GET|HEAD	admin/stocks	stocks.index	método ausente	stocks	enlace de menú
+17	GET|HEAD	admin/stores	stores.index	método ausente	stocks	enlace de menú
+17	GET|HEAD	admin/teams	teams.index	método ausente	teams	enlace de menú
+05	DELETE	admin/user-companies/{user}/signature	user-companies.signature.delete	método ausente	-	sin enlace identificado
+15	GET|HEAD	admin/vehicles	vehicles.index	501	logistics	enlace de menú
+17	GET|HEAD	admin/work-order-patterns	work-order-patterns.index	método ausente	production	enlace de menú
+15	GET|HEAD	admin/work-orders	work-orders.index	501	production	enlace de menú
+16	GET|HEAD	admin/test1	test1.index	método ausente	-	sin enlace identificado
+03	GET|HEAD	admin/companies/select	companies.select-form	método ausente	-	redirección condicional
