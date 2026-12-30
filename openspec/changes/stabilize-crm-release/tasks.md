@@ -13,5 +13,6 @@
 - [x] 13.6.6 Corregir y verificar la carga inicial de Bancos y Divisas en ambos motores. [Resultados](../fix-empty-catalogs/informe.md).
 - [x] 13.7 Ensayar cambio y retorno en local según alcance autorizado. [Acta y bloqueos](../rehearse-release-switch/informe.md).
 - [x] 13.7.1 Resolver los dos avisos moderados de 13.7 y revalidar la candidata. [Evidencia](../patch-release-dependencies/informe.md).
-- [ ] 13.7.2 Ensayar conmutación y reversión de infraestructura en preproducción autorizada.
+- [x] 13.7.2.A Preparar y verificar la [entrega local e1aa686b](../prepare-infrastructure-rehearsal/informe.md).
+- [ ] 13.7.2 Ensayar conmutación y reversión en preproducción cuando exista el entorno y se cumplan los [requisitos de entrada](../prepare-infrastructure-rehearsal/entrada.md).
 - [ ] 13.8 Revalidar la candidata y emitir dictamen final.
