@@ -61,6 +61,88 @@ class FinancialCatalogTest extends TestCase
         }
     }
 
+    public function test_bank_import_preserves_every_identity_and_empty_identifiers(): void
+    {
+        $rows = json_decode(file_get_contents(storage_path('json/banks.json')), true, flags: JSON_THROW_ON_ERROR);
+        $expected = [];
+        foreach ($rows as $row) {
+            $slug = \Illuminate\Support\Str::slug($row['name']);
+            $swift = $row['swift'] ?? '';
+            $expected[] = [$slug, $swift ? str_pad($swift, 11, 'X') : null, strlen($row['lei'] ?? '') === 20 ? $row['lei'] : null];
+        }
+
+        $this->checkInitialImport('banks', Bank::class, 244);
+        $actual = Bank::all()->map(fn ($bank) => [$bank->slug, $bank->swift, $bank->lei])->all();
+        $this->assertEqualsCanonicalizing($expected, $actual);
+    }
+
+    public function test_currency_import_keeps_last_row_per_code_and_disambiguates_names(): void
+    {
+        $source = json_decode(file_get_contents(storage_path('json/currencies.json')), true, flags: JSON_THROW_ON_ERROR);
+        $expected = [];
+        foreach ($source as $row) {
+            $code = strtoupper(trim($row['AlphabeticCode'] ?? ''));
+            $name = trim($row['Currency'] ?? '');
+            if ($code && $name) {
+                $expected[$code] = $name;
+            }
+        }
+
+        $this->checkInitialImport('currencies', Currency::class, 299);
+        $actual = Currency::all()->keyBy('code');
+        $seen = [];
+        foreach ($expected as $code => $name) {
+            $base = \Illuminate\Support\Str::slug($name);
+            $this->assertSame($name, $actual[$code]->name);
+            $this->assertSame(isset($seen[$base]) ? $base.'-'.strtolower($code) : $base, $actual[$code]->slug);
+            $seen[$base] = true;
+        }
+    }
+
+    private function checkInitialImport(string $slug, string $model, int $count): void
+    {
+        $url = route("$slug.index");
+        $this->get($url)->assertForbidden();
+        $this->assertSame(0, $model::count());
+        $this->grant("$slug.index");
+        $this->get($url)->assertOk();
+        $first = $model::orderBy('id')->get();
+        $this->assertCount($count, $first);
+        $this->get($url)->assertOk();
+        $this->assertSame(0, $model::import());
+        $this->assertSame($first->toArray(), $model::orderBy('id')->get()->toArray());
+        $export = $this->getJson(route("$slug.filtered-data"))->assertOk()->json($slug);
+        $this->assertEqualsCanonicalizing($first->modelKeys(), array_column($export, 'id'));
+    }
+
+    public function test_initial_import_skips_deleted_identities_and_reserves_deleted_slugs(): void
+    {
+        Bank::import();
+        Currency::import();
+        $banks = Bank::all();
+        $deleted = collect([
+            $banks->firstWhere('swift', '!=', null),
+            $banks->whereNull('swift')->firstWhere('lei', '!=', null),
+            $banks->whereNull('swift')->whereNull('lei')->first(),
+        ]);
+        $currency = Currency::firstOrFail();
+        $reserved = Currency::where('id', '!=', $currency->id)->firstOrFail();
+        Bank::whereNotIn('id', $deleted->pluck('id'))->forceDelete();
+        Currency::where('id', '!=', $currency->id)->forceDelete();
+        $currency->update(['slug' => $reserved->slug]);
+        Bank::query()->delete();
+        Currency::query()->delete();
+        $this->assertSame(241, Bank::import());
+        $this->assertSame(298, Currency::import());
+        $this->assertSame(3, Bank::onlyTrashed()->count());
+        foreach ($deleted as $bank) {
+            $this->assertFalse(Bank::where('slug', $bank->slug)->exists());
+        }
+        $this->assertTrue($currency->refresh()->trashed());
+        $this->assertFalse(Currency::where('code', $currency->code)->exists());
+        $this->assertSame($reserved->slug.'-'.strtolower($reserved->code), Currency::whereCode($reserved->code)->sole()->slug);
+    }
+
     public static function catalogs(): array
     {
         return [

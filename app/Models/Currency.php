@@ -41,7 +41,7 @@ class Currency extends Model{
 
     /**
      * 1. Importación monedas desde .json.
-     * Idempotente con upsert por 'code'.
+     * Primera aparición para el orden y última fila válida para los datos.
      */
     public static function import(): int{
         $path = storage_path('json/currencies.json');
@@ -66,7 +66,7 @@ class Currency extends Model{
 
             if (!$alpha || !$num || !$name) continue;
 
-            $rows[] = [
+            $rows[$alpha] = [
                 'name'       => $name,
                 'slug'       => Str::slug($name),
                 'code'       => $alpha,
@@ -80,15 +80,36 @@ class Currency extends Model{
 
         if (empty($rows)) return 0;
 
-        DB::transaction(function () use ($rows) {
-            static::upsert(
-                $rows,
-                ['code'], // clave única
-                ['name','slug','number','symbol','status','updated_at']
-            );
-        });
+        return DB::transaction(function () use ($rows) {
+            if (static::query()->lockForUpdate()->first()) {
+                return 0;
+            }
 
-        return count($rows);
+            $used = [];
+            foreach (static::onlyTrashed()->get(['code', 'slug']) as $deleted) {
+                unset($rows[strtoupper(trim((string) $deleted->code))]);
+                $used[$deleted->slug] = true;
+            }
+
+            // Reservar los nombres naturales antes de añadir sufijos a los homónimos.
+            $reserved = array_flip(array_column($rows, 'slug'));
+            foreach ($rows as $code => $row) {
+                $slug = $row['slug'];
+                if (isset($used[$slug])) {
+                    $base = $slug.'-'.strtolower($code);
+                    $slug = $base;
+                    for ($i = 2; isset($used[$slug]) || isset($reserved[$slug]); $i++) {
+                        $slug = $base.'-'.$i;
+                    }
+                    $rows[$code]['slug'] = $slug;
+                }
+                $used[$slug] = true;
+            }
+
+            static::insert(array_values($rows));
+
+            return count($rows);
+        }, 3);
     }
 
     // Scopes

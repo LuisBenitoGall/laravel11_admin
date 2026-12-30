@@ -69,13 +69,9 @@ class Bank extends Model{
             $slug       = Str::slug($name);
             $tradename  = $r['tradename'] ?? null;
 
-            // Normaliza SWIFT y LEI igual que los mutators
-            $swift = isset($r['swift']) ? strtoupper(preg_replace('/[^A-Z0-9]/', '', (string)$r['swift'])) : null;
-            if ($swift && strlen($swift) === 8) { $swift .= 'XXX'; }
-            if ($swift && strlen($swift) !== 11) { $swift = null; }
-
-            $lei = isset($r['lei']) ? strtoupper(preg_replace('/[^A-Z0-9]/', '', (string)$r['lei'])) : null;
-            if ($lei && strlen($lei) !== 20) { $lei = null; }
+            $identifiers = new static(['swift' => $r['swift'] ?? null, 'lei' => $r['lei'] ?? null]);
+            $swift = $identifiers->swift;
+            $lei = $identifiers->lei;
 
             $payload = [
                 'name'            => $name,
@@ -95,35 +91,25 @@ class Bank extends Model{
             $bySlug[$slug] = $payload;
         }
 
-        $count = 0;
+        $banks = array_merge(array_values($bySwift), array_values($byLei), array_values($bySlug));
 
-        DB::transaction(function () use (&$count, $bySwift, $byLei, $bySlug) {
-            if (!empty($bySwift)) {
-                static::upsert(
-                    array_values($bySwift),
-                    ['swift'],
-                    ['name','slug','tradename','lei','eu_code','supervisor_code','status','updated_at']
-                );
-                $count += count($bySwift);
+        return DB::transaction(function () use ($banks) {
+            if (static::query()->lockForUpdate()->first()) {
+                return 0;
             }
-            if (!empty($byLei)) {
-                static::upsert(
-                    array_values($byLei),
-                    ['lei'],
-                    ['name','slug','tradename','swift','eu_code','supervisor_code','status','updated_at']
-                );
-                $count += count($byLei);
-            }
-            if (!empty($bySlug)) {
-                static::upsert(
-                    array_values($bySlug),
-                    ['slug'],
-                    ['name','tradename','swift','lei','eu_code','supervisor_code','status','updated_at']
-                );
-                $count += count($bySlug);
-            }
-        });
 
-        return $count;
+            $history = static::onlyTrashed()->get(['swift', 'lei', 'slug']);
+            $swift = array_flip($history->pluck('swift')->filter()->all());
+            $lei = array_flip($history->pluck('lei')->filter()->all());
+            $slugs = array_flip($history->whereNull('swift')->whereNull('lei')->pluck('slug')->all());
+            $banks = array_values(array_filter($banks, static fn ($bank) =>
+                !isset($swift[$bank['swift']]) && !isset($lei[$bank['lei']])
+                && ($bank['swift'] || $bank['lei'] || !isset($slugs[$bank['slug']]))
+            ));
+
+            static::insert($banks);
+
+            return count($banks);
+        }, 3);
     }
 }
