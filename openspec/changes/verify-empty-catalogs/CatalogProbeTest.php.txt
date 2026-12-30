@@ -1,0 +1,62 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\{Bank, Currency};
+use Illuminate\Support\Str;
+use Spatie\Permission\Models\Permission;
+
+class CatalogProbeTest extends FinancialCatalogTest
+{
+    public function test_empty_bank_probe(): void
+    {
+        $this->probe('banks', Bank::class);
+    }
+
+    public function test_empty_currency_probe(): void
+    {
+        $this->probe('currencies', Currency::class);
+    }
+
+    private function probe(string $slug, string $model): void
+    {
+        $this->assertSame('mysql', config('database.default'));
+        $this->assertSame(0, $model::count());
+        $this->get(route("$slug.index"))->assertForbidden();
+        $this->assertSame(0, $model::count());
+        auth()->user()->givePermissionTo(Permission::findOrCreate("$slug.index", 'web'));
+        $this->get(route("$slug.index"))->assertOk();
+        $first = $model::orderBy('id')->get()->toArray();
+        $this->assertNotEmpty($first);
+        $this->get(route("$slug.index"))->assertOk();
+        $this->assertSame($first, $model::orderBy('id')->get()->toArray());
+        $this->getJson(route("$slug.filtered-data"))->assertOk()->assertJsonCount(count($first), $slug);
+
+        $source = json_decode(file_get_contents(storage_path("json/$slug.json")), true, flags: JSON_THROW_ON_ERROR);
+        $expected = $actual = [];
+        foreach ($source as $row) {
+            if ($slug === 'currencies') {
+                $code = strtoupper(trim($row['AlphabeticCode'] ?? ''));
+                if ($code && trim($row['Currency'] ?? '')) {
+                    $expected[$code] = Str::slug($row['Currency']);
+                }
+            } elseif (trim($row['name'] ?? '')) {
+                $swift = preg_replace('/[^A-Z0-9]/', '', $row['swift'] ?? '');
+                if (strlen($swift) === 8) $swift .= 'XXX';
+                $lei = preg_replace('/[^A-Z0-9]/', '', $row['lei'] ?? '');
+                $key = strlen($swift) === 11 ? $swift : (strlen($lei) === 20 ? $lei : Str::slug($row['name']));
+                $expected[$key] = Str::slug($row['name']);
+            }
+        }
+        foreach ($first as $row) {
+            $key = $slug === 'currencies' ? $row['code'] : ($row['swift'] ?: ($row['lei'] ?: $row['slug']));
+            $actual[$key] = $row['slug'];
+        }
+        $missing = array_diff_key($expected, $actual);
+        fwrite(STDERR, sprintf("\nPROBE %s source=%d expected=%d persisted=%d missing=%d changed=%d\n",
+            $slug, count($source), count($expected), count($first), count($missing),
+            count(array_diff_assoc($expected, $actual)) - count($missing)));
+        $this->assertCount(count($expected), $first);
+        $this->assertSame(0, count(array_diff_assoc($expected, $actual)));
+    }
+}

@@ -9,5 +9,7 @@
 - [x] 13.6.2 Diagnosticar y estabilizar el ensayo de navegación de Marketing. [Evidencia](../verify-marketing-navigation/informe.md).
 - [x] 13.6.3 Analizar las diferencias de rendimiento. [Resultados](../compare-release-performance/informe.md).
 - [x] 13.6.4 Ampliar la muestra de formularios y exportaciones. [Resultados e incidencias](../accept-forms-exports/informe.md).
+- [x] 13.6.5 Verificar catálogos vacíos y notas históricas en MySQL. [Dos fallos de integridad pendientes](../verify-empty-catalogs/informe.md).
+- [ ] 13.6.6 Acordar y verificar la corrección de la importación inicial de Bancos y Divisas en ambos motores.
 - [ ] 13.7 Ensayar conmutación y reversión en preproducción autorizada.
 - [ ] 13.8 Revalidar la candidata y emitir dictamen final.
