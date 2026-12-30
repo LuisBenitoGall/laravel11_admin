@@ -230,6 +230,7 @@ Route::middleware(['web', 'auth', 'admin_user', 'company', 'current_company'])->
     //Accounting Accounts:
     Route::middleware('module_setted:accounting')->group(function (){
         Route::get('/accounting-accounts', [AccountingAccountController::class, 'index'])->name('accounting-accounts.index')->middleware('permission:accounting-accounts.index');
+        Route::get('/accounting-accounts/filtered-data', [AccountingAccountController::class, 'filteredData'])->name('accounting-accounts.filtered-data')->middleware('permission:accounting-accounts.index');
         Route::get('/accounting-accounts/create', [AccountingAccountController::class, 'create'])->name('accounting-accounts.create')->middleware('permission:accounting-accounts.create');
         Route::post('/accounting-accounts/store', [AccountingAccountController::class, 'store'])->name('accounting-accounts.store')->middleware('permission:accounting-accounts.create');
         Route::get('/accounting-accounts/{account}/edit', [AccountingAccountController::class, 'edit'])->name('accounting-accounts.edit')->middleware('permission:accounting-accounts.edit');
@@ -359,6 +360,7 @@ Route::middleware(['web', 'auth', 'admin_user', 'company', 'current_company'])->
     ->whereIn('environment', ['sectors','customers','providers','crm','users'])
     ->group(function () {
         Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+        Route::get('/categories/filtered-data', [CategoryController::class, 'filteredData'])->name('categories.filtered-data');
         Route::get('/categories/create', [CategoryController::class, 'create'])->name('categories.create');
         Route::get('/categories/{category}/edit', [CategoryController::class, 'edit'])->name('categories.edit');
         Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
@@ -682,6 +684,7 @@ Route::middleware(['web', 'auth', 'admin_user', 'company', 'current_company'])->
 
     //Marketing Campaigns:
     Route::get('/marketing-campaigns', [MarketingCampaignController::class, 'index'])->name('marketing-campaigns.index')->middleware('permission:marketing');
+    Route::get('/marketing-campaigns/filtered-data', [MarketingCampaignController::class, 'filteredData'])->name('marketing-campaigns.filtered-data')->middleware('permission:marketing');
     Route::get('/marketing-campaigns/create', [MarketingCampaignController::class, 'create'])->name('marketing-campaigns.create')->middleware('permission:marketing-campaigns.create');
     Route::post('/marketing-campaigns/store', [MarketingCampaignController::class, 'store'])->name('marketing-campaigns.store')->middleware('permission:marketing-campaigns.create');
     Route::get('/marketing-campaigns/{campaign}/show', [MarketingCampaignController::class, 'show'])->name('marketing-campaigns.show')->middleware('permission:marketing');
@@ -696,6 +699,7 @@ Route::middleware(['web', 'auth', 'admin_user', 'company', 'current_company'])->
 
     //Marketing Lists:
     Route::get('/marketing-lists', [MarketingListController::class, 'index'])->name('marketing-lists.index')->middleware('permission:marketing');
+    Route::get('/marketing-lists/filtered-data', [MarketingListController::class, 'filteredData'])->name('marketing-lists.filtered-data')->middleware('permission:marketing');
     Route::get('/marketing-lists/create', [MarketingListController::class, 'create'])->name('marketing-lists.create')->middleware('permission:marketing-lists.create');
     Route::post('/marketing-lists/store', [MarketingListController::class, 'store'])->name('marketing-lists.store')->middleware('permission:marketing-lists.create');
     Route::post('/marketing-lists/from-contacts', [MarketingListController::class, 'storeFromContacts'])->name('marketing-lists.store-from-contacts')->middleware('permission:marketing-lists.create');

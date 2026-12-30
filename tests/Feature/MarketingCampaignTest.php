@@ -60,6 +60,27 @@ class MarketingCampaignTest extends TestCase
         return $campaign;
     }
 
+    public function test_export_respects_listing_scope_filters_and_current_data(): void
+    {
+        $campaign = $this->campaign();
+        $list = $this->makeList($this->company);
+        $this->actor->removeRole('Super Admin');
+        foreach (['campaigns', 'lists'] as $key) {
+            $this->getJson(route("marketing-{$key}.filtered-data"))->assertForbidden();
+        }
+        $this->actor->givePermissionTo(Permission::findOrCreate('marketing', 'web'));
+        foreach (['campaigns' => $campaign, 'lists' => $list] as $key => $local) {
+            $this->getJson(route("marketing-{$key}.filtered-data"))->assertRedirect();
+            $this->actor->givePermissionTo(Permission::findOrCreate("marketing-{$key}.index", 'web'));
+            $local->forceFill(['name' => 'Prueba'])->save();
+            $local->replicate()->forceFill(['company_id' => $this->other->id])->save();
+            $url = route("marketing-{$key}.filtered-data", ['name' => 'Prueba']);
+            $this->getJson($url)->assertOk()->assertJsonCount(1, $key)->assertJsonPath("{$key}.0.id", $local->id);
+            $local->forceFill(['name' => 'Otra'])->save();
+            $this->getJson($url)->assertOk()->assertJsonCount(0, $key);
+        }
+    }
+
     public function test_campaign_preview_requires_marketing_and_separates_edit_access(): void
     {
         $campaign = $this->campaign();

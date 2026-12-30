@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
@@ -139,11 +138,7 @@ class MarketingListController extends Controller
      * 1.1. Data para exportación.
      */
     public function filteredData(MarketingListFilterRequest $request){
-        $cacheKey = \App\Support\CompanyResource::filterKey($request);
-
-        $lists = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
-            return $this->dataQuery($request)->get();
-        });
+        $lists = $this->dataQuery($request)->get();
 
         return response()->json([
             'lists' => MarketingListResource::collection($lists)

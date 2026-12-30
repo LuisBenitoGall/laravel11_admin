@@ -7,7 +7,6 @@ use App\Helpers\helpers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
@@ -110,11 +109,7 @@ class AccountingAccountController extends Controller{
      * 1.1. Data para exportación.
      */
     public function filteredData(AccountingAccountFilterRequest $request){
-        $cacheKey = \App\Support\CompanyResource::filterKey($request);
-
-        $accounts = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
-            return $this->dataQuery($request)->get();
-        });
+        $accounts = $this->dataQuery($request)->get();
 
         return response()->json([
             'accounts' => AccountingAccountResource::collection($accounts)

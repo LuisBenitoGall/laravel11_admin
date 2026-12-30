@@ -1,0 +1,4 @@
+- [x] 1.1 Inventariar controles y aprobar formatos.
+- [x] 1.2 Probar formularios e integridad en entorno aislado.
+- [x] 1.3 Verificar exportaciones y registrar incidencias.
+- [x] 1.4 Validar contrato, resultados y cierre.

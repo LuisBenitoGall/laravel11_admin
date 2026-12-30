@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
@@ -124,11 +123,7 @@ class MarketingCampaignController extends Controller
      * 1.1. Data para exportación.
      */
     public function filteredData(MarketingCampaignFilterRequest $request){
-        $cacheKey = \App\Support\CompanyResource::filterKey($request);
-
-        $campaigns = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
-            return $this->dataQuery($request)->get();
-        });
+        $campaigns = $this->dataQuery($request)->get();
 
         return response()->json([
             'campaigns' => MarketingCampaignResource::collection($campaigns)

@@ -69,6 +69,18 @@ class CategoryOperationsTest extends TestCase
         ]);
     }
 
+    public function test_export_respects_listing_scope_filters_and_current_data(): void
+    {
+        $this->category('norte', company: $this->other);
+        $this->category('norte', 'crm');
+        $this->category('sur');
+        $url = route('categories.filtered-data', ['sectors', 'q' => 'norte', 'per_page' => 1]);
+        $this->getJson($url)->assertOk()->assertJsonCount(0, 'categories');
+        $this->category('norte');
+        $this->category('norte-dos');
+        $this->getJson($url)->assertOk()->assertJsonCount(2, 'categories');
+    }
+
     public function test_index_create_and_siblings_are_scoped(): void
     {
         $root = $this->category('grupo');

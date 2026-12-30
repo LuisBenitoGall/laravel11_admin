@@ -1,0 +1,85 @@
+<?php
+use App\Models\{Company,CompanyModule,CompanySetting,Module,User,UserCompany,MarketingCampaign};
+use Illuminate\Support\Facades\{DB,Http,Mail,Queue,Notification,Artisan};
+require __DIR__.'/vendor/autoload.php';
+$app=require __DIR__.'/bootstrap/app.php';
+$web=in_array(PHP_SAPI,['cli-server','cgi-fcgi'],true);
+if ($web) {
+ if(($_SERVER['HTTP_HOST']??'')!=='127.0.0.1:18764') exit;
+ $path=realpath(__DIR__.'/public'.parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH));
+ if($path && str_starts_with($path,realpath(__DIR__.'/public').DIRECTORY_SEPARATOR) && is_file($path) && in_array(pathinfo($path,PATHINFO_EXTENSION),['js','css','woff2','woff','ttf','svg','png','jpg','ico','webp','gif']))return false;
+ $kernel=$app->make(Illuminate\Contracts\Http\Kernel::class);
+ $request=Illuminate\Http\Request::capture(); $app->instance('request',$request);
+} else $kernel=$app->make(Illuminate\Contracts\Console\Kernel::class);
+$kernel->bootstrap();
+$dir=__DIR__.'/storage/framework/'.getenv('CRM_RUN');
+$path=$dir.'/test.sqlite';
+if(!preg_match('/^access1202-[a-f0-9]+$/',getenv('CRM_RUN')) || !is_file($path) || !app()->environment('testing') || config('database.default')!=='sqlite'||config('database.connections.sqlite.url') || realpath(config('database.connections.sqlite.database'))!==realpath($path)||config('mail.default')!=='array'||config('app.url')!=='http://127.0.0.1:18764'||config('session.driver')!=='file'||config('cache.default')!=='file'||config('queue.default')!=='sync'|| config('security.strict_auth') || ($web && app()->runningInConsole()))throw new RuntimeException('guard');
+config(['session.files'=>$dir,'cache.stores.file.path'=>$dir.'/cache','cache.stores.file.lock_path'=>$dir.'/cache','inertia.ssr.enabled'=>false]);
+Http::preventStrayRequests(); Mail::fake(); Notification::fake(); Queue::fake();
+if ($web) {
+ $response=$kernel->handle($request);
+ if($response->getStatusCode()===200 && str_contains($response->headers->get('Content-Type',''),'text/html')){
+ $body=$response->getContent();
+ $response->headers->set('X-Probe-Hash',hash('sha256',$body));
+ $response->headers->set('X-Probe-Size',strlen($body));
+ if(getenv('CRM_LENGTH')==='1')$response->headers->set('Content-Length',strlen($body));
+}
+$response->send(); $kernel->terminate($request,$response); return;
+}
+if ($argv[1]==='init') {
+ if(filesize($path)!==0 || Artisan::call('migrate',['--force'=>true])!==0) throw new RuntimeException('schema');
+ $actor=User::factory()->create(['email'=>'acceptance@example.test','password'=>bcrypt(getenv('CRM_PASS')),'isAdmin'=>true]);
+ $actor->givePermissionTo(Spatie\Permission\Models\Permission::findOrCreate('marketing-campaigns.index','web'));
+ $actor->givePermissionTo(Spatie\Permission\Models\Permission::findOrCreate('marketing','web'));
+ Spatie\Permission\Models\Role::findOrCreate('Super Admin','web');
+ $ids=[];
+ foreach(['marketing','products','settings','crm','account','accounting','companies','logistics','schedule','stocks'] as $slug){
+  $c=Company::factory()->create(['logo'=>null,'name'=>'Test '.$slug,'status'=>1,'created_by'=>$actor->id,'updated_by'=>$actor->id]);
+  $ids[]=$c->id;
+  $module=Module::firstOrCreate(['slug'=>$slug],['name'=>$slug,'label'=>$slug,'color'=>'#3788d8','icon'=>'box','level'=>'2','translations'=>['es'=>$slug],'status'=>1]);
+  CompanyModule::create(['company_id'=>$c->id,'module_id'=>$module->id]);
+  CompanySetting::updateOrCreate(['company_id'=>$c->id],['require_2fa'=>false]);
+  $mc=new MarketingCampaign(); $mc->company_id=$c->id; $mc->name='Campaign '.$slug; $mc->owner_id=$mc->created_by=$mc->updated_by=$actor->id; $mc->status=1; $mc->save(); $campaigns[]=$mc->id;
+ }
+ $actor->companies()->attach($ids[0],['position'=>'test']);
+ $actor->assignRole('Super Admin');
+ foreach(Module::all() as $m) CompanyModule::firstOrCreate(['company_id'=>$ids[0],'module_id'=>$m->id]);
+ \App\Models\Bank::create(['name'=>'Banco','slug'=>'banco','status'=>1]);
+ \App\Models\Currency::create(['name'=>'Divisa','slug'=>'divisa','code'=>'XTS','number'=>'963','symbol'=>'T','status'=>1]);
+ foreach($ids as $i=>$id){
+    \App\Models\Category::create(['company_id'=>$id,'module'=>'companies','name'=>'Sector'.$i,'slug'=>'sector'.$i,'status'=>1,'position'=>1,'depth'=>0,'path'=>'sector'.$i]);
+    \App\Models\AccountingAccount::saveAccount(['manual_code'=>'4300'.$i,'name'=>'Cuenta'.$i,'nature'=>'asset','is_group'=>false,'status'=>true],$id);
+ }
+ $country=\App\Models\Country::factory()->create(['name'=>'Testland']);
+ \App\Models\Province::factory()->create(['name'=>'Provincia prueba','country_id'=>$country->id]);
+ foreach([$ids[0],$ids[1]] as $i=>$company){
+    \App\Models\Product::create(['company_id'=>$company,'name'=>$i?'Foreign164':'Other164','slug'=>'other164-'.$i,
+        'type'=>'p','ref'=>'REF-'.$i,'status'=>true,'on_sale'=>true,'description'=>'Sample',
+        'created_by'=>$actor->id,'updated_by'=>$actor->id]);
+ }
+ $pages=[];
+ foreach(['accounts','accounting-accounts','accounting-account-types','banks','bank-accounts','categories','companies','company-accounts',
+ 'contents','countries','crm-accounts','crm-contacts','crm-leads','crm-opportunities','currencies','customers','iva-types','marketing-campaigns',
+ 'marketing-lists','modules','functionalities','permissions','product-patterns','products','providers','provinces','roles','stock-movements',
+ 'towns','units','users','users.contacts','workplaces'] as $name){
+    $params=match($name){'categories'=>['sectors'],'provinces'=>[$country->id],'towns'=>[\App\Models\Province::firstOrFail()->id],
+        'functionalities'=>[Module::firstOrFail()->id,'functionalities'],default=>[]};
+    $index=match($name){'functionalities'=>'modules.edit','users.contacts'=>$name,default=>$name.'.index'};
+    $endpoint=$name==='users.contacts'?'users.contacts-filtered-data':$name.'.filtered-data';
+    $pages[$name]=[route($index,$params,false),$endpoint,app('router')->has($endpoint)];
+ }
+ file_put_contents($dir.'/pages.json',json_encode($pages));
+ file_put_contents($dir.'/ids.json',json_encode([$ids,$campaigns])); echo 'initialized';
+} else {
+ [$ids]=json_decode(file_get_contents($dir.'/ids.json'));
+ $actor=User::whereEmail('acceptance@example.test')->sole();
+ if($argv[1]==='counts'){
+    echo json_encode([\App\Models\Product::where('name','Sample164')->where('company_id',$ids[0])->count(),
+        \App\Models\MarketingList::where('name','Sample164')->where('company_id',$ids[0])->count(),
+        \App\Models\Unit::where('name','Sample164')->count()]);
+    exit;
+ }
+ if($argv[1]==='attach')$actor->companies()->attach($ids[1],['position'=>'test']);
+ if($argv[1]==='revoke')UserCompany::where('user_id',$actor->id)->where('company_id',$ids[1])->sole()->delete();
+}

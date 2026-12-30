@@ -42,7 +42,7 @@ class CategoryController extends Controller{
     /**
      * 1. Listado de categorías por módulo.
      */
-    public function index(Request $request, CompanyContext $ctx, string $environment = 'sectors'){
+    private function listing(Request $request, CompanyContext $ctx, string $environment = 'sectors'): array{
         // 1) Normaliza environment permitido
         $allowed = ['sectors', 'customers', 'providers', 'crm'];
         if (!in_array($environment, $allowed, true)) {
@@ -86,6 +86,17 @@ class CategoryController extends Controller{
             $query->orderBy($sortField, $sortDirection);
         }
 
+        return [$query, $environment, $search, $perPage, $sortField, $sortDirection];
+    }
+
+    public function filteredData(Request $request, CompanyContext $ctx, string $environment = 'sectors'){
+        [$query] = $this->listing($request, $ctx, $environment);
+
+        return response()->json(['categories' => $query->get()]);
+    }
+
+    public function index(Request $request, CompanyContext $ctx, string $environment = 'sectors'){
+        [$query, $environment, $search, $perPage, $sortField, $sortDirection] = $this->listing($request, $ctx, $environment);
         $categories = $query->paginate($perPage)->withQueryString();
 
         // 6) Rotulación por environment

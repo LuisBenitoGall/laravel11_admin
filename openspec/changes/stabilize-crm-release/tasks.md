@@ -8,5 +8,6 @@
 - [x] 13.6.1 Ejecutar la regresión integral de la rama y emitir acta por revisión. [9c72650f · aceptación pendiente](../regress-release-9c72650f/informe.md).
 - [x] 13.6.2 Diagnosticar y estabilizar el ensayo de navegación de Marketing. [Evidencia](../verify-marketing-navigation/informe.md).
 - [x] 13.6.3 Analizar las diferencias de rendimiento. [Resultados](../compare-release-performance/informe.md).
+- [x] 13.6.4 Ampliar la muestra de formularios y exportaciones. [Resultados e incidencias](../accept-forms-exports/informe.md).
 - [ ] 13.7 Ensayar conmutación y reversión en preproducción autorizada.
 - [ ] 13.8 Revalidar la candidata y emitir dictamen final.

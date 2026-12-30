@@ -64,6 +64,19 @@ class AccountingOperationsTest extends TestCase
         ], $company->id);
     }
 
+    public function test_export_respects_listing_scope_filters_and_current_data(): void
+    {
+        $local = $this->account($this->active, '43001');
+        $this->account($this->active, '44002');
+        $this->account($this->other, '43001');
+        $url = route('accounting-accounts.filtered-data', ['name' => 'Cuenta 43001']);
+        $this->getJson($url)->assertForbidden();
+        $this->grant('accounting-accounts.index');
+        $this->getJson($url)->assertOk()->assertJsonCount(1, 'accounts')->assertJsonPath('accounts.0.id', $local->id);
+        $local->update(['name' => 'Nueva']);
+        $this->getJson($url)->assertOk()->assertJsonCount(0, 'accounts');
+    }
+
     public function test_local_list_parent_options_status_and_soft_delete(): void
     {
         $this->grant('accounting-accounts.index', 'accounting-accounts.create', 'accounting-accounts.edit', 'accounting-accounts.destroy');
