@@ -12,6 +12,6 @@
 - [x] 13.6.5 Verificar catálogos vacíos y notas históricas en MySQL. [Dos fallos de integridad pendientes](../verify-empty-catalogs/informe.md).
 - [x] 13.6.6 Corregir y verificar la carga inicial de Bancos y Divisas en ambos motores. [Resultados](../fix-empty-catalogs/informe.md).
 - [x] 13.7 Ensayar cambio y retorno en local según alcance autorizado. [Acta y bloqueos](../rehearse-release-switch/informe.md).
-- [ ] 13.7.1 Resolver los nuevos avisos de Composer y npm y revalidar la candidata.
+- [x] 13.7.1 Resolver los dos avisos moderados de 13.7 y revalidar la candidata. [Evidencia](../patch-release-dependencies/informe.md).
 - [ ] 13.7.2 Ensayar conmutación y reversión de infraestructura en preproducción autorizada.
 - [ ] 13.8 Revalidar la candidata y emitir dictamen final.

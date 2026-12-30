@@ -1,0 +1,12 @@
+<?php
+use App\Support\DataStandards\PhoneNormalizer;
+use Giggsey\Locale\Locale;
+require 'vendor/autoload.php';
+
+if (Locale::getDisplayRegion('en_ES', 'es') !== 'España'
+    || Locale::getDisplayRegion('es_ES', 'en') !== 'Spain'
+    || PhoneNormalizer::toE164OrNull('202 555 0146', 'US') !== '+12025550146'
+    || PhoneNormalizer::toE164OrNull('no-number') !== null) {
+    throw new RuntimeException('Locale or phone check failed');
+}
+echo "OK locale and phone\n";
