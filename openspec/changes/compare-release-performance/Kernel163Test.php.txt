@@ -1,0 +1,93 @@
+<?php
+
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+final class Kernel163Test extends TestCase
+{
+    public static function pages(): iterable
+    {
+        $paths = [
+            'login' => '/login', 'panel' => '/admin',
+            'contacts' => '/admin/crm-contacts?sort_field=created_at',
+            'users' => '/admin/users?sort_field=created_at',
+            'products' => '/admin/products', 'gallery' => '/admin/documents',
+            'lists' => '/admin/marketing-lists?sort_field=created_at',
+            'leads' => '/admin/crm-leads', 'sales' => '/admin/crm-opportunities',
+            'campaigns' => '/admin/marketing-campaigns', 'agenda' => '/admin/schedules',
+        ];
+        foreach (['es', 'en'] as $locale) {
+            foreach ($paths as $name => $url) {
+                if ($locale === 'en' && !in_array($name, ['panel', 'agenda', 'campaigns'])) continue;
+                for ($i = 0; $i < 6; $i++) yield [$name, $url, $i, $locale, 0];
+            }
+        }
+        foreach ([1, 10, 50] as $qty) {
+            foreach (['page'=>'/admin/products?per_page=100', 'export'=>'/admin/products/filtered-data'] as $name => $url) {
+                for ($i = 0; $i < 6; $i++) yield [$name, $url, $i, 'es', $qty];
+            }
+        }
+    }
+
+    #[DataProvider('pages')]
+    public function test_render($name, $url, $i, $locale, $qty): void
+    {
+        $db = realpath(__DIR__.'/database/perf163.sqlite');
+        self::assertTrue($db && app()->environment('testing') && config('database.default') === 'sqlite'
+            && realpath(config('database.connections.sqlite.database')) === $db
+            && !config('database.connections.sqlite.url') && config('app.url') === 'http://127.0.0.1:18764'
+            && config('mail.default') === 'array' && config('cache.default') === 'array'
+            && config('session.driver') === 'array' && config('queue.default') === 'sync');
+        config(['inertia.ssr.enabled'=>false, 'app.locale'=>$locale]);
+        app()->setLocale($locale);
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-15 12:00:00'));
+        Http::preventStrayRequests();
+        Mail::fake();
+        Queue::fake();
+        if ($name !== 'login') {
+            $user = User::firstOrFail();
+            $company = $user->companies()->firstOrFail()->id;
+            $this->actingAs($user)->withSession(['currentCompany'=>$company,
+                'companyModules'=>['crm','products','settings','companies','marketing','schedule'], 'locale'=>$locale]);
+        } else {
+            $this->withSession(['locale'=>$locale]);
+        }
+        \Tighten\Ziggy\BladeRouteGenerator::$generated = false;
+        if ($qty) {
+            DB::beginTransaction();
+            for ($j = 1; $j <= $qty; $j++) {
+                Product::create(['company_id'=>$company, 'name'=>"Item $j", 'slug'=>"item-$j",
+                    'type'=>'p', 'ref'=>"REF-$j", 'status'=>true, 'on_sale'=>true, 'description'=>'Sample',
+                    'created_by'=>$user->id, 'updated_by'=>$user->id]);
+            }
+        }
+        $headers = $name === 'page' ? ['X-Inertia'=>'true',
+            'X-Inertia-Version'=>(new \App\Http\Middleware\HandleInertiaRequests())->version(request())] : [];
+        $count = $sql = 0;
+        DB::listen(function ($event) use (&$count, &$sql) {
+            $count++;
+            $sql += $event->time;
+        });
+        $start = hrtime(true);
+        $r = $this->get($url, $headers);
+        $elapsed = round((hrtime(true)-$start)/1000000, 3);
+        if ($qty) DB::rollBack();
+        $r->assertOk();
+        $hash = '-';
+        if ($qty) {
+            $rows = $r->json($name === 'page' ? 'props.table.rows.data' : 'products');
+            self::assertCount($qty, $rows);
+            $hash = hash('sha256', json_encode($rows));
+        } elseif ($i === 0) {
+            file_put_contents("sample163-$locale-$name.html", $r->getContent());
+        }
+        file_put_contents('metrics163.tsv', implode("\t", [getenv('ROUND163'), $locale, $name, $qty,
+            $i, $count, round($sql, 3), $elapsed, strlen($r->getContent()), $hash])."\n", FILE_APPEND);
+    }
+}

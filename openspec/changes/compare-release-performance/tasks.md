@@ -1,0 +1,3 @@
+- [x] 1.1 Verificar revisiones, bloqueos y datos.
+- [x] 1.2 Medir servidor y navegador por separado.
+- [x] 1.3 Analizar diferencias y registrar el dictamen.

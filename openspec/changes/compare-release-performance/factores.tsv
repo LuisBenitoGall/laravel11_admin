@@ -1,0 +1,7 @@
+escenario	ms_A	ms_B	ms_C	ms_D	delta_diccionario_ms	delta_manifiesto_ms	bytes_A	bytes_B	pares_diccionario_mayor	pares_manifiesto_mayor
+es/campaigns	40.67	40.82	40.11	42.04	0.53	-2.57	255751	255751	9	5
+es/agenda	42.39	40.34	42.95	41.77	0.69	2.51	255092	255092	8	10
+es/panel	31.1	33.75	33.44	34.51	4.09	-0.72	252823	252823	9	8
+en/campaigns	53.62	53.08	59.77	52.65	-2.49	2.18	207877	214506	5	10
+en/agenda	44.91	51.82	43.12	48.28	1.81	-2.77	207229	213862	12	7
+en/panel	35.93	34.54	34.32	35.53	-0.15	-0.69	204958	211590	8	8

@@ -1,0 +1,80 @@
+<?php
+
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+final class Factor163Test extends TestCase
+{
+    public static function pages(): iterable
+    {
+        $paths = [
+            'login' => '/login', 'panel' => '/admin',
+            'contacts' => '/admin/crm-contacts?sort_field=created_at',
+            'users' => '/admin/users?sort_field=created_at',
+            'products' => '/admin/products', 'gallery' => '/admin/documents',
+            'lists' => '/admin/marketing-lists?sort_field=created_at',
+            'leads' => '/admin/crm-leads', 'sales' => '/admin/crm-opportunities',
+            'campaigns' => '/admin/marketing-campaigns', 'agenda' => '/admin/schedules',
+        ];
+        foreach (['es','en'] as $locale) {
+            foreach (['campaigns','agenda','panel'] as $name) {
+                for ($block = 0; $block < 5; $block++) {
+                    foreach (['ABDC','BCAD','CDBA','DACB'] as $order) {
+                        foreach (str_split($order) as $arm) yield [$name, $paths[$name], $block, $locale, 0, $arm];
+                    }
+                }
+            }
+        }
+    }
+
+    #[DataProvider('pages')]
+    public function test_render($name, $url, $i, $locale, $qty, $arm): void
+    {
+        $db = realpath(__DIR__.'/database/perf163.sqlite');
+        self::assertTrue($db && app()->environment('testing') && config('database.default') === 'sqlite'
+            && realpath(config('database.connections.sqlite.database')) === $db
+            && !config('database.connections.sqlite.url') && config('app.url') === 'http://127.0.0.1:18764'
+            && config('mail.default') === 'array' && config('cache.default') === 'array'
+            && config('session.driver') === 'array' && config('queue.default') === 'sync');
+        config(['inertia.ssr.enabled'=>false, 'app.locale'=>$locale]);
+        app()->setLocale($locale);
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-15 12:00:00'));
+        Http::preventStrayRequests();
+        Mail::fake();
+        Queue::fake();
+        if ($name !== 'login') {
+            $user = User::firstOrFail();
+            $company = $user->companies()->firstOrFail()->id;
+            $this->actingAs($user)->withSession(['currentCompany'=>$company,
+                'companyModules'=>['crm','products','settings','companies','marketing','schedule'], 'locale'=>$locale]);
+        } else {
+            $this->withSession(['locale'=>$locale]);
+        }
+        \Tighten\Ziggy\BladeRouteGenerator::$generated = false;
+        if (basename(__DIR__) !== 'base1363' || !is_file(__DIR__.'/lang-A.json')) throw new RuntimeException('copy');
+        $dictionary = in_array($arm, ['B','D']) ? 'B' : 'A';
+        $build = in_array($arm, ['B','C']) ? 'B' : 'A';
+        if (!copy(__DIR__."/lang-$dictionary.json", base_path('lang/en.json'))) throw new RuntimeException('copy');
+        app(\Illuminate\Foundation\Vite::class)->useBuildDirectory('case'.$build);
+        $headers = [];
+        $count = $sql = 0;
+        DB::listen(function ($event) use (&$count, &$sql) {
+            $count++;
+            $sql += $event->time;
+        });
+        $start = hrtime(true);
+        $r = $this->get($url, $headers);
+        $elapsed = round((hrtime(true)-$start)/1000000, 3);
+        $r->assertOk();
+        $html = $r->getContent();
+        self::assertStringContainsString('/case'.$build.'/', $html);
+        file_put_contents('factor163.tsv', implode("\t", [$locale, $name, $i, $arm, $count,
+            round($sql, 3), $elapsed, strlen($html)])."\n", FILE_APPEND);
+    }
+}
