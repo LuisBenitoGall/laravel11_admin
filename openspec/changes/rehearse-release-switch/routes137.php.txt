@@ -1,0 +1,14 @@
+<?php
+require 'vendor/autoload.php';
+$app=require 'bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+if(!app()->environment('testing') || config('database.default')!=='sqlite'||config('database.connections.sqlite.database')!==':memory:'||config('database.connections.sqlite.url')||config('session.driver')!=='array'||config('cache.default')!=='array'||config('mail.default')!=='array'||config('app.url')!=='http://127.0.0.1:18764')exit(3);
+$rows=[];
+foreach(app('router')->getRoutes() as $r){
+    $name=$r->getName()??'';
+    $rows[]=[implode('|',$r->methods()),$r->uri(),str_starts_with($name,'generated::')?'':$name,$r->getActionName(),$r->middleware()];
+}
+sort($rows);
+file_put_contents($argv[1],json_encode($rows, JSON_THROW_ON_ERROR));
+echo count($rows).' '.hash_file('sha256',$argv[1]).PHP_EOL;
+

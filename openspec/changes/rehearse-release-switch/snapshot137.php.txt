@@ -1,0 +1,16 @@
+<?php
+if (PHP_SAPI !== 'cli' || getenv('APP_ENV') !== 'testing' || !preg_match('~^storage/framework/access1202-[a-f0-9]{32}(/restore)?$~D', $argv[1])) exit(2);
+$dir = realpath($argv[1]);
+if (!$dir || !str_starts_with($dir, __DIR__.DIRECTORY_SEPARATOR) || !is_file("$dir/test.sqlite")) exit(3);
+$db = new PDO("sqlite:$dir/test.sqlite");
+$db->exec('PRAGMA query_only=ON');
+if ($db->query('PRAGMA integrity_check')->fetchColumn() !== 'ok') exit(4);
+$state = [];
+foreach (['companies','marketing_campaigns','products','banks','currencies','jobs','failed_jobs'] as $table) {
+    $rows = $db->query("SELECT * FROM $table ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+    if (in_array($table,['jobs','failed_jobs']) && $rows) exit(5);
+    $state[$table] = $rows;
+}
+if (count($state['companies']) < 2 || count($state['products']) !== 2 || !is_file("$dir/control.txt")) exit(6);
+$state['file'] = hash_file('sha256', "$dir/control.txt");
+echo hash('sha256', serialize($state));

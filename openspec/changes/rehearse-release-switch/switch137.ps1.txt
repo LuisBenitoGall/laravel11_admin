@@ -1,0 +1,16 @@
+New-Item -ItemType Directory "$dir/sessions" | Out-Null
+Set-Content "$dir/control.txt" ([guid]::NewGuid().ToString('N'))
+$relative="storage/framework/$env:CRM_RUN"
+$env:BEFORE137=& $env:CRM_PHP @opts snapshot137.php $relative
+if($LASTEXITCODE -or $env:BEFORE137.Length -ne 64){throw 'Datos iniciales'}
+New-Item -ItemType Directory "$dir/restore" | Out-Null
+Copy-Item "$dir/test.sqlite","$dir/control.txt" "$dir/restore"
+$restored=& $env:CRM_PHP @opts snapshot137.php "$relative/restore"
+if($LASTEXITCODE -or $restored -ne $env:BEFORE137){throw 'Restauración'}
+'RESTORE OK'
+node switch137.cjs *> switch137.log
+$rc=$LASTEXITCODE
+$lines=Get-Content switch137.log
+$lines -match '^(VERIFIED|FORWARD_MS|RETURN_MS|PASS|FAIL|BRIDGE|JSERROR)'
+if($rc -or $lines -notcontains 'PASS' -or ($lines -match '^VERIFIED').Count -ne 3 -or
+   (Get-NetTCPConnection -LocalPort 18764 -State Listen -ErrorAction SilentlyContinue)){throw 'Ensayo incompleto'}

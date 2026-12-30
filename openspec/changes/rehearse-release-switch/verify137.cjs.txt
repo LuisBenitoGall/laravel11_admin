@@ -1,0 +1,42 @@
+ const {performance}=require('node:perf_hooks');
+ const dir='storage/framework/'+env.CRM_RUN;
+ const snapshot=()=>execFileSync(env.CRM_PHP,['-d','auto_prepend_file=block.php','snapshot137.php',dir],{encoding:'utf8'}).trim();
+ const verify=async (name,loaded)=>{
+   step=name;
+   const health=await ctx.request.get(base+'/up');
+   assert.equal(health.status(),200);
+   assert.equal(health.headers()['x-release'],name);
+   await req('local',show(0),200);
+   await req('foreign',show(1),403);
+   await req('csrf',change,419,data(1));
+   if(loaded){
+     for(const [key,n] of [['banks',244],['currencies',299]]){
+       step=key;
+       const r=await ctx.request.get(base+pages[key][0],{maxRedirects:0});
+       assert.equal(r.status(),200);
+       assert.equal(r.headers()['x-release'],name);
+       const result=await ctx.request.get(base+pages[key][0]+'/filtered-data',{headers:{Accept:'application/json'}});
+       assert.equal(result.status(),200);
+       assert.equal((await result.json())[key].length,n);
+     }
+   }
+   console.log('VERIFIED',name,loaded);
+ };
+ await verify('previous137',false);
+ const before=snapshot();
+ assert.equal(before,env.BEFORE137);
+ let t=performance.now();
+ global.release='candidate137';
+ await verify(global.release,true);
+ const after=snapshot();
+ assert.notEqual(after,before);
+ console.log('FORWARD_MS',Math.round(performance.now()-t));
+ t=performance.now();
+ global.release='previous137';
+ await verify(global.release,true);
+ assert.equal(snapshot(),after);
+ console.log('RETURN_MS',Math.round(performance.now()-t));
+ assert.equal(errors,0);
+ assert.ok((await Promise.all(checks)).every(Boolean));
+ console.log('PASS');
+})().catch(e=>{console.log('FAIL',step,e.name,e.stack?.match(/verify137.cjs:\d+/)?.[0],Number.isInteger(e.actual)?e.actual:'');process.exitCode=1}).finally(async()=>{if(browser)await browser.close();global.front.close();global.front.closeAllConnections()});
