@@ -3,11 +3,12 @@
 namespace App\Http\Requests;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 use App\Exceptions\CustomAuthorizationException;
 
 class BankStoreRequest extends FormRequest{
+    use ValidatesBankIdentifiers;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -24,8 +25,7 @@ class BankStoreRequest extends FormRequest{
         return [
             'name' => 'required|string|max:150|unique:banks,name',
             'tradename' => 'nullable|string|max:150|unique:banks,tradename',
-            'lei' => 'nullable|string|max:25|unique:banks,lei',
-            'swift' => 'nullable|string|max:11|unique:banks,swift',
+            ...$this->bankIdentifierRules(),
             'eu_code' => 'nullable|string|max:10|unique:banks,eu_code',
             'supervisor_code' => 'nullable|string|max:10|unique:banks,supervisor_code'
         ];
@@ -39,9 +39,8 @@ class BankStoreRequest extends FormRequest{
             'tradename.unique' => __('valor_unico_error'),
             'tradename.max' => __('texto_max_error'),
             'lei.unique' => __('valor_unico_error'),
-            'lei.max' => __('texto_max_error'),
+            'swift.size' => __('validation.bank_swift_size'),
             'swift.unique' => __('valor_unico_error'),
-            'swift.max' => __('texto_max_error'),
             'eu_code.unique' => __('valor_unico_error'),
             'eu_code.max' => __('texto_max_error'),
             'supervisor_code.unique' => __('valor_unico_error'),

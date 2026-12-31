@@ -125,7 +125,6 @@ export default function Index({ auth, session, title, subtitle, availableLocales
                                     placeholder={__('lei')} 
                                     value={data.lei} 
                                     onChange={(e) => setData('lei', e.target.value)}
-                                    maxLength={25}
                                 />
 
                                 <InputError message={errors.lei} />
@@ -159,7 +158,6 @@ export default function Index({ auth, session, title, subtitle, availableLocales
                                     placeholder={__('swift_bic')} 
                                     value={data.swift} 
                                     onChange={(e) => setData('swift', e.target.value)}
-                                    maxLength={11}
                                 />
 
                                 <InputError message={errors.swift} />

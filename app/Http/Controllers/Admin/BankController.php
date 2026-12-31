@@ -225,15 +225,12 @@ class BankController extends Controller{
      */
     public function update(BankUpdateRequest $request, Bank $bank){
         try{
-            $validated = $request->validated();
-        
             $slug = Str::slug($request->input('name'));
 
             $bank->name = $request->name;
             $bank->slug = $slug;
             $bank->tradename = $request->tradename;
-            $bank->swift = $request->swift;
-            $bank->lei = $request->lei;
+            $bank->fill($request->safe()->only(['swift', 'lei']));
             $bank->eu_code = $request->eu_code;
             $bank->supervisor_code = $request->supervisor_code;
             $bank->status = filter_var($request->status, FILTER_VALIDATE_BOOLEAN)? 1:0;

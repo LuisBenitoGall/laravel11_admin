@@ -135,6 +135,7 @@ return [
     'required_without'     => 'El campo :attribute es obligatorio cuando :values no está presente.',
     'required_without_all' => 'El campo :attribute es obligatorio cuando ninguno de :values está presente.',
     'same'                 => 'Los campos :attribute y :other deben coincidir.',
+    'bank_swift_size'      => 'El SWIFT debe tener 8 u 11 caracteres sin contar espacios ni guiones.',
     'size'                 => [
         'array'   => 'El campo :attribute debe contener :size elementos.',
         'file'    => 'El tamaño de :attribute debe ser :size kilobytes.',

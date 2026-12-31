@@ -52,7 +52,7 @@ export default function Index({ auth, session, title, subtitle, availableLocales
         router.post(route('banks.update', bank.id), formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => console.log('Banco actualizado'),
+            onSuccess: () => setLocalErrors({}),
             onError: (errors) => setLocalErrors(errors),
             onFinish: () => console.log('Petición finalizada'),
         });
@@ -173,10 +173,9 @@ export default function Index({ auth, session, title, subtitle, availableLocales
                                     placeholder={__('lei')} 
                                     value={data.lei} 
                                     onChange={(e) => setData('lei', e.target.value)}
-                                    maxLength={25}
                                 />
 
-                                <InputError message={errors.lei} />
+                                <InputError message={localErrors.lei} />
                             </div>
                         </div>
 
@@ -207,10 +206,9 @@ export default function Index({ auth, session, title, subtitle, availableLocales
                                     placeholder={__('swift_bic')} 
                                     value={data.swift} 
                                     onChange={(e) => setData('swift', e.target.value)}
-                                    maxLength={11}
                                 />
 
-                                <InputError message={errors.swift} />
+                                <InputError message={localErrors.swift} />
                             </div>
                         </div>
 

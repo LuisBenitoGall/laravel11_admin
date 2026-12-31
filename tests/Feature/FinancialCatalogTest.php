@@ -61,6 +61,70 @@ class FinancialCatalogTest extends TestCase
         }
     }
 
+    public function test_manual_bank_identifiers_are_normalized_preserved_and_cleared_independently(): void
+    {
+        $this->grant('banks.create', 'banks.update');
+        $data = ['name' => 'Banco demo', 'swift' => 'demo-es xx', 'lei' => 'abcd-1234 5678-90ab cdef'];
+        $this->post(route('banks.store'), $data)->assertSessionHasNoErrors()->assertRedirect();
+        $bank = Bank::sole();
+        $url = route('banks.update', $bank);
+        $this->assertSame('DEMOESXXXXX', $bank->swift);
+        $this->assertSame('ABCD1234567890ABCDEF', $bank->lei);
+
+        $this->post($url, ['_method' => 'PUT'] + $data)->assertSessionHasNoErrors()->assertRedirect();
+        $this->put($url, ['name' => $bank->name])->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame('DEMOESXXXXX', $bank->refresh()->swift);
+        $this->assertSame('ABCD1234567890ABCDEF', $bank->lei);
+
+        $this->put($url, ['name' => $bank->name, 'swift' => 'demo es-xx 123', 'lei' => ''])
+            ->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame('DEMOESXX123', $bank->refresh()->swift);
+        $this->assertNull($bank->lei);
+        $this->putJson($url, ['name' => $bank->name, 'swift' => null])->assertRedirect();
+        $this->assertNull($bank->refresh()->swift);
+    }
+
+    public function test_invalid_bank_identifiers_reject_the_whole_write(): void
+    {
+        $this->grant('banks.create', 'banks.update');
+        $bank = Bank::create(['name' => 'Original', 'slug' => 'original', 'swift' => 'TESTESXX', 'lei' => str_repeat('A', 20)]);
+        $before = $bank->refresh()->getAttributes();
+        foreach ([
+            ['1234567', str_repeat('A', 19)],
+            ['123456789', str_repeat('A', 21)],
+            ['TESTESXX1234', 'ABCD.1234567890ABCDE'],
+            ['TESTESX!', 'ABCD1234567890ABCDE!'],
+            ['---', '- -'],
+            [[], 123],
+        ] as [$swift, $lei]) {
+            $input = ['name' => 'Cambio', 'swift' => $swift, 'lei' => $lei];
+            $this->postJson(route('banks.store'), $input)->assertUnprocessable()->assertJsonValidationErrors(['swift', 'lei']);
+            $this->putJson(route('banks.update', $bank), $input)->assertUnprocessable()->assertJsonValidationErrors(['swift', 'lei']);
+            $this->assertSame(1, Bank::count());
+            $this->assertSame($before, $bank->refresh()->getAttributes());
+        }
+    }
+
+    public function test_normalized_bank_identifiers_remain_reserved_after_soft_delete(): void
+    {
+        $this->grant('banks.create', 'banks.update');
+        $reserved = Bank::create(['name' => 'Reserva', 'slug' => 'reserva', 'swift' => 'TESTESXX', 'lei' => str_repeat('A', 20)]);
+        $bank = Bank::create(['name' => 'Original', 'slug' => 'original']);
+        $input = ['name' => 'Cambio', 'swift' => 'test-es xx', 'lei' => str_repeat('aaaa-', 4).'aaaa'];
+        foreach ([false, true] as $deleted) {
+            if ($deleted) {
+                $reserved->delete();
+            }
+            $this->postJson(route('banks.store'), $input)->assertUnprocessable()->assertJsonValidationErrors(['swift', 'lei']);
+            $this->post(route('banks.update', $bank), ['_method' => 'PUT'] + $input)
+                ->assertRedirect()->assertSessionHasErrors(['swift', 'lei']);
+            $this->assertSame('Original', $bank->refresh()->name);
+            $this->assertNull($bank->swift);
+            $this->assertNull($bank->lei);
+            $this->assertSame(2, Bank::withTrashed()->count());
+        }
+    }
+
     public function test_bank_import_preserves_every_identity_and_empty_identifiers(): void
     {
         $rows = json_decode(file_get_contents(storage_path('json/banks.json')), true, flags: JSON_THROW_ON_ERROR);

@@ -8,6 +8,8 @@ use Illuminate\Validation\Rule;
 use App\Exceptions\CustomAuthorizationException;
 
 class BankUpdateRequest extends FormRequest{
+    use ValidatesBankIdentifiers;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -40,22 +42,7 @@ class BankUpdateRequest extends FormRequest{
                     ->ignore($bankId)        
                     ->whereNull('deleted_at')    
             ],
-            'lei' => [
-                'nullable',
-                'string',
-                'max:150',
-                Rule::unique('banks', 'lei')
-                    ->ignore($bankId)        
-                    ->whereNull('deleted_at')    
-            ],
-            'swift' => [
-                'nullable',
-                'string',
-                'max:25',
-                Rule::unique('banks', 'swift')
-                    ->ignore($bankId)        
-                    ->whereNull('deleted_at')    
-            ],
+            ...$this->bankIdentifierRules($bankId),
             'eu_code' => [
                 'nullable',
                 'string',
@@ -83,9 +70,8 @@ class BankUpdateRequest extends FormRequest{
             'tradename.unique' => __('valor_unico_error'),
             'tradename.max' => __('texto_max_error'),
             'lei.unique' => __('valor_unico_error'),
-            'lei.max' => __('texto_max_error'),
+            'swift.size' => __('validation.bank_swift_size'),
             'swift.unique' => __('valor_unico_error'),
-            'swift.max' => __('texto_max_error'),
             'eu_code.unique' => __('valor_unico_error'),
             'eu_code.max' => __('texto_max_error'),
             'supervisor_code.unique' => __('valor_unico_error'),
