@@ -52,6 +52,7 @@ export default function Index({ auth, session, title, subtitle, accounts, queryP
         entityName: 'accounting_accounts',
         indexRoute: 'accounting-accounts.index',
         destroyRoute: 'accounting-accounts.destroy',
+        filteredDataKey: 'accounts',
         filteredDataRoute: 'accounting-accounts.filtered-data',
         labelName: 'cuenta_contable',
         queryParams

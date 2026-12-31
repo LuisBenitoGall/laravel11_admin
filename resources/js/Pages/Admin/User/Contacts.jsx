@@ -93,6 +93,7 @@ export default function Index({
         entityName: 'contacts',
         indexRoute: 'users.contacts',
         destroyRoute: 'users.destroy',
+        filteredDataKey: 'users',
         filteredDataRoute: 'users.contacts-filtered-data',
         labelName: 'contactos',
         queryParams

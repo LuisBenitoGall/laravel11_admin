@@ -280,6 +280,8 @@
     "enviar": "Enviar",
     "equipos": "Equipos",
     "error_export_csv": "An error occurred while exporting to CSV.",
+    "error_export_xlsx": "An error occurred while exporting to Excel.",
+    "sin_resultados": "No results found.",
     "error_export_pdf": "An error occurred while exporting to PDF.",
     "export_csv": "CSV",
     "estado": "Status",

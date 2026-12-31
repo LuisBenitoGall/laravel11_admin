@@ -72,6 +72,7 @@ export default function Index({ auth, session, title, subtitle, campaigns, query
         entityName: 'marketing-campaigns',
         indexRoute: 'marketing-campaigns.index',
         destroyRoute: 'marketing-campaigns.destroy',
+        filteredDataKey: 'campaigns',
         filteredDataRoute: 'marketing-campaigns.filtered-data',
         labelName: 'campanya',
         queryParams

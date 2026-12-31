@@ -52,6 +52,7 @@ export default function Index({ auth, session, title, subtitle, accounts, curren
         entityName: 'company-accounts',
         indexRoute: 'company-accounts.index',
         destroyRoute: 'company-accounts.destroy',
+        filteredDataKey: 'companies',
         filteredDataRoute: 'company-accounts.filtered-data',
         labelName: 'cuenta',
         queryParams

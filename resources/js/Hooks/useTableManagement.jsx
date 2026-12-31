@@ -201,58 +201,38 @@ export function useTableManagement({
     //     // 👈 que dependa de queryParams, no de perPage para evitar re-llamadas constantes
     // }, [indexRoute, manualFiltering, queryParams, perPage]);
 
-  // Extrae filas de filteredData: contrato rows primero; luego compat legacy
-  const unwrapCollection = (maybe) => {
-    if (Array.isArray(maybe)) return maybe;
-    if (maybe && Array.isArray(maybe.data)) return maybe.data;
-    return null;
-  };
-
-  const extractRows = (payload) => {
+  const extractRows = (payload, forExport) => {
     if (Array.isArray(payload)) return payload;
-    if (!payload || typeof payload !== 'object') return [];
+    if (!payload || typeof payload !== 'object') return null;
+    if (forExport && (payload.success === false || payload.error || payload.errors)) return null;
 
-    // 1) Contrato estándar table.* / filteredData → { rows }
-    if (Object.prototype.hasOwnProperty.call(payload, 'rows')) {
-      const fromRows = unwrapCollection(payload.rows);
-      if (fromRows) return fromRows;
+    const keys = ['rows', filteredDataKey, entityName?.replaceAll('-', '_'), entityName];
+    if (forExport) keys.push('data');
+    for (const key of keys) {
+      if (!key || !Object.prototype.hasOwnProperty.call(payload, key)) continue;
+      const collection = payload[key];
+      if (Array.isArray(collection)) return collection;
+      if (Array.isArray(collection?.data)) return collection.data;
+      if (forExport) return null;
     }
 
-    // 2) Compat: filteredDataKey explícito (Indexes legacy)
-    if (filteredDataKey && Object.prototype.hasOwnProperty.call(payload, filteredDataKey)) {
-      const fromKey = unwrapCollection(payload[filteredDataKey]);
-      if (fromKey) return fromKey;
-    }
-
-    // 3) Compat: entityName / kebab→snake
-    if (typeof entityName === 'string' && entityName.length > 0) {
-      const jsonEntityName = entityName.includes('-') ? entityName.replace(/-/g, '_') : entityName;
-      for (const key of [jsonEntityName, entityName]) {
-        if (Object.prototype.hasOwnProperty.call(payload, key)) {
-          const fromEntity = unwrapCollection(payload[key]);
-          if (fromEntity) return fromEntity;
-        }
-      }
-    }
-
-    // 4) Autodetección legacy
-    const firstArray = Object.values(payload).find(v => Array.isArray(v));
-    if (Array.isArray(firstArray)) return firstArray;
-    if (Array.isArray(payload.data)) return payload.data;
-
-    return [];
+    // Solo las consultas internas conservan la autodetección heredada.
+    return forExport ? null : Object.values(payload).find(Array.isArray);
   };
 
-  const filteredData = async (params = null) => {
+  const filteredData = async (params = null, { forExport = false } = {}) => {
     try {
       const response = await axios.get(
         route(getRouteName(filteredDataRoute), getRouteParams(filteredDataRoute)),
         { params: params || queryParams, headers: { Accept: 'application/json' } }
       );
+      if (forExport && response.status !== 200) throw new Error('HTTP ' + response.status);
 
-      // Devuelve SIEMPRE un array de filas
-      return extractRows(response.data);
+      const rows = extractRows(response.data, forExport);
+      if (forExport && !rows) throw new TypeError('Invalid export response');
+      return rows ?? [];
     } catch (error) {
+      if (forExport) throw error;
       console.error(__('data_error'), error);
       return [];
     }

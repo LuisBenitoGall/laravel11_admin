@@ -75,6 +75,7 @@ export default function Index({
         entityName: 'customers',
         indexRoute: 'customers.index',
         destroyRoute: 'customers.destroy',
+        filteredDataKey: 'companies',
         filteredDataRoute: 'customers.filtered-data',
         labelName: 'cliente',
         queryParams

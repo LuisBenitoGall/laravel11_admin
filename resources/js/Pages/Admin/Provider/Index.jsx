@@ -80,6 +80,7 @@ export default function Index({
         entityName: 'providers',
         indexRoute: 'providers.index',
         destroyRoute: 'providers.destroy',
+        filteredDataKey: 'companies',
         filteredDataRoute: 'providers.filtered-data',
         labelName: 'proveedor',
         queryParams

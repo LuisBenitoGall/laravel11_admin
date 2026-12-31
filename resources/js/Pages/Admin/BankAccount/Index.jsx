@@ -56,6 +56,7 @@ export default function Index({ auth, session, title, subtitle, accounts, queryP
         entityName: 'bank-accounts',
         indexRoute: 'bank-accounts.index',
         destroyRoute: 'bank-accounts.destroy',
+        filteredDataKey: 'accounts',
         filteredDataRoute: 'bank-accounts.filtered-data',
         labelName: 'bancos_cuentas',
         queryParams

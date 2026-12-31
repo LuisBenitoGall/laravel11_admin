@@ -5,8 +5,7 @@ import { useTranslation } from '@/Hooks/useTranslation.js';
 
 const TableExporter = ({ fetchData, columns, filename = 'export' }) => {
     const __ = useTranslation();
-    const txt_error_csv = __('error_export_csv');
-    const txt_error_pdf = __('error_export_pdf');
+    const exportCols = columns.filter(col => !col.noExport);
 
     // Limpiar HTML si se detecta contenido con etiquetas:
     const cleanHtml = (html) => {
@@ -16,26 +15,19 @@ const TableExporter = ({ fetchData, columns, filename = 'export' }) => {
         return tmp.textContent || tmp.innerText || '';
     };
 
-    // Helper para normalizar el array de datos
-    const normalizeDataArray = (data) => {
-        if (Array.isArray(data)) return data;
-
-        if (data && Array.isArray(data.data)) {
-            return data.data;
+    const fetchExportRows = async () => {
+        const rows = await fetchData(null, { forExport: true });
+        if (!Array.isArray(rows) || rows.some(row =>
+            !row || typeof row !== 'object' || Array.isArray(row) ||
+            !exportCols.some(col => Object.prototype.hasOwnProperty.call(row, col.key))
+        )) {
+            throw new TypeError('Invalid export rows');
         }
-
-        // Contrato filteredData { rows: [...] } o { rows: { data: [...] } }
-        if (data && data.rows != null) {
-            if (Array.isArray(data.rows)) return data.rows;
-            if (Array.isArray(data.rows?.data)) return data.rows.data;
+        if (!rows.length) {
+            alert(__('sin_resultados'));
+            return null;
         }
-
-        if (data && typeof data === 'object') {
-            const arrKey = Object.keys(data).find(k => Array.isArray(data[k]));
-            if (arrKey) return data[arrKey];
-        }
-
-        throw new Error('Los datos exportados no son un array.');
+        return rows;
     };
 
     const cellToValue = (value, col) => {
@@ -78,15 +70,14 @@ const TableExporter = ({ fetchData, columns, filename = 'export' }) => {
     // Exportar a Excel real (.xlsx) con SheetJS
     const exportToExcel = async () => {
         try {
-            let data = await fetchData();
-            data = normalizeDataArray(data);
+            const data = await fetchExportRows();
+            if (!data) return;
 
             const [XLSX, { saveAs }] = await Promise.all([
                 import('xlsx'),
                 import('file-saver'),
             ]);
 
-            const exportCols = columns.filter(col => !col.noExport);
             const header = exportCols.map(col => col.label);
             const body   = data.map(row => exportCols.map(col => cellToValue(row[col.key], col)));
 
@@ -100,17 +91,16 @@ const TableExporter = ({ fetchData, columns, filename = 'export' }) => {
             });
 
             saveAs(blob, `${filename}.xlsx`);
-        } catch (error) {
-            alert(txt_error_csv + ' ' + (error?.message || ''));
-            console.error(txt_error_csv, error);
+        } catch {
+            alert(__('error_export_xlsx'));
         }
     };
 
     // Exportar a PDF (carga diferida de jsPDF y autotable)
     const exportToPDF = async () => {
         try {
-            let data = await fetchData();
-            data = normalizeDataArray(data);
+            const data = await fetchExportRows();
+            if (!data) return;
 
             const [{ default: jsPDF }, autoTableModule] = await Promise.all([
                 import('jspdf'),
@@ -120,7 +110,6 @@ const TableExporter = ({ fetchData, columns, filename = 'export' }) => {
             const autoTable = autoTableModule.default || autoTableModule;
             const doc       = new jsPDF();
 
-            const exportCols = columns.filter(col => !col.noExport);
             const headers = exportCols.map(col => col.label);
             const rows    = data.map(row =>
                 exportCols.map(col => cellToValue(row[col.key], col))
@@ -134,9 +123,8 @@ const TableExporter = ({ fetchData, columns, filename = 'export' }) => {
             });
 
             doc.save(`${filename}.pdf`);
-        } catch (error) {
-            alert(txt_error_pdf + ' ' + (error?.message || ''));
-            console.error(txt_error_pdf, error);
+        } catch {
+            alert(__('error_export_pdf'));
         }
     };
 

@@ -51,6 +51,7 @@ export default function Index({ auth, session, title, subtitle, types, queryPara
         entityName: 'accounting_account_types',
         indexRoute: 'accounting-account-types.index',
         destroyRoute: 'accounting-account-types.destroy',
+        filteredDataKey: 'types',
         filteredDataRoute: 'accounting-account-types.filtered-data',
         labelName: 'grupo_contable',
         queryParams

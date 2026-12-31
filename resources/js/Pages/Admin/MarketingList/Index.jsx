@@ -111,6 +111,7 @@ export default function Index({
         entityName: 'marketing-lists',
         indexRoute: 'marketing-lists.index',
         destroyRoute: 'marketing-lists.destroy',
+        filteredDataKey: 'lists',
         filteredDataRoute: 'marketing-lists.filtered-data',
         labelName: 'lista',
         queryParams

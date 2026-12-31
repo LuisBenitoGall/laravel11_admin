@@ -508,6 +508,7 @@
     "envios": "Envíos",
     "equipos": "Equipos",
     "error_export_csv": "Se ha producido un error al exportar a CSV.",
+    "error_export_xlsx": "Se ha producido un error al exportar a Excel.",
     "error_export_pdf": "Se ha producido un error al exportar a .pdf",
     "error_generico": "Se ha producido un error.",
     "estado": "Estado",

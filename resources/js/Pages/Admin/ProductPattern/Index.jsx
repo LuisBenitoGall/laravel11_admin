@@ -55,6 +55,7 @@ export default function Index({ auth, session, title, subtitle, patterns, queryP
         entityName: 'product-patterns',
         indexRoute: 'product-patterns.index',
         destroyRoute: 'product-patterns.destroy',
+        filteredDataKey: 'patterns',
         filteredDataRoute: 'product-patterns.filtered-data',
         labelName: 'patron',
         queryParams
