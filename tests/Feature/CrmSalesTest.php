@@ -222,4 +222,56 @@ class CrmSalesTest extends TestCase
             }
         }
     }
+
+    public function test_advanced_filters_in_builder_and_export_use_the_active_company(): void
+    {
+        $this->grant('leads', 'crm-contacts.index');
+        $list = MarketingList::factory()->create(['company_id' => $this->company->id, 'owner_id' => $this->actor->id]);
+        foreach ([$this->person, $this->actor] as $user) {
+            foreach ([$this->company, $this->other] as $company) {
+                $matches = $company->is($this->company) === $user->is($this->person);
+                CrmContact::factory()->create([
+                    'user_id' => $user->id, 'company_id' => $company->id, 'contact_type' => 'clp',
+                    'business_type' => $matches ? 3 : 1, 'last_year_service' => $matches ? 2025 : 2024,
+                ]);
+            }
+        }
+        $options = [];
+        foreach (['Zulu', 'Alfa', 'Inactivo', 'Ajeno'] as $i => $name) {
+            $center = \App\Models\CostCenter::create([
+                'company_id' => $i === 3 ? $this->other->id : $this->company->id,
+                'name' => $name, 'slug' => strtolower($name), 'code' => (string) (100 + $i), 'status' => $i !== 2,
+            ]);
+            if ($i < 2) {
+                $options[] = ['value' => $center->id, 'label' => $name];
+            }
+        }
+        $params = [
+            'company_id' => $this->other->id, 'marketing_list_id' => $list->id, 'build_marketing_list' => 1,
+            'sort_field' => 'created_at', 'adhoc' => ['business_type' => '3', 'last_year_service' => '2025'],
+        ];
+        foreach (['crm-contacts', 'crm-leads'] as $slug) {
+            foreach (['es', 'en'] as $locale) {
+                $this->withSession(['locale' => $locale]);
+                $response = $this->get(route($slug.'.index', $params))->assertOk();
+                $this->assertTrue($response->inertiaProps('builderMode'));
+                $this->assertSame($list->id, $response->inertiaProps('builderList.id'));
+                $this->assertSame($params['adhoc'], $response->inertiaProps('table.queryParams.adhoc'));
+                $this->assertSame([$this->person->id], array_column($response->inertiaProps('table.rows.data'), 'id'));
+                $ui = $response->inertiaProps('table.adhocFilters');
+                $this->assertSame(['sex', 'nif', 'created_between', 'birthday_between', 'address',
+                    'business_type', 'cost_center_id', 'last_year_service', 'location'], array_column($ui, 'key'));
+                $this->assertSame(['select', 'text', 'daterange', 'daterange', 'text', 'select',
+                    'select', 'year_select', 'location_selects'], array_column($ui, 'type'));
+                $this->assertSame(__('sexo', [], $locale), $ui[0]['label']);
+                $this->assertSame(['h', 'm', 'o'], array_column($ui[0]['options'], 'value'));
+                $this->assertSame(array_reverse($options), $ui[6]['options']);
+                $this->assertSame([2000, (int) date('Y')], [$ui[7]['minYear'], $ui[7]['maxYear']]);
+                $this->assertSame(['country_id', 'province_id', 'town_id', 'cp'],
+                    [$ui[8]['countryKey'], $ui[8]['provinceKey'], $ui[8]['townKey'], $ui[8]['cpKey']]);
+            }
+            $this->getJson(route($slug.'.filtered-data', $params))->assertOk()
+                ->assertJsonCount(1, 'rows')->assertJsonPath('rows.0.id', $this->person->id);
+        }
+    }
 }

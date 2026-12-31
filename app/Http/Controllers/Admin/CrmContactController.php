@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use App\Services\CrmContactFilterLegend;
+use App\Services\CrmContactFilters;
 use App\Services\CrmContactImportSampleGenerator;
 use App\Support\CompanyContext;
 use App\Support\DataStandards\SlugNormalizer;
@@ -31,14 +32,12 @@ use File;
 use libphonenumber\PhoneNumberUtil;
 
 //Concerns:
-use App\Concerns\HasBusinessTypes;
 use App\Concerns\HasContactTypes;
 use App\Concerns\HasSalutation;
 
 //Models:
 use App\Models\Category;
 use App\Models\Company;
-use App\Models\CostCenter;
 use App\Models\Country;
 use App\Models\CrmAccount;
 use App\Models\CrmContact;
@@ -81,7 +80,7 @@ class CrmContactController extends Controller{
     private $option = 'contactos_crm';
     protected array $permissions = [];
 
-    public function __construct(){
+    public function __construct(private readonly CrmContactFilters $filters){
         if(session('currentCompany')){
             $this->permissions = $this->resolvePermissions([
                 'crm-contacts.create',
@@ -161,7 +160,7 @@ class CrmContactController extends Controller{
                     Auth::id(),
                     ['tblContacts']
                 ),
-                'adhocFilters'          => $this->adHocFilterUiConfig($currentCompanyId),
+                'adhocFilters'          => $this->filters->controls($currentCompanyId),
                 'activeFiltersLegend'   => $filterLegend->build($request),
             ],
             "permissions"         => $this->permissions,
@@ -421,7 +420,7 @@ class CrmContactController extends Controller{
         }
 
         // Filtros avanzados:
-        $query->applyAdhocFilters($request, $this->adHocFilterDefinitions($company_id));
+        $query->applyAdhocFilters($request, $this->filters->definitions($company_id));
 
         /**
          * 6) Orden
@@ -473,263 +472,6 @@ class CrmContactController extends Controller{
               ->orderByDesc('cc_main.id')
               ->limit(1);
         };
-    }
-
-    /**
-     * 1.3. Definición de filtros avanzados.
-     */
-    private function adHocFilterDefinitions(string|int $company_id): array
-    {
-        $addressRel = 'addresses';
-
-        return [
-            'sex' => [
-                'rules' => ['nullable'],
-                'apply' => function (Builder $q, $v) {
-                    if (is_array($v)) {
-                        $v = $v['value'] ?? null;
-                    }
-                    if (!$v) return;
-
-                    $q->where('sex', $v);
-                },
-            ],
-
-            'nif' => [
-                'rules' => ['nullable', 'string', 'max:50'],
-                'apply' => function (Builder $q, $v) {
-                    $v = trim((string)$v);
-                    if ($v === '') return;
-                    $q->where('nif', 'like', "%$v%");
-                },
-            ],
-
-            'created_between' => [
-                'rules' => ['nullable', 'array'],
-                'apply' => function (Builder $q, $v) {
-                    $from = $v['from'] ?? null;
-                    $to   = $v['to']   ?? null;
-
-                    if ($from && $to) {
-                        $q->whereBetween('created_at', ["$from 00:00:00", "$to 23:59:59"]);
-                    } elseif ($from) {
-                        $q->where('created_at', '>=', "$from 00:00:00");
-                    } elseif ($to) {
-                        $q->where('created_at', '<=', "$to 23:59:59");
-                    }
-                },
-            ],
-
-            'birthday_between' => [
-                'rules' => ['nullable', 'array'],
-                'apply' => function (Builder $q, $v) {
-                    $from = $v['from'] ?? null;
-                    $to   = $v['to']   ?? null;
-
-                    if ($from && $to) {
-                        $q->whereBetween('birthday', [$from, $to]);
-                    } elseif ($from) {
-                        $q->where('birthday', '>=', $from);
-                    } elseif ($to) {
-                        $q->where('birthday', '<=', $to);
-                    }
-                },
-            ],
-
-            'address' => [
-                'rules' => ['nullable', 'string', 'max:255'],
-                'apply' => function (Builder $q, $v) use ($addressRel) {
-                    $v = trim((string)$v);
-                    if ($v === '') return;
-
-                    $q->whereHas($addressRel, function ($sub) use ($v) {
-                        $sub->where(function ($w) use ($v) {
-                            $w->where('address', 'like', "%$v%")
-                              ->orWhere('address_extra', 'like', "%$v%");
-                        });
-                    });
-                },
-            ],
-
-            'town_id' => [
-                'rules' => ['nullable', 'integer'],
-                'apply' => function (Builder $q, $v) {
-                    if (!$v) return;
-                    $q->whereHas('addresses', function ($sub) use ($v) {
-                        $sub->where('town_id', $v);
-                    });
-                },
-            ],
-
-            'province_id' => [
-                'rules' => ['nullable', 'integer'],
-                'apply' => function (Builder $q, $v) {
-                    if (!$v) return;
-                    $q->whereHas('addresses.town', function ($sub) use ($v) {
-                        $sub->where('province_id', $v);
-                    });
-                },
-            ],
-
-            'country_id' => [
-                'rules' => ['nullable', 'integer'],
-                'apply' => function (Builder $q, $v) {
-                    if (!$v) return;
-                    $q->whereHas('addresses.town.province', function ($sub) use ($v) {
-                        $sub->where('country_id', $v);
-                    });
-                },
-            ],
-
-            'cp' => [
-                'rules' => ['nullable', 'string', 'max:10'],
-                'apply' => function (Builder $q, $v) {
-                    $v = trim((string)$v);
-                    if ($v === '') return;
-
-                    $q->whereHas('addresses', function ($sub) use ($v) {
-                        if (strlen($v) >= 5) {
-                            $sub->where('cp', $v);
-                        } else {
-                            $sub->where('cp', 'like', $v.'%');
-                        }
-                    });
-                },
-            ],
-
-            'business_type' => [
-                'rules' => ['nullable', 'integer'],
-                'apply' => function (Builder $q, $v) use ($company_id) {
-                    if (!$v) return;
-
-                    $q->whereExists(function ($sub) use ($v, $company_id) {
-                        $sub->select(DB::raw(1))
-                            ->from('crm_contacts as cc2')
-                            ->whereColumn('cc2.user_id', 'users.id')
-                            ->where('cc2.company_id', $company_id)
-                            ->where('cc2.business_type', $v);
-                    });
-                },
-            ],
-
-            'cost_center_id' => [
-                'rules' => ['nullable', 'integer'],
-                'apply' => function (Builder $q, $v) use ($company_id) {
-                    if (!$v) return;
-
-                    $q->whereHas('costCenters', function ($sub) use ($v, $company_id) {
-                        $sub->where('cost_centers.company_id', $company_id)
-                            ->where('user_cost_centers.company_id', $company_id)
-                            ->where('user_cost_centers.cost_center_id', $v);
-                    });
-                },
-            ],
-
-            'last_year_service' => [
-                'rules' => ['nullable', 'integer'],
-                'apply' => function (Builder $q, $v) use ($company_id) {
-                    if (!$v) return;
-
-                    $q->whereExists(function ($sub) use ($v, $company_id) {
-                        $sub->select(DB::raw(1))
-                            ->from('crm_contacts as cc2')
-                            ->whereColumn('cc2.user_id', 'users.id')
-                            ->where('cc2.company_id', $company_id)
-                            ->where('cc2.last_year_service', $v);
-                    });
-                },
-            ],
-        ];
-    }
-
-    /**
-     * 1.4. Configuración de filtros avanzados.
-     */
-    private function adHocFilterUiConfig(string|int $company_id): array
-    {
-        return [
-            [
-                'key' => 'sex',
-                'label' => __('sexo'),
-                'type' => 'select',
-                'multiple' => false,
-                'options' => [
-                    ['value' => 'h', 'label' => __('hombre')],
-                    ['value' => 'm', 'label' => __('mujer')],
-                    ['value' => 'o', 'label' => __('otro')],
-                ],
-            ],
-            [
-                'key' => 'nif',
-                'label' => __('nif'),
-                'type' => 'text',
-            ],
-            [
-                'key' => 'created_between',
-                'label' => __('alta'),
-                'type' => 'daterange',
-            ],
-            [
-                'key' => 'birthday_between',
-                'label' => __('aniversario'),
-                'type' => 'daterange',
-            ],
-            [
-                'key' => 'address',
-                'label' => __('direccion'),
-                'type' => 'text',
-            ],
-            [
-                'key'   => 'business_type',
-                'label' => __('tipo_negocio'),
-                'type'  => 'select',
-                'multiple' => false,
-                'options'  => HasBusinessTypes::comboOptions(),
-            ],
-            [
-                'key'   => 'cost_center_id',
-                'label' => __('centro_coste'),
-                'type'  => 'select',
-                'multiple' => false,
-                'options'  => $this->costCenterOptionsForCompany($company_id),
-                'colClass' => 'col-12 col-md-6 col-xl-4',
-            ],
-            [
-                'key'     => 'last_year_service',
-                'label'   => __('ultimo_servicio_any'),
-                'type'    => 'year_select',
-                'minYear' => 2000,
-                'maxYear' => (int) date('Y'),
-                'colClass'=> 'col-12 col-md-6 col-xl-4',
-            ],
-            [
-                'key' => 'location',
-                'label' => __('ubicacion'),
-                'type' => 'location_selects',
-                'colClass' => 'col-12',
-                'countryKey' => 'country_id',
-                'provinceKey' => 'province_id',
-                'townKey' => 'town_id',
-                'cpKey' => 'cp'
-            ],
-        ];
-    }
-
-    /**
-     * Centros de coste activos para la empresa (opciones de select).
-     */
-    private function costCenterOptionsForCompany(string|int $company_id): array
-    {
-        $list = CostCenter::query()
-            ->where('company_id', $company_id)
-            ->where('status', 1)
-            ->orderBy('name')
-            ->get(['id', 'name']);
-
-        return $list->map(fn ($cc) => [
-            'value' => (int) $cc->id,
-            'label' => $cc->name,
-        ])->values()->all();
     }
 
     /**
