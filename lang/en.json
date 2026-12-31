@@ -1,4 +1,7 @@
 {
+    "data_error": "An error occurred while retrieving the data.",
+    "import_error_fila": "This row could not be processed.",
+    "import_error_lectura": "The file could not be read.",
     "nombre_filtrar": "Filter by name",
     "email_filtrar": "Filter by email",
     "telefonos_filtrar": "Filter by phone",

@@ -34,6 +34,8 @@ class MarketingList extends Model
         'brevo_sync_error'
     ];
 
+    protected $hidden = ['brevo_sync_error'];
+
     protected $casts = [
         'is_dynamic'    => 'boolean',
         'members_count' => 'integer',

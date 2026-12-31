@@ -262,4 +262,56 @@ class CrmContactsImportIdentityGateTest extends TestCase
         $this->assertSame('Carla', $user->name);
         $this->assertNotSame('Anónimo', $user->name);
     }
+
+    public function test_unreadable_workbook_hides_exception_details(): void
+    {
+        \Illuminate\Support\Facades\Log::spy();
+        $before = CrmContact::count();
+        foreach (['es', 'en'] as $locale) {
+            $this->withSession(['locale' => $locale]);
+            $file = UploadedFile::fake()->create('invalid.xlsx', 1, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            $this->postImport($file)->assertRedirect()
+                ->assertSessionHasErrors(['file' => __('import_error_lectura', [], $locale)]);
+            $this->assertNotSame('import_error_lectura', __('import_error_lectura', [], $locale));
+        }
+        $this->assertSame($before, CrmContact::count());
+        \Illuminate\Support\Facades\Log::shouldHaveReceived('error')->twice()
+            ->with('crm-contacts.import.read', \Mockery::on(fn ($context) =>
+                array_keys($context) === ['exception', 'file', 'line'] && !str_contains(json_encode($context), 'invalid.xlsx')
+            ));
+    }
+
+    public function test_failed_import_row_hides_exception_details_and_continues(): void
+    {
+        $fail = true;
+        CrmContact::creating(static function () use (&$fail) {
+            if ($fail) {
+                $fail = false;
+                throw new \RuntimeException('synthetic-row-detail');
+            }
+        });
+        \Illuminate\Support\Facades\Log::spy();
+        $this->withSession(['locale' => 'en']);
+        $this->postImport($this->makeImportXlsx([
+            ['name' => 'Primera', 'user_email' => 'first@example.test'],
+            ['name' => 'Segunda', 'user_email' => 'second@example.test'],
+        ]))->assertRedirect(route('crm-contacts.import'));
+
+        $result = session('import_result');
+        $this->assertSame(1, $result['total_processed']);
+        $this->assertSame(1, $result['total_failed']);
+        $row = $result['failed_rows'][0];
+        $this->assertSame(2, $row['row']);
+        $this->assertSame('Primera', $row['data']['name']);
+        $this->assertSame(__('import_error_fila', [], 'en'), $row['reason']);
+        $this->assertStringNotContainsString('synthetic-row-detail', json_encode($result));
+        $this->assertDatabaseMissing('users', ['email' => 'first@example.test']);
+        $this->assertDatabaseHas('users', ['email' => 'second@example.test']);
+        \Illuminate\Support\Facades\Log::shouldHaveReceived('error')->once()
+            ->with('crm-contacts.import.row', \Mockery::on(fn ($context) =>
+                $context['row'] === 2 && $context['exception'] === \RuntimeException::class
+                && !str_contains(json_encode($context), 'synthetic-row-detail')
+                && !str_contains(json_encode($context), 'first@example.test')
+            ));
+    }
 }

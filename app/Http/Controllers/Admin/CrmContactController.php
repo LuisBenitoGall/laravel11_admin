@@ -9,6 +9,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
+use App\Support\ExceptionContext;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
@@ -1103,7 +1104,9 @@ class CrmContactController extends Controller{
             $sheet = $spreadsheet->getActiveSheet();
             $rows = $sheet->toArray();
         } catch (\Throwable $e) {
-            return redirect()->back()->withErrors(['file' => __('import_error_lectura') . ' ' . $e->getMessage()]);
+            Log::error('crm-contacts.import.read', ExceptionContext::from($e));
+
+            return redirect()->back()->withErrors(['file' => __('import_error_lectura')]);
         }
 
         if (count($rows) < 2) {
@@ -1287,7 +1290,8 @@ class CrmContactController extends Controller{
                 $totalProcessed++;
             } catch (\Throwable $e) {
                 DB::rollBack();
-                $failedRows[] = ['row' => $excelRowNum, 'reason' => $e->getMessage(), 'data' => $assoc];
+                Log::error('crm-contacts.import.row', ['row' => $excelRowNum] + ExceptionContext::from($e));
+                $failedRows[] = ['row' => $excelRowNum, 'reason' => __('import_error_fila'), 'data' => $assoc];
                 $totalFailed++;
             }
         }

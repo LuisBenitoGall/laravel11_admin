@@ -397,4 +397,27 @@ class FinancialCatalogTest extends TestCase
         $this->assertDatabaseCount('iva_types', 1);
         $this->assertSame(21.0, (float) $item->refresh()->iva);
     }
+
+    public function test_account_selector_hides_exception_details(): void
+    {
+        $parent = AccountingAccountType::forceCreate(['name' => 'Grupo', 'code' => '4']);
+        AccountingAccountType::forceCreate(['name' => 'Hija', 'code' => '41', 'autoreference' => $parent->id]);
+        AccountingAccountType::retrieved(static function () {
+            throw new \RuntimeException('synthetic-selector-detail');
+        });
+        \Illuminate\Support\Facades\Log::spy();
+
+        foreach (['es', 'en'] as $locale) {
+            $this->withSession(['locale' => $locale])
+                ->getJson(route('accounting-account-types.select', $parent->id), ['X-Requested-With' => 'XMLHttpRequest'])
+                ->assertStatus(500)->assertDontSee('synthetic-selector-detail')
+                ->assertExactJson(['error' => __('data_error', [], $locale)]);
+            $this->assertNotSame('data_error', __('data_error', [], $locale));
+        }
+        \Illuminate\Support\Facades\Log::shouldHaveReceived('error')->twice()
+            ->with('accounting-account-types.select', \Mockery::on(fn ($context) =>
+                $context['exception'] === \RuntimeException::class && $context['file'] === basename(__FILE__)
+                && $context['line'] > 0 && !str_contains(json_encode($context), 'synthetic-selector-detail')
+            ));
+    }
 }

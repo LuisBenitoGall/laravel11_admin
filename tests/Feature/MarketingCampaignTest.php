@@ -265,5 +265,35 @@ class MarketingCampaignTest extends TestCase
         Queue::assertPushed(SyncMarketingListToBrevo::class, 1);
         Mail::assertNothingOutgoing();
     }
+
+    public function test_list_serialization_hides_exception_details_but_keeps_internal_diagnostic(): void
+    {
+        $list = $this->makeList($this->company);
+        $list->forceFill(['brevo_sync_status' => 'error', 'brevo_sync_error' => 'synthetic-brevo-detail'])->save();
+        $this->getJson(route('marketing-lists.show', $list))->assertOk()
+            ->assertJsonPath('data.brevo_sync_status', 'error')->assertJsonMissingPath('data.brevo_sync_error')
+            ->assertDontSee('synthetic-brevo-detail');
+        $this->get(route('marketing-lists.edit', $list))->assertOk()->assertDontSee('synthetic-brevo-detail')
+            ->assertInertia(fn ($page) => $page->where('list.brevo_sync_status', 'error')->missing('list.brevo_sync_error'));
+        $this->assertSame('synthetic-brevo-detail', $list->refresh()->brevo_sync_error);
+    }
+
+    public function test_legacy_brevo_alert_hides_exception_details_without_dispatching(): void
+    {
+        $list = $this->makeList($this->company);
+        app(\App\Support\CompanyContext::class)->set($this->company->id);
+        $service = $this->mock(\App\Services\Brevo\BrevoMarketingService::class);
+        $service->shouldReceive('ensureRemoteList')->once()->andThrow(new \RuntimeException('synthetic-brevo-detail'));
+        \Illuminate\Support\Facades\Log::spy();
+        $response = app(\App\Http\Controllers\Admin\MarketingListController::class)
+            ->exportToBrevo_DEPRECATED($list, $service);
+        $this->assertTrue($response->isRedirect());
+        $this->assertSame(__('error_exportando_lista_brevo'), session('alert'));
+        \Illuminate\Support\Facades\Log::shouldHaveReceived('error')->once()
+            ->with('marketing-lists.export.legacy', \Mockery::on(fn ($context) =>
+                $context['list_id'] === $list->id && !str_contains(json_encode($context), 'synthetic-brevo-detail')
+            ));
+        Queue::assertNothingPushed();
+    }
 }
 

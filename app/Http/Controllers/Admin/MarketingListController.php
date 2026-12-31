@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Support\ExceptionContext;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
@@ -825,12 +826,9 @@ class MarketingListController extends Controller
 
             return back()->with('msg', __('lista_exportada_a_brevo_ok'));
         } catch (\Throwable $e) {
-            \Log::error('Error exporting list to Brevo', [
-                'list_id' => $list->id,
-                'error'   => $e->getMessage(),
-            ]);
+            Log::error('marketing-lists.export.legacy', ['list_id' => $list->id] + ExceptionContext::from($e));
 
-            return back()->with('alert', __('error_exportando_lista_brevo').': '.$e->getMessage());
+            return back()->with('alert', __('error_exportando_lista_brevo'));
         }
     }
 

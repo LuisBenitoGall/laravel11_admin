@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
+use App\Support\ExceptionContext;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -277,8 +278,9 @@ class AccountingAccountTypeController extends Controller{
 
                 return response()->json($data);
             } catch (\Exception $e) {
-                // Manejo de errores
-                return response()->json(['error' => 'Error al obtener los datos: ' . $e->getMessage()], 500);
+                Log::error('accounting-account-types.select', ExceptionContext::from($e));
+
+                return response()->json(['error' => __('data_error')], 500);
             }
         }
 

@@ -666,6 +666,7 @@
     "import_datos": "Datos",
     "import_descargar_plantilla": "Descargar plantilla",
     "import_descargar_muestra": "Descargar archivo de prueba (600 registros)",
+    "import_error_fila": "No se pudo procesar esta fila.",
     "import_error_lectura": "No se pudo leer el archivo.",
     "import_fila": "Fila",
     "import_filas_no_procesadas": "Filas que no se han podido procesar",
