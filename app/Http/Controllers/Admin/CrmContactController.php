@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use App\Services\CrmContactFilterLegend;
 use App\Services\CrmContactImportSampleGenerator;
 use App\Support\CompanyContext;
 use App\Support\DataStandards\SlugNormalizer;
@@ -44,8 +45,6 @@ use App\Models\CrmContact;
 use App\Models\CustomerProvider;
 use App\Models\MarketingList;
 use App\Models\Phone;
-use App\Models\Province;
-use App\Models\Town;
 use App\Models\User;
 use App\Models\UserColumnPreference;
 
@@ -100,7 +99,7 @@ class CrmContactController extends Controller{
     /**
      * 1. Listado de contactos.
      */
-    public function index(Request $request)
+    public function index(Request $request, CrmContactFilterLegend $filterLegend)
     {
         $ctx = app(CompanyContext::class);
         $currentCompanyId = (int) $ctx->id();
@@ -163,7 +162,7 @@ class CrmContactController extends Controller{
                     ['tblContacts']
                 ),
                 'adhocFilters'          => $this->adHocFilterUiConfig($currentCompanyId),
-                'activeFiltersLegend'   => $this->activeFiltersLegend($request),   
+                'activeFiltersLegend'   => $filterLegend->build($request),
             ],
             "permissions"         => $this->permissions,
             "salutations"         => $salutations,
@@ -731,205 +730,6 @@ class CrmContactController extends Controller{
             'value' => (int) $cc->id,
             'label' => $cc->name,
         ])->values()->all();
-    }
-
-    /**
-     * 1.5. Leyenda de filtros aplicados.
-     */
-    private function activeFiltersLegend(Request $request): array
-    {
-        $legend = [];
-
-        // Cabecera (ajústalo cuando vea Index.jsx)
-        foreach ([
-            'full_name'      => __('nombre'),
-            'email'          => __('email'),
-            'position'       => __('cargo'),
-            'contact_type'   => __('contacto_tipo'),
-            'companies'      => __('empresa'),
-            'contact_subtype'=> __('contacto_subtipo'),
-            'categories'     => __('categoria'),
-        ] as $key => $label) {
-            if ($request->filled($key)) {
-                $legend[] = [
-                    'key'   => "header.$key",
-                    'scope' => 'header',
-                    'path'  => $key,
-                    'label' => $label,
-                    'value' => $request->input($key),
-                ];
-            }
-        }
-
-        // Adhoc
-        $adhoc = $request->input('adhoc', []);
-        $adhoc = is_array($adhoc) ? $adhoc : [];
-
-        $hasText = static fn(string $k) => isset($adhoc[$k]) && trim((string)$adhoc[$k]) !== '';
-
-        // sex (legacy soporte)
-        $sex = $adhoc['sex'] ?? null;
-        if (is_array($sex)) $sex = $sex['value'] ?? null;
-        $sex = is_string($sex) ? trim($sex) : $sex;
-
-        if ($sex) {
-            $sexMap = ['m' => __('mujer'), 'h' => __('hombre'), 'o' => __('otro')];
-            $legend[] = [
-                'key'   => 'adhoc.sex',
-                'scope' => 'adhoc',
-                'path'  => 'sex',
-                'label' => __('sexo'),
-                'value' => $sexMap[$sex] ?? $sex,
-            ];
-        }
-
-        if ($hasText('nif')) {
-            $legend[] = [
-                'key'   => 'adhoc.nif',
-                'scope' => 'adhoc',
-                'path'  => 'nif',
-                'label' => __('nif'),
-                'value' => trim((string)$adhoc['nif']),
-            ];
-        }
-
-        if ($hasText('address')) {
-            $legend[] = [
-                'key'   => 'adhoc.address',
-                'scope' => 'adhoc',
-                'path'  => 'address',
-                'label' => __('direccion'),
-                'value' => trim((string)$adhoc['address']),
-            ];
-        }
-
-        if ($hasText('cp')) {
-            $legend[] = [
-                'key'   => 'adhoc.cp',
-                'scope' => 'adhoc',
-                'path'  => 'cp',
-                'label' => __('cp'),
-                'value' => trim((string)$adhoc['cp']),
-            ];
-        }
-
-        // Rangos
-        $addRange = function (string $key, string $label) use (&$legend, $adhoc) {
-            if (!isset($adhoc[$key]) || !is_array($adhoc[$key])) return;
-
-            $from = isset($adhoc[$key]['from']) ? trim((string)$adhoc[$key]['from']) : null;
-            $to   = isset($adhoc[$key]['to'])   ? trim((string)$adhoc[$key]['to'])   : null;
-
-            if ($from !== '' || $to !== '') {
-                $value = trim(($from ?: '') . ' — ' . ($to ?: ''));
-                $legend[] = [
-                    'key'   => "adhoc.$key",
-                    'scope' => 'adhoc',
-                    'path'  => $key,
-                    'label' => $label,
-                    'value' => $value,
-                ];
-            }
-        };
-
-        $addRange('created_between', __('alta'));
-        $addRange('birthday_between', __('aniversario'));
-
-        // business_type
-        $businessTypeId = $adhoc['business_type'] ?? null;
-        $businessTypeId = is_numeric($businessTypeId) ? (int) $businessTypeId : null;
-        if ($businessTypeId) {
-            $label = HasBusinessTypes::typesOf((string) $businessTypeId) ?? (string) $businessTypeId;
-            $legend[] = [
-                'key'   => 'adhoc.business_type',
-                'scope' => 'adhoc',
-                'path'  => 'business_type',
-                'label' => __('tipo_negocio'),
-                'value' => $label,
-            ];
-        }
-
-        // cost_center_id
-        $costCenterId = $adhoc['cost_center_id'] ?? null;
-        $costCenterId = is_numeric($costCenterId) ? (int) $costCenterId : null;
-        if ($costCenterId) {
-            $name = CostCenter::forCompany($request->session()->get('currentCompany'))
-                ->whereKey($costCenterId)->value('name') ?? (string) $costCenterId;
-
-            $legend[] = [
-                'key'   => 'adhoc.cost_center_id',
-                'scope' => 'adhoc',
-                'path'  => 'cost_center_id',
-                'label' => __('centro_coste'),
-                'value' => $name,
-            ];
-        }
-
-        // last_year_service
-        $lastYearService = $adhoc['last_year_service'] ?? null;
-        $lastYearService = is_numeric($lastYearService) ? (int) $lastYearService : null;
-        if ($lastYearService) {
-            $legend[] = [
-                'key'   => 'adhoc.last_year_service',
-                'scope' => 'adhoc',
-                'path'  => 'last_year_service',
-                'label' => __('ultimo_servicio_any'),
-                'value' => (string) $lastYearService,
-            ];
-        }
-
-        // Ubicación (cache por ID)
-        $countryId  = $adhoc['country_id']  ?? null;
-        $provinceId = $adhoc['province_id'] ?? null;
-        $townId     = $adhoc['town_id']     ?? null;
-
-        $countryId  = is_numeric($countryId)  ? (int)$countryId  : null;
-        $provinceId = is_numeric($provinceId) ? (int)$provinceId : null;
-        $townId     = is_numeric($townId)     ? (int)$townId     : null;
-
-        if ($countryId) {
-            $name = Cache::remember("country_name_$countryId", now()->addDays(7), function () use ($countryId) {
-                return Country::whereKey($countryId)->value('name');
-            }) ?? (string)$countryId;
-
-            $legend[] = [
-                'key'   => 'adhoc.country_id',
-                'scope' => 'adhoc',
-                'path'  => 'country_id',
-                'label' => __('pais'),
-                'value' => $name,
-            ];
-        }
-
-        if ($provinceId) {
-            $name = Cache::remember("province_name_$provinceId", now()->addDays(7), function () use ($provinceId) {
-                return Province::whereKey($provinceId)->value('name');
-            }) ?? (string)$provinceId;
-
-            $legend[] = [
-                'key'   => 'adhoc.province_id',
-                'scope' => 'adhoc',
-                'path'  => 'province_id',
-                'label' => __('provincia'),
-                'value' => $name,
-            ];
-        }
-
-        if ($townId) {
-            $name = Cache::remember("town_name_$townId", now()->addDays(7), function () use ($townId) {
-                return Town::whereKey($townId)->value('name');
-            }) ?? (string)$townId;
-
-            $legend[] = [
-                'key'   => 'adhoc.town_id',
-                'scope' => 'adhoc',
-                'path'  => 'town_id',
-                'label' => __('poblacion'),
-                'value' => $name,
-            ];
-        }
-
-        return $legend;
     }
 
     /**

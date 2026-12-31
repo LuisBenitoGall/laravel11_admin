@@ -198,4 +198,28 @@ class CrmSalesTest extends TestCase
         $this->assertNotSoftDeleted($this->person);
         $this->getJson($export)->assertJsonCount(0, 'users');
     }
+
+    public function test_contacts_and_leads_keep_the_same_filter_legend_and_local_rows(): void
+    {
+        $this->grant('leads', 'crm-contacts.index');
+        foreach ([$this->company, $this->other] as $company) {
+            CrmContact::factory()->create([
+                'company_id' => $company->id, 'contact_type' => 'clp', 'position' => 'Ventas',
+                'user_id' => $company->is($this->company) ? $this->person->id : $this->actor->id,
+            ]);
+        }
+        foreach (['crm-contacts', 'crm-leads'] as $slug) {
+            foreach (['es', 'en'] as $locale) {
+                $this->withSession(['locale' => $locale]);
+                $response = $this->get(route($slug.'.index', [
+                    'position' => 'Ventas', 'company_id' => $this->other->id, 'sort_field' => 'created_at',
+                ]))->assertOk();
+                $this->assertSame([$this->person->id], array_column($response->inertiaProps('table.rows.data'), 'id'));
+                $this->assertSame([[
+                    'key' => 'header.position', 'scope' => 'header', 'path' => 'position',
+                    'label' => __('cargo', [], $locale), 'value' => 'Ventas',
+                ]], $response->inertiaProps('table.activeFiltersLegend'));
+            }
+        }
+    }
 }
