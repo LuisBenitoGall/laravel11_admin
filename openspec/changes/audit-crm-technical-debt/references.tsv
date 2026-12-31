@@ -1,0 +1,47 @@
+tipo	archivo	linea	destino
+mayúsculas	resources/js/Components/TableUsers.jsx	9	resources/js/Components/ShowRegister/ShowRegister
+mayúsculas	resources/js/Components/TableUsers.jsx	10	resources/js/Components/ShowRegister/ShowRegisterButton
+mayúsculas	resources/js/Pages/Admin/Company/Index.jsx	14	resources/js/Components/ShowRegister/ShowRegister
+mayúsculas	resources/js/Pages/Admin/Company/Index.jsx	15	resources/js/Components/ShowRegister/ShowRegisterButton
+mayúsculas	resources/js/Pages/Admin/CrmAccount/Index.jsx	13	resources/js/Components/ShowRegister/ShowRegister
+mayúsculas	resources/js/Pages/Admin/CrmAccount/Index.jsx	14	resources/js/Components/ShowRegister/ShowRegisterButton
+mayúsculas	resources/js/Pages/Admin/CrmContact/Index.jsx	15	resources/js/Components/ShowRegister/ShowRegister
+mayúsculas	resources/js/Pages/Admin/CrmContact/Index.jsx	16	resources/js/Components/ShowRegister/ShowRegisterButton
+mayúsculas	resources/js/Pages/Admin/CrmOpportunity/Index.jsx	12	resources/js/Components/ShowRegister/ShowRegister
+mayúsculas	resources/js/Pages/Admin/CrmOpportunity/Index.jsx	13	resources/js/Components/ShowRegister/ShowRegisterButton
+mayúsculas	resources/js/Pages/Admin/MarketingCampaign/Index.jsx	12	resources/js/Components/ShowRegister/ShowRegister
+mayúsculas	resources/js/Pages/Admin/MarketingCampaign/Index.jsx	13	resources/js/Components/ShowRegister/ShowRegisterButton
+mayúsculas	resources/js/Pages/Admin/MarketingList/Index.jsx	14	resources/js/Components/ShowRegister/ShowRegister
+mayúsculas	resources/js/Pages/Admin/MarketingList/Index.jsx	15	resources/js/Components/ShowRegister/ShowRegisterButton
+mayúsculas	resources/js/Pages/Admin/Product/Index.jsx	14	resources/js/Components/ShowRegister/ShowRegister
+mayúsculas	resources/js/Pages/Admin/Product/Index.jsx	15	resources/js/Components/ShowRegister/ShowRegisterButton
+mayúsculas	resources/js/Pages/Admin/User/Contacts.jsx	15	resources/js/Components/ShowRegister/ShowRegister
+mayúsculas	resources/js/Pages/Admin/User/Contacts.jsx	16	resources/js/Components/ShowRegister/ShowRegisterButton
+mayúsculas	resources/js/Pages/Admin/User/Index.jsx	14	resources/js/Components/ShowRegister/ShowRegister
+mayúsculas	resources/js/Pages/Admin/User/Index.jsx	15	resources/js/Components/ShowRegister/ShowRegisterButton
+route	resources/js/Layouts/AuthenticatedLayout.jsx	24	dashboard
+route	resources/js/Layouts/AuthenticatedLayout.jsx	95	dashboard
+route	resources/js/Pages/Admin/Company/Comfort.jsx	45	dashboard
+route	resources/js/Pages/Admin/StockMovement/Index.jsx	203	stock_movements.index
+route	resources/js/Pages/Profile/Partials/DeleteUserForm.jsx	32	profile.destroy
+route	resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.jsx	19	profile.update
+route	resources/js/Pages/Welcome.jsx	39	dashboard
+Inertia	app/Http/Controllers/Admin/BudgetController.php	70	Admin/Budget/Index
+Inertia	app/Http/Controllers/Admin/BudgetPatternController.php	76	Admin/BudgetPattern/Index
+Inertia	app/Http/Controllers/Admin/BudgetPatternController.php	160	Admin/BudgetPattern/Create
+Inertia	app/Http/Controllers/Admin/BudgetPatternController.php	195	Admin/BudgetPattern/Edit
+Inertia	app/Http/Controllers/Admin/CrmAccountController.php	508	Admin/CrmAccount/Show
+Inertia	app/Http/Controllers/Admin/DeliveryController.php	75	Admin/Delivery/Index
+Inertia	app/Http/Controllers/Admin/EffectController.php	75	Admin/Effect/Index
+Inertia	app/Http/Controllers/Admin/EffectController.php	178	Admin/Effect/Edit
+Inertia	app/Http/Controllers/Admin/InvoiceController.php	69	Admin/Invoices/Index
+Inertia	app/Http/Controllers/Admin/ProductController.php	443	Admin/Product/Show
+Inertia	app/Http/Controllers/Admin/VehicleController.php	76	Admin/Vehicle/Index
+Inertia	app/Http/Controllers/Admin/VehicleController.php	121	Admin/Vehicle/Create
+Inertia	app/Http/Controllers/Admin/VehicleController.php	142	Admin/Vehicle/Show
+Inertia	app/Http/Controllers/Admin/VehicleController.php	157	Admin/Vehicle/Edit
+Inertia vacía	app/Http/Controllers/Admin/CompanyController.php	270	Admin/Company/Show
+Inertia vacía	app/Http/Controllers/Admin/MarketingListController.php	471	Admin/MarketingList/Show
+Inertia vacía	app/Http/Controllers/Admin/OrderController.php	89	Admin/Order/Index
+Inertia vacía	app/Http/Controllers/Admin/UserController.php	912	Admin/User/Show
+Inertia vacía	app/Http/Controllers/Admin/WorkOrderController.php	72	Admin/Order/Index
