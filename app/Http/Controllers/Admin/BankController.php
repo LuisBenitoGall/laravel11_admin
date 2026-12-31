@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
@@ -100,11 +99,7 @@ class BankController extends Controller{
      * 1.1. Data para exportación.
      */
     public function filteredData(BankFilterRequest $request){
-        $cacheKey = 'filtered_banks_' . md5(json_encode($request->all()));
-
-        $banks = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($request) {
-            return $this->dataQuery($request)->get();
-        });
+        $banks = $this->dataQuery($request)->get();
 
         return response()->json([
             'banks' => BankResource::collection($banks)

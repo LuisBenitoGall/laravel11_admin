@@ -125,6 +125,57 @@ class FinancialCatalogTest extends TestCase
         }
     }
 
+    public static function bankChanges(): array
+    {
+        return [
+            'create' => ['create', ['Serie A', 'Serie B', 'Serie C']],
+            'update' => ['update', ['Serie C', 'Serie D']],
+            'status' => ['status', ['Serie B', 'Serie C']],
+            'delete' => ['delete', ['Serie C']],
+        ];
+    }
+
+    #[DataProvider('bankChanges')]
+    public function test_bank_export_matches_all_filtered_pages_immediately_after_write(string $change, array $names): void
+    {
+        $this->grant('banks.index', 'banks.create', 'banks.update', 'banks.edit', 'banks.destroy');
+        $bank = Bank::create(['name' => 'Serie B', 'slug' => 'serie-b', 'status' => true]);
+        Bank::create(['name' => 'Serie C', 'slug' => 'serie-c']);
+        Bank::create(['name' => 'Otro', 'slug' => 'otro']);
+        $query = ['name' => 'Serie', 'sort_field' => 'name', 'sort_direction' => 'asc', 'per_page' => 1];
+        $url = route('banks.filtered-data', $query + ['page' => 1]);
+        $this->getJson($url)->assertOk()->assertJsonCount(2, 'banks')->assertJsonPath('banks.0.name', 'Serie B');
+
+        match ($change) {
+            'create' => $this->post(route('banks.store'), ['name' => 'Serie A'])->assertSessionHasNoErrors()->assertRedirect(),
+            'update' => $this->put(route('banks.update', $bank), ['name' => 'Serie D'])->assertSessionHasNoErrors()->assertRedirect(),
+            'status' => $this->postJson(route('banks.status'), ['id' => $bank->id])->assertOk()->assertJsonPath('new_status', false),
+            'delete' => $this->delete(route('banks.destroy', $bank))->assertRedirect(),
+        };
+
+        $listed = [];
+        foreach ($names as $offset => $name) {
+            $page = $this->get(route('banks.index', $query + ['page' => $offset + 1]))->assertOk();
+            $this->assertSame(count($names), $page->inertiaProps('banks.meta.total'));
+            $this->assertSame($name, $page->inertiaProps('banks.data.0.name'));
+            $listed[] = $page->inertiaProps('banks.data.0');
+        }
+        $this->assertSame($listed, $this->getJson($url)->assertOk()->json('banks'));
+    }
+
+    public function test_bank_export_preserves_access_and_does_not_cache_empty_results(): void
+    {
+        $url = route('banks.filtered-data', ['name' => 'Nuevo']);
+        $this->getJson($url)->assertForbidden();
+        $this->grant('banks.index', 'banks.create');
+        $this->getJson($url)->assertOk()->assertExactJson(['banks' => []]);
+        $this->assertSame(0, Bank::count());
+        $this->post(route('banks.store'), ['name' => 'Nuevo'])->assertSessionHasNoErrors()->assertRedirect();
+        $this->getJson($url)->assertOk()->assertJsonCount(1, 'banks')->assertJsonPath('banks.0.name', 'Nuevo');
+        $this->withSession(['companyModules' => []]);
+        $this->get($url)->assertRedirect(route('dashboard.index'));
+    }
+
     public function test_bank_import_preserves_every_identity_and_empty_identifiers(): void
     {
         $rows = json_decode(file_get_contents(storage_path('json/banks.json')), true, flags: JSON_THROW_ON_ERROR);
