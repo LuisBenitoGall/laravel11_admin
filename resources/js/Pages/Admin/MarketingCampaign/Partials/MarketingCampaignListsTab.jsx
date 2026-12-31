@@ -69,7 +69,7 @@ export default function MarketingCampaignListsTab({
                 links: response.data?.meta?.links ?? [],
             });
         } catch (e) {
-            console.error('Error fetching campaign lists:', e);
+            console.error('Error fetching campaign lists');
         } finally {
             setLoading(false);
         }
@@ -129,7 +129,7 @@ export default function MarketingCampaignListsTab({
                     );
                     fetchData();
                 } catch (e) {
-                    console.error('Error desvinculando lista:', e);
+                    console.error('Error desvinculando lista');
                 }
             },
         });

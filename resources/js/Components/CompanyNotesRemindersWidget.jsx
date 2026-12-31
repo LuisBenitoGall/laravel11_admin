@@ -42,7 +42,7 @@ export default function CompanyNotesRemindersWidget() {
 
             setReminders(items);
         } catch (e) {
-            console.error('Error cargando recordatorios de notas de empresa', e);
+            console.error('Error cargando recordatorios de notas de empresa');
             setError(
                 __('error_cargando_recordatorios_empresas') ||
                 'Error cargando los recordatorios de tus notas de empresa.'

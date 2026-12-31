@@ -66,9 +66,7 @@ export default function Index({ auth, session, title, subtitle, account, currenc
         router.post(route('accounts.update', account.id), formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => console.log('Cuenta actualizada'),
             onError: (errors) => setLocalErrors(errors),
-            onFinish: () => console.log('Petición finalizada'),
         });
     }
 

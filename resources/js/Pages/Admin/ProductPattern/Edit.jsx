@@ -58,9 +58,7 @@ export default function Create({ auth, session, title, subtitle, availableLocale
         router.post(route('product-patterns.update', pattern.id), formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => console.log('Patrón actualizado'),
-            onError: (errors) => console.error('Errores:', errors),
-            onFinish: () => console.log('Petición finalizada'),
+            onError: () => console.error('ProductPattern/Edit: error al guardar'),
         });
     }
 

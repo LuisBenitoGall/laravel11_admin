@@ -66,7 +66,6 @@ export default function Index({ auth, session, title, subtitle, module_data, tab
 		put(route('modules.update', module_data.id),
 		{
 			preserveScroll: true,
-			onSuccess: () => console.log('Movimiento actualizado'),
 		});
 	}
 

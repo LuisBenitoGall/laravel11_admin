@@ -80,7 +80,7 @@ export default function Index({
                         setSelectedScheduleIds(parsed);
                     }
                 } catch (e) {
-                    console.error('Error parsing saved schedule selection:', e);
+                    console.error('Error parsing saved schedule selection');
                 }
             }
         }
@@ -112,7 +112,7 @@ export default function Index({
             });
             setEvents(response.data || []);
         } catch (error) {
-            console.error('Error fetching events:', error);
+            console.error('Error fetching events');
             setEvents([]);
         } finally {
             setLoading(false);
@@ -311,7 +311,7 @@ export default function Index({
                     setGoogleCalendarConnected(false);
                     setGoogleCalendarLastSync(null);
                 } catch (e) {
-                    console.error(e);
+                    console.error('Schedule: error al desconectar Google Calendar');
                 } finally {
                     setGoogleCalendarLoading(false);
                 }

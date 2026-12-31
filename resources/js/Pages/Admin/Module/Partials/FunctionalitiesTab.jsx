@@ -79,7 +79,7 @@ export default function FunctionalitiesTab({
                 onDeleted();
             }
         } catch (error) {
-            console.error('Error fetching functionalities:', error);
+            console.error('Error fetching functionalities');
             setTableData({
                 data: [],
                 meta: {},

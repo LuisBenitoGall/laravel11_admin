@@ -24,7 +24,7 @@ export default function NewContactsWidget() {
             const list = Array.isArray(raw.contacts) ? raw.contacts : (raw.data || []);
             setItems(list);
         } catch (e) {
-            console.error('Error loading new contacts', e);
+            console.error('Error loading new contacts');
             setError(__('error_cargando') || 'Error cargando contactos');
         } finally {
             setLoading(false);
@@ -51,7 +51,7 @@ export default function NewContactsWidget() {
                     await axios.delete(route('crm-contacts.destroy', contactId));
                     fetch();
                 } catch (e) {
-                    console.error('Error deleting contact', e);
+                    console.error('Error deleting contact');
                 } finally {
                     setDeletingId(null);
                 }

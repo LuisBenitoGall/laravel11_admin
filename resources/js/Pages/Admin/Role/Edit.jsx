@@ -44,9 +44,7 @@ export default function Index({ auth, session, title, subtitle, availableLocales
         router.post(route('roles.update', role.id), formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => console.log('Role actualizada'),
-            onError: (errors) => console.error('Errores:', errors),
-            onFinish: () => console.log('Petición finalizada'),
+            onError: () => console.error('Role/Edit: error al guardar'),
         });
     }
 
@@ -148,7 +146,6 @@ export default function Index({ auth, session, title, subtitle, availableLocales
                                     name="description"
                                     value={data.description ?? ''}
                                     onChange={(e) => {
-                                        console.log('description value', e.target.value);
                                         setData('description', e.target.value);
                                     }}
                                     className="form-control"

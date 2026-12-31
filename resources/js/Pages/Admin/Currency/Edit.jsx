@@ -50,9 +50,7 @@ export default function Index({ auth, session, title, subtitle, availableLocales
         router.post(route('currencies.update', currency.id), formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => console.log('Moneda actualizada'),
             onError: (errors) => setLocalErrors(errors),
-            onFinish: () => console.log('Petición finalizada'),
         });
     }
 

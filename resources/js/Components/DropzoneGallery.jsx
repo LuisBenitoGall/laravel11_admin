@@ -175,7 +175,7 @@ export default function DropzoneGallery({
                 return next;
             });
         } catch (err) {
-            console.error('Upload error', err);
+            console.error('Upload error');
             setError('Error subiendo archivo');
         } finally {
             setUploadingMap(prev => { const copy = { ...prev }; delete copy[tempId]; return copy; });
@@ -219,7 +219,7 @@ export default function DropzoneGallery({
                     try {
                         url = deleteUrl(img);
                     } catch (e) {
-                        console.error('Error resolviendo deleteUrl function', e);
+                        console.error('Error resolviendo deleteUrl function');
                         setError('No se pudo resolver la ruta de borrado. Comprueba que la imagen tiene id.');
                         return;
                     }
@@ -251,7 +251,7 @@ export default function DropzoneGallery({
                     }
 
                     if (!url) {
-                        console.error('Could not resolve deleteUrl for image', { deleteUrl, img });
+                        console.error('Could not resolve deleteUrl for image');
                         setError('Url de borrado inválida');
                         return;
                     }
@@ -269,7 +269,7 @@ export default function DropzoneGallery({
                         return next;
                     });
                 } catch (err) {
-                    console.error('Delete error', err);
+                    console.error('Delete error');
                     // Fallback: some servers/routers don't accept raw DELETE from XHR — try method override via POST
                     const status = err?.response?.status;
                     if (status === 405 || status === 404) {
@@ -291,7 +291,7 @@ export default function DropzoneGallery({
                                 return;
                             }
                         } catch (err2) {
-                            console.error('Fallback delete error', err2);
+                            console.error('Fallback delete error');
                         }
                     }
                     setError('Error borrando imagen');
@@ -309,7 +309,7 @@ export default function DropzoneGallery({
             try {
                 url = setFeaturedUrl(img);
             } catch (e) {
-                console.error('Error resolviendo setFeaturedUrl function', e);
+                console.error('Error resolviendo setFeaturedUrl function');
                 setError('No se pudo resolver la ruta para establecer como principal');
                 return;
             }
@@ -343,7 +343,7 @@ export default function DropzoneGallery({
                 return next;
             });
         } catch (err) {
-            console.error('Set featured error', err);
+            console.error('Set featured error');
             setError('Error marcando imagen principal');
         }
     };

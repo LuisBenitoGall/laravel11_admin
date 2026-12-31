@@ -73,9 +73,7 @@ export default function Index({
         router.post(route('providers.update', relation.id), formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => console.log('proveedor actualizado'),
-            onError: (errors) => console.error('Errores:', errors),
-            onFinish: () => console.log('Petición finalizada'),
+            onError: () => console.error('Provider/Edit: error al guardar'),
         });
     }
 

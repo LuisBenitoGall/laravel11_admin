@@ -41,7 +41,7 @@ export default function UserNotesRemindersWidget() {
 
             setReminders(items);
         } catch (e) {
-            console.error('Error cargando recordatorios de notas', e);
+            console.error('Error cargando recordatorios de notas');
             setError(
                 __('error_cargando_recordatorios') ||
                 'Error cargando los recordatorios de tus notas.'

@@ -74,9 +74,7 @@ export default function Index({
         router.post(route('customers.update', relation.id), formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => console.log('cliente actualizado'),
-            onError: (errors) => console.error('Errores:', errors),
-            onFinish: () => console.log('Petición finalizada'),
+            onError: () => console.error('Customer/Edit: error al guardar'),
         });
     }
 

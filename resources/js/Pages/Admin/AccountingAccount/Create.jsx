@@ -73,7 +73,7 @@ export default function Index({ auth, session, title, subtitle, types, natureOpt
                 meta: o.meta ?? { level: o.level ?? 0, is_group: true, code: o.code, name: o.name },
             })));
         } catch (e) {
-            console.error('Error fetching parent options:', e);
+            console.error('Error fetching parent options');
             setParentOpts([]);
         } finally {
             setParentLoading(false);

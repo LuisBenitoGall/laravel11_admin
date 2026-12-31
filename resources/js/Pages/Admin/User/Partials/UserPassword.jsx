@@ -36,9 +36,7 @@ export default function UserPassword({ user }) {
         router.post(route('users.pwd-update', user.id), formData, {
             forceFormData: true,
             preserveScroll: true,
-            //onSuccess: () => console.log('Usuario actualizado'),
-            onError: (errors) => console.error('Errores:', errors),
-            //onFinish: () => console.log('Petición finalizada'),
+            onError: () => console.error('User/Partials/UserPassword: error al guardar'),
         });
     };
 

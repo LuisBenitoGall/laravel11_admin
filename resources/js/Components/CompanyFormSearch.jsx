@@ -15,10 +15,6 @@ const CompanyFormSearch = ({ options, name, side = false }) => {
             company_id: ''
     });
 
-    const handleChange = (selectedOption) => {
-        console.log('Selected:', selectedOption);
-    };
-
     const handleSelect = (e) => {
         e.preventDefault();
         post(route('customer-provider.store-by-list'), {

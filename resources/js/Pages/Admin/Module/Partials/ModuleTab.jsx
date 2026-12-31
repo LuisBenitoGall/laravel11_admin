@@ -139,7 +139,6 @@ export default function ModuleTab({ data, setData, errors, levelsArray, handleSu
                             name="explanation"
                             value={data.explanation ?? ''}
                             onChange={(e) => {
-                                console.log('explanation value', e.target.value);
                                 setData('explanation', e.target.value);
                             }}
                             className="form-control"

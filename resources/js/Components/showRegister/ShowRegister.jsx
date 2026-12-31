@@ -38,7 +38,7 @@ export default function ShowRegister({
                 // Por si acaso vuelve a venir HTML por algún motivo,
                 // evitamos que rompa el componente:
                 if (typeof data === 'string' && data.trim().startsWith('<!DOCTYPE')) {
-                    console.error('Respuesta HTML inesperada en ShowRegister:', data);
+                    console.error('Respuesta HTML inesperada en ShowRegister');
                     setError('Error al cargar el registro.');
                     setRecord(null);
                 } else {
@@ -46,7 +46,7 @@ export default function ShowRegister({
                 }
             })
             .catch((e) => {
-                console.error(e);
+                console.error('ShowRegister: error al cargar el registro');
                 setError('Error al cargar el registro.');
             })
             .finally(() => {

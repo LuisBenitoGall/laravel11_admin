@@ -60,7 +60,6 @@ export default function Index({ auth, session, title, subtitle, availableLocales
         put(route('stock-movements.update', movement.id),
         {
             preserveScroll: true,
-            onSuccess: () => console.log('Movimiento actualizado'),
         });
     }
 

@@ -67,9 +67,7 @@ export default function Index({ auth, session, title, subtitle, type, availableL
         router.post(route('iva-types.update', type.id), formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => console.log('Tipo IVA actualizado'),
-            onError: (errors) => console.error('Errores:', errors),
-            onFinish: () => console.log('Petición finalizada'),
+            onError: () => console.error('IvaType/Edit: error al guardar'),
         });
     }
 

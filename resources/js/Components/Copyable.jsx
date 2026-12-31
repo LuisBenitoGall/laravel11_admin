@@ -17,7 +17,7 @@ export default function Copyable({ code }) {
     try {
       document.execCommand('copy');
     } catch (err) {
-      console.error('Fallback: copia fallida', err);
+      console.error('Fallback: copia fallida');
     }
     document.body.removeChild(textarea);
   };

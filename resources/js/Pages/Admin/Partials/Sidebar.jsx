@@ -223,7 +223,7 @@ export default function Sidebar() {
             })
             .catch(error => {
                 // Resiliencia ante error: si falla, establecer array vacío
-                console.error('Error fetching secondary menu:', error);
+                console.error('Error fetching secondary menu');
                 setModules([]);
             });
         // No uses solo .length; si cambian los slugs con igual longitud no se re-renderiza

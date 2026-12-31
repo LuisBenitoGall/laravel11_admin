@@ -29,7 +29,6 @@ export default function ModalFunctionalityCreate({ show, onClose, onCreate, modu
     const { name, value } = e.target;
     setForm((prev) => {
         const updated = { ...prev, [name]: value };
-        console.log('form state:', updated);
         return updated;
     });
 };

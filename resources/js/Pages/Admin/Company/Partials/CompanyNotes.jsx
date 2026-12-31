@@ -105,7 +105,7 @@ export default function CompanyNotes({
             setPage(currentPage);
             setLastPage(totalPages);
         } catch (e) {
-            console.error('Error cargando notas de empresa', e);
+            console.error('Error cargando notas de empresa');
             setError(__('error_cargando_notas_empresa') || 'Error cargando notas de la empresa.');
         } finally {
             setLoading(false);
@@ -194,7 +194,7 @@ export default function CompanyNotes({
                         setEditingReminderId(null);
                     }
                 } catch (e) {
-                    console.error('Error eliminando nota de empresa', e);
+                    console.error('Error eliminando nota de empresa');
                     setError(
                         __('error_eliminando_nota_empresa') ||
                         'Error eliminando la nota de la empresa.'
@@ -261,7 +261,7 @@ export default function CompanyNotes({
 
             setEditingReminderId(null);
         } catch (e) {
-            console.error('Error actualizando recordatorio de empresa', e);
+            console.error('Error actualizando recordatorio de empresa');
             setError(__('error_actualizando_recordatorio_empresa') || 'Error actualizando recordatorio.');
         } finally {
             setSavingReminderId(null);
@@ -297,7 +297,7 @@ export default function CompanyNotes({
             }
             setEditingRelevanceId(null);
         } catch (e) {
-            console.error('Error actualizando relevancia nota empresa', e);
+            console.error('Error actualizando relevancia nota empresa');
             setError(
                 __('error_actualizando_relevancia_empresa') ||
                 'Error actualizando la relevancia.'
@@ -331,7 +331,7 @@ export default function CompanyNotes({
                 );
             }
         } catch (e) {
-            console.error('Error fijando/desfijando nota empresa', e);
+            console.error('Error fijando/desfijando nota empresa');
             setError(
                 __('error_pin_nota_empresa') ||
                 'Error al fijar o desfijar la nota.'
@@ -397,7 +397,7 @@ export default function CompanyNotes({
 
             cancelEditing();
         } catch (e) {
-            console.error('Error actualizando nota empresa', e);
+            console.error('Error actualizando nota empresa');
             setError(
                 __('error_actualizando_nota_empresa') ||
                 'Error actualizando la nota.'
@@ -438,7 +438,7 @@ export default function CompanyNotes({
                         setEditingRelevanceId(null);
                     }
                 } catch (e) {
-                    console.error('Error archivando nota empresa', e);
+                    console.error('Error archivando nota empresa');
                     setError(
                         __('error_archivando_nota_empresa') ||
                             'Error archivando la nota.'

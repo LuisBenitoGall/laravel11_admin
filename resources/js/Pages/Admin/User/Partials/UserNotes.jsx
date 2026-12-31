@@ -90,7 +90,7 @@ export default function UserNotes({
             setPage(currentPage);
             setLastPage(totalPages);
         } catch (e) {
-            console.error('Error cargando notas', e);
+            console.error('Error cargando notas');
             setError(__('error_cargando_notas') || 'Error cargando notas');
         } finally {
             setLoading(false);
@@ -179,7 +179,7 @@ export default function UserNotes({
                         setEditingReminderId(null);
                     }
                 } catch (e) {
-                    console.error('Error eliminando nota', e);
+                    console.error('Error eliminando nota');
                     setError(
                         __('error_eliminando_nota') ||
                         'Error eliminando la nota.'
@@ -246,7 +246,7 @@ export default function UserNotes({
 
             setEditingReminderId(null);
         } catch (e) {
-            console.error('Error actualizando recordatorio', e);
+            console.error('Error actualizando recordatorio');
             setError(__('error_actualizando_recordatorio') || 'Error actualizando recordatorio');
         } finally {
             setSavingReminderId(null);
@@ -282,7 +282,7 @@ export default function UserNotes({
             }
             setEditingRelevanceId(null);
         } catch (e) {
-            console.error('Error actualizando relevancia', e);
+            console.error('Error actualizando relevancia');
             setError(
                 __('error_actualizando_relevancia') ||
                 'Error actualizando la relevancia.'
@@ -316,7 +316,7 @@ export default function UserNotes({
                 );
             }
         } catch (e) {
-            console.error('Error fijando/desfijando nota', e);
+            console.error('Error fijando/desfijando nota');
             setError(
                 __('error_pin_nota') ||
                 'Error al fijar o desfijar la nota.'
@@ -382,7 +382,7 @@ export default function UserNotes({
 
             cancelEditing();
         } catch (e) {
-            console.error('Error actualizando nota', e);
+            console.error('Error actualizando nota');
             setError(
                 __('error_actualizando_nota') ||
                 'Error actualizando la nota.'
@@ -440,7 +440,7 @@ export default function UserNotes({
                         setEditingRelevanceId(null);
                     }
                 } catch (e) {
-                    console.error('Error archivando nota', e);
+                    console.error('Error archivando nota');
                     setError(
                         __('error_archivando_nota') ||
                             'Error archivando la nota.'

@@ -64,9 +64,7 @@ export default function Index({ auth, session, title, subtitle, unit, availableL
         router.put(route('units.update', unit.id), formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => console.log('Unidad actualizada'),
-            onError: (errors) => console.error('Errores:', errors),
-            onFinish: () => console.log('Petición finalizada'),
+            onError: () => console.error('Unit/Edit: error al guardar'),
         });
     }
 

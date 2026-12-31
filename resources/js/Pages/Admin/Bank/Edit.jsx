@@ -54,7 +54,6 @@ export default function Index({ auth, session, title, subtitle, availableLocales
             preserveScroll: true,
             onSuccess: () => setLocalErrors({}),
             onError: (errors) => setLocalErrors(errors),
-            onFinish: () => console.log('Petición finalizada'),
         });
     }
 

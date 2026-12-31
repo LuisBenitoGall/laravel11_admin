@@ -98,7 +98,6 @@ export default function Create({ auth, title, subtitle, module, slug, availableL
                                     name="description"
                                     value={data.description ?? ''}
                                     onChange={(e) => {
-                                        console.log('description value', e.target.value);
                                         setData('description', e.target.value);
                                     }}
                                     className="form-control"

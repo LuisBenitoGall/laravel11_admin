@@ -42,7 +42,7 @@ function CategoryTreePicker({ environment, show, onClose, onSelect, selectedId =
             // esto explota si la ruta no existe en Ziggy
             route('categories.tree', environment);
         } catch (e) {
-            console.warn('[CategoryTreePicker] Ruta categories.tree no disponible aún:', e);
+            console.warn('[CategoryTreePicker] Ruta categories.tree no disponible aún');
             setNodes([]);        // deja el modal vacío pero estable
             setLoading(false);
             return;
@@ -60,7 +60,7 @@ function CategoryTreePicker({ environment, show, onClose, onSelect, selectedId =
             setExpanded(new Set(roots));
         })
         .catch(err => {
-            console.error('[CategoryTreePicker] Error cargando árbol:', err);
+            console.error('[CategoryTreePicker] Error cargando árbol');
             setNodes([]);      // fallback: modal vacío pero sin romper la UI
             })
         .finally(() => setLoading(false));

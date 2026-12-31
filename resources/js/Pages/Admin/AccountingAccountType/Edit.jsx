@@ -43,7 +43,6 @@ export default function Index({ auth, session, title, subtitle, type, mode_name,
 		put(route('accounting-account-types.update', type.id),
 		{
 			preserveScroll: true,
-			onSuccess: () => console.log('Movimiento actualizado'),
 		});
 	}
 

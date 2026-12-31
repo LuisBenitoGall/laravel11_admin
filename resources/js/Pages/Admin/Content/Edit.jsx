@@ -46,7 +46,7 @@ export default function Index({ auth, session, title, subtitle, availableLocales
                     parsedTags = JSON.parse(raw);
                 } catch (err) {
                     parsedTags = [];
-                    console.warn(`No pude parsear tags_${code} =`, raw);
+                    console.warn('Content/Edit: no se pudieron interpretar las etiquetas');
                 }
             }
 
@@ -139,9 +139,7 @@ export default function Index({ auth, session, title, subtitle, availableLocales
         router.post(route('contents.update', content_.id), formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => console.log('Contenido actualizado'),
-            onError: (errors) => console.error('Errores:', errors),
-            onFinish: () => console.log('Petición finalizada'),
+            onError: () => console.error('Content/Edit: error al guardar'),
         });
     }
 

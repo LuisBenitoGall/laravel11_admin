@@ -65,9 +65,7 @@ export default function Index({ auth, session, title, subtitle, town, province, 
         router.post(route('towns.update', town.id), formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => console.log('Población actualizada'),
-            onError: (errors) => console.error('Errores:', errors),
-            onFinish: () => console.log('Petición finalizada'),
+            onError: () => console.error('Town/Edit: error al guardar'),
         });
     }
 

@@ -39,13 +39,13 @@ export default function Index({ auth, session, title, subtitle, modules, company
                         onSuccess: () => {
                           router.reload(); // o window.location.reload si tu sidebar no se entera
                         },
-                        onError: (errors) => {
-                          console.error(errors);
+                        onError: () => {
+                          console.error('CompanyModule: error al guardar el estado del módulo');
                         }
                     });
                       
                 } catch (error) {
-                    console.error('Error al cambiar el estado del módulo', error);
+                    console.error('Error al cambiar el estado del módulo');
                 }
             }
         });
@@ -53,7 +53,6 @@ export default function Index({ auth, session, title, subtitle, modules, company
 
     //Modal info:
     const showModuleInfo = (module) => {
-        console.log('Módulo seleccionado:', module);
         setSelectedModuleInfo(module);
         setInfoModalVisible(true);
     };

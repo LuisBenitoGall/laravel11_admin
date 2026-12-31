@@ -70,9 +70,7 @@ export default function Edit({ auth, session, title, subtitle, workplace, compan
         router.post(route('workplaces.update', workplace.id), formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => console.log('Centro actualizado'),
-            onError: (errors) => console.error('Errores:', errors),
-            onFinish: () => console.log('Petición finalizada')
+            onError: () => console.error('Workplace/Edit: error al guardar'),
         });
     }
 

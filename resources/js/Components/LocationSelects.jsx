@@ -47,7 +47,7 @@ export default function LocationSelects({
                         setData(townField, String(town.id));
                     }
                 } catch (e) {
-                    console.error('Error fetching initial town:', e);
+                    console.error('Error fetching initial town');
                     setError(__('Error cargando la ubicación') || 'Error loading location');
                 }
                 finally {
@@ -80,7 +80,7 @@ export default function LocationSelects({
             const res = await axios.get(provincesUrl, { params: { country_id: countryId } });
             setProvinces(Array.isArray(res.data) ? res.data : (res.data.provinces || []));
         } catch (e) {
-            console.error('Error fetching provinces:', e);
+            console.error('Error fetching provinces');
             setProvinces([]);
         }
     };
@@ -90,7 +90,7 @@ export default function LocationSelects({
             const res = await axios.get(townsUrl, { params: { province_id: provinceId } });
             setTowns(Array.isArray(res.data) ? res.data : (res.data.towns || []));
         } catch (e) {
-            console.error('Error fetching towns:', e);
+            console.error('Error fetching towns');
             setTowns([]);
         }
     };

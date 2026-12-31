@@ -86,9 +86,7 @@ export default function CompanyFormEdit({
         router.post(route('companies.update', company.id), formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => console.log('Empresa actualizada'),
-            onError: (errors) => console.error('Errores:', errors),
-            onFinish: () => console.log('Petición finalizada'),
+            onError: () => console.error('CompanyFormEdit: error al guardar'),
         });
     }
 

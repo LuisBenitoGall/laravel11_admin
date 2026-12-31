@@ -65,9 +65,7 @@ export default function Index({ auth, session, title, subtitle, country, provinc
         router.post(route('provinces.update', province.id), formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => console.log('Provincia actualizada'),
-            onError: (errors) => console.error('Errores:', errors),
-            onFinish: () => console.log('Petición finalizada'),
+            onError: () => console.error('Province/Edit: error al guardar'),
         });
     }
 

@@ -5,7 +5,7 @@ export function useSafePage() {
     try {
         pageProps = usePage().props;
     } catch (error) {
-        console.error("Error en usePage():", error);
+        console.error('Error en usePage()');
     }
     return pageProps || {}; // Siempre devuelve un objeto
 }

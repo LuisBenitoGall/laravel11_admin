@@ -113,7 +113,7 @@ export default function EventFormModal({ show, onClose, event, scheduleId, sched
                 onSaved();
             })
             .catch((error) => {
-                console.error('Error saving event:', error);
+                console.error('Error saving event');
                 // Los errores de validación se mostrarán vía FlashMessage del backend
             });
     };

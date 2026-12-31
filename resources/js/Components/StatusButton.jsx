@@ -39,10 +39,10 @@ const StatusButton = forwardRef(({ status, id, updateRoute, reloadUrl, reloadRes
 					router.reload({ only: [reloadResource] });
 				}
 			} else {
-				console.error('StatusButton error:', response.status, response.statusText);
+				console.error('StatusButton error', response.status);
 			}
 		} catch (e) {
-			console.error('StatusButton error:', e);
+			console.error('StatusButton error');
 		} finally {
 			setLoading(false);
 		}

@@ -40,7 +40,7 @@ export default function Edit({ auth, session, title, subtitle, costCenter, compa
             forceFormData: true,
             preserveScroll: true,
             onSuccess: () => {},
-            onError: (errors) => console.error('Errores:', errors),
+            onError: () => console.error('CostCenter/Edit: error al guardar'),
             onFinish: () => {}
         });
     }

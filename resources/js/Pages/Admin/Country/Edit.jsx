@@ -69,9 +69,7 @@ export default function Index({ auth, session, title, subtitle, country, availab
         router.post(route('countries.update', country.id), formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => console.log('pais actualizada'),
-            onError: (errors) => console.error('Errores:', errors),
-            onFinish: () => console.log('Petición finalizada'),
+            onError: () => console.error('Country/Edit: error al guardar'),
         });
     }
 

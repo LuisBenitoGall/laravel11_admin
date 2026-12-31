@@ -67,7 +67,7 @@ export function useTableManagement({
             table,
             columns: safeColumns
         }).catch((err) => {
-            console.warn('No se pudo guardar las preferencias de columnas:', err);
+            console.warn('No se pudo guardar las preferencias de columnas');
         });
     };
 
@@ -233,7 +233,7 @@ export function useTableManagement({
       return rows ?? [];
     } catch (error) {
       if (forExport) throw error;
-      console.error(__('data_error'), error);
+      console.error('useTableManagement: error al consultar las filas');
       return [];
     }
   };

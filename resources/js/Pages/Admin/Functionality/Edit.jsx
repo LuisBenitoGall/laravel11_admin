@@ -54,9 +54,7 @@ export default function Index({ auth, session, title, subtitle, availableLocales
         router.post(route('functionalities.update', functionality.id), formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => console.log('Funcionalidad actualizada'),
-            onError: (errors) => console.error('Errores:', errors),
-            onFinish: () => console.log('Petición finalizada'),
+            onError: () => console.error('Functionality/Edit: error al guardar'),
         });
     }
 

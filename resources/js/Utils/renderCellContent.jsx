@@ -127,10 +127,10 @@ export default function renderCellContent(value, column, rowData = {}) {
 								href = route(column.link, rowData.id);
 							} catch (errPositional) {
 								// nos quedamos en '#'
-								console.warn('[renderCellContent] Ruta inválida:', column.link, { params, id: rowData?.id }, errPositional);
+								console.warn('[renderCellContent] Ruta inválida');
 							}
 						} else {
-							console.warn('[renderCellContent] Parámetros insuficientes para ruta:', column.link, params, errNamed);
+							console.warn('[renderCellContent] Parámetros insuficientes para ruta');
 						}
 					}
 				} else {
@@ -139,7 +139,7 @@ export default function renderCellContent(value, column, rowData = {}) {
 				}
 			} catch (fatal) {
 				// Nunca tumbar la UI por Ziggy
-				console.warn('[renderCellContent] Error generando href:', fatal);
+				console.warn('[renderCellContent] Error generando href');
 				href = '#';
 			}
 
