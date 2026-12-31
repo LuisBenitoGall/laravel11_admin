@@ -35,7 +35,7 @@ final class CrmContactFilters
                     }
                 },
             ],
-            'created_between' => $this->dateRange('created_at', true),
+            'created_between' => $this->dateRange('users.created_at', true),
             'birthday_between' => $this->dateRange('birthday', false),
             'address' => ['rules' => ['nullable', 'string', 'max:255'], 'apply' => $this->address(...)],
             'town_id' => $this->location('addresses', 'town_id'),

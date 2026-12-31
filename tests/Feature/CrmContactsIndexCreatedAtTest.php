@@ -143,4 +143,40 @@ class CrmContactsIndexCreatedAtTest extends TestCase
             ->where('table.queryParams.date_to', '2026-03-31')
         );
     }
+
+    public function test_advanced_creation_range_uses_user_dates_in_contact_and_lead_lists_and_exports(): void
+    {
+        $this->actingAs($this->actor)->withSession([
+            'currentCompany' => $this->company->id, 'companyModules' => ['crm'], 'locale' => 'es',
+        ]);
+        $ids = [];
+        foreach (['2025-01-09 23:59:59', '2025-01-10 00:00:00', '2025-01-10 23:59:59', '2025-01-11 00:00:00'] as $timestamp) {
+            $person = User::factory()->create(['created_at' => $timestamp]);
+            $ids[] = $person->id;
+            $link = CrmContact::create([
+                'company_id' => $this->company->id, 'user_id' => $person->id,
+                'contact_type' => 'clp', 'status' => 1,
+            ]);
+            $link->created_at = str_starts_with($timestamp, '2025-01-10') ? '2024-01-01 12:00:00' : '2025-01-10 12:00:00';
+            $link->save();
+        }
+
+        foreach (['crm-contacts', 'crm-leads'] as $slug) {
+            $fromOnly = [$ids[1], $ids[2], $ids[3]];
+            if ($slug === 'crm-contacts') {
+                $fromOnly[] = $this->contactUser->id;
+            }
+            foreach ([
+                [['from' => '2025-01-10', 'to' => '2025-01-10'], [$ids[1], $ids[2]]],
+                [['from' => '2025-01-10'], $fromOnly],
+                [['to' => '2025-01-10'], [$ids[0], $ids[1], $ids[2]]],
+            ] as [$range, $expected]) {
+                $params = ['sort_field' => 'created_at', 'sort_direction' => 'asc', 'adhoc' => ['created_between' => $range]];
+                $view = $this->get(route($slug.'.index', $params))->assertOk();
+                $rows = $this->getJson(route($slug.'.filtered-data', $params))->assertOk()->json('rows');
+                $this->assertSame($expected, array_column($view->inertiaProps('table.rows.data'), 'id'));
+                $this->assertSame($expected, array_column($rows, 'id'));
+            }
+        }
+    }
 }
