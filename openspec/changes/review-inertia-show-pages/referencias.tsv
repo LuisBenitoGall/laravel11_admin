@@ -1,0 +1,20 @@
+archivo	linea	componente	jsx	clasificacion	rutas
+app/Http/Controllers/Admin/BudgetController.php	70	Admin/Budget/Index	ausente	501 previo	budgets.index, budgets-from-providers.index
+app/Http/Controllers/Admin/BudgetPatternController.php	76	Admin/BudgetPattern/Index	ausente	501 previo	budget-patterns.index
+app/Http/Controllers/Admin/BudgetPatternController.php	160	Admin/BudgetPattern/Create	ausente	sin ruta directa	-
+app/Http/Controllers/Admin/BudgetPatternController.php	195	Admin/BudgetPattern/Edit	ausente	sin ruta directa	-
+app/Http/Controllers/Admin/CrmAccountController.php	508	Admin/CrmAccount/Show	ausente	vista rápida	crm-accounts.show
+app/Http/Controllers/Admin/DeliveryController.php	75	Admin/Delivery/Index	ausente	501 previo	deliveries.index
+app/Http/Controllers/Admin/EffectController.php	75	Admin/Effect/Index	ausente	501 previo	effects.index
+app/Http/Controllers/Admin/EffectController.php	178	Admin/Effect/Edit	ausente	sin ruta directa	-
+app/Http/Controllers/Admin/InvoiceController.php	69	Admin/Invoices/Index	ausente	501 previo	invoices.index
+app/Http/Controllers/Admin/ProductController.php	443	Admin/Product/Show	ausente	vista rápida	products.show
+app/Http/Controllers/Admin/VehicleController.php	76	Admin/Vehicle/Index	ausente	501 previo	vehicles.index
+app/Http/Controllers/Admin/VehicleController.php	121	Admin/Vehicle/Create	ausente	sin ruta directa	-
+app/Http/Controllers/Admin/VehicleController.php	142	Admin/Vehicle/Show	ausente	sin ruta directa	-
+app/Http/Controllers/Admin/VehicleController.php	157	Admin/Vehicle/Edit	ausente	sin ruta directa	-
+app/Http/Controllers/Admin/CompanyController.php	270	Admin/Company/Show	vacío	vista rápida	companies.show
+app/Http/Controllers/Admin/MarketingListController.php	471	Admin/MarketingList/Show	vacío	vista rápida	marketing-lists.show
+app/Http/Controllers/Admin/OrderController.php	89	Admin/Order/Index	vacío	501 previo	orders.index
+app/Http/Controllers/Admin/UserController.php	912	Admin/User/Show	vacío	vista rápida	users.show
+app/Http/Controllers/Admin/WorkOrderController.php	72	Admin/Order/Index	vacío	501 previo	work-orders.index
