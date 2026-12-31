@@ -15,5 +15,6 @@
 - [x] 13.7.1 Resolver los dos avisos moderados de 13.7 y revalidar la candidata. [Evidencia](../patch-release-dependencies/informe.md).
 - [x] 13.7.2.A Preparar y verificar la [entrega local e1aa686b](../prepare-infrastructure-rehearsal/informe.md).
 - [x] 13.7.2.B Retirar seis referencias gráficas ausentes y restablecer route:list. [Evidencia](../resolve-release-references/informe.md).
+- [x] 13.7.2.C Regenerar y verificar la [entrega local 3d83d01b](../rebuild-local-release/informe.md).
 - [ ] 13.7.2 Ensayar conmutación y reversión en preproducción cuando exista el entorno y se cumplan los [requisitos de entrada](../prepare-infrastructure-rehearsal/entrada.md).
 - [ ] 13.8 Revalidar la candidata y emitir dictamen final.
