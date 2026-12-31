@@ -36,7 +36,6 @@ export default function Index({ auth, session, title, subtitle, stock_movements,
 	//Métodos de la tabla:
 	const {
         permissions,
-        sortParams,
         perPage,
         setPerPage,
         visibleColumns,
@@ -200,12 +199,10 @@ export default function Index({ auth, session, title, subtitle, stock_movements,
                     currentPage={stock_movements.meta.current_page} 
                     perPage={stock_movements.meta.per_page}
                     onPageChange={(page) => {
-                        router.get(route("stock_movements.index"), {
+                        router.get(route("stock-movements.index"), {
                             ...queryParams,
                             page,
                             per_page: perPage,
-                            sort_field: sortParams.sort_field,
-                            sort_direction: sortParams.sort_direction,
                         }, { preserveState: true });
                     }}
                 />

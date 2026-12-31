@@ -131,6 +131,40 @@ class StockMovementTest extends TestCase
             ->assertOk()->assertJsonCount(0, 'stock_movements');
     }
 
+    public function test_pagination_preserves_filtered_rows_and_default_or_explicit_order(): void
+    {
+        $this->grant('index');
+        $this->movement(); // Fuera del filtro.
+        $names = [];
+        foreach (range(1, 11) as $number) {
+            $code = sprintf('S%02d', $number);
+            $names[] = $name = "Serie $code";
+            StockMovement::create([
+                'name' => $name, 'slug' => strtolower($code), 'acronym' => $code,
+                'sign' => '+', 'status' => true, 'explanation' => serialize(['es' => $name]),
+                'limit' => 25, 'domestic_consumption' => false,
+            ]);
+        }
+
+        foreach ([[], ['sort_field' => 'acronym', 'sort_direction' => 'asc']] as $sort) {
+            $expected = $sort ? $names : array_reverse($names);
+            foreach ([1, 2, 1] as $number) {
+                $query = $sort + ['name' => 'Serie', 'per_page' => 10, 'page' => $number];
+                $response = $this->get(route('stock-movements.index', $query))->assertOk();
+                $response->assertInertia(fn ($page) => $page
+                    ->component('Admin/StockMovement/Index')
+                    ->where('queryParams.name', 'Serie')
+                    ->where('stock_movements.meta.current_page', $number)
+                    ->where('stock_movements.meta.per_page', 10)
+                    ->where('stock_movements.meta.total', 11));
+                $this->assertSame(
+                    array_slice($expected, ($number - 1) * 10, 10),
+                    array_column($response->inertiaProps('stock_movements.data'), 'name')
+                );
+            }
+        }
+    }
+
     public function test_create_form_and_validation(): void
     {
         $this->grant('create');
