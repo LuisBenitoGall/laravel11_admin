@@ -23,7 +23,6 @@ use Inertia\Response;
 use Carbon\Carbon;
 
 //Concerns:
-use App\Concerns\HasBusinessTypes;
 use App\Concerns\HasContactTypes;
 use App\Concerns\HasSalutation;
 
@@ -31,7 +30,6 @@ use App\Concerns\HasSalutation;
 use App\Models\Categorizable;
 use App\Models\Category;
 use App\Models\Company;
-use App\Models\CostCenter;
 use App\Models\Country;
 use App\Models\CrmAccount;
 use App\Models\CrmContact;
@@ -41,7 +39,7 @@ use App\Models\Phone;
 use App\Models\Province;
 use App\Models\Town;
 use App\Models\User;
-use App\Services\UserEditAccount;
+use App\Services\UserEditData;
 use App\Models\UserAddress;
 use App\Models\UserColumnPreference;
 use App\Models\UserCompany;
@@ -1044,159 +1042,24 @@ class UserController extends Controller{
         ]);    
     }
 
-    public function edit(Request $request, User $user, UserEditAccount $accounts, $profile = false)
+    public function edit(Request $request, User $user, UserEditData $editData, $profile = false)
     {
-        $ctx = app(CompanyContext::class);
-        $currentCompanyId = (int) $ctx->id();
-
-        // Locale / formatos de fecha
-        $locale = LocaleTrait::languages(session('locale', app()->getLocale()));
-
-        // Perfil propio:
+        // La identidad autenticada prevalece sobre el parámetro histórico de la ruta.
         $profile = $user->id == Auth::id();
-
-        // Empresa en sesión como contexto base
-        $company = Company::select('id', 'name')->findOrFail($currentCompanyId);
-
-        // 1) Timestamps bonitos
-        $user->formatted_created_at = Carbon::parse($user->created_at)
-            ->format($locale[4] . ' H:i:s');
-        $user->formatted_updated_at = Carbon::parse($user->updated_at)
-            ->format($locale[4] . ' H:i:s');
-
-        /**
-         * 2) Resolver relaciones con la empresa en sesión
-         */
-
-        // Pivot del usuario con la empresa en sesión (compañero de empresa)
-        $pivot = UserCompany::query()
-            ->where('user_id', $user->id)
-            ->where('company_id', $currentCompanyId)
-            ->first(['id', 'company_id', 'position', 'department']);
-
-        [$crm_contact, $crm_account] = $accounts->resolve($user, $currentCompanyId, $request->query('from_account'));
-
-        // slug: si existe contacto CRM, estamos en contexto "contacts"
-        $slug = $crm_contact ? 'crm-contacts' : 'users';
-
-        // Contexto ligero para el front
-        $companyContext = (object) [
-            'type'            => $crm_contact ? 'contact' : 'company',
-            'crm_id'          => null,
-            'ref_id'          => (int) $company->id,
-            'name'            => $company->name,
-            'company_id_real' => (int) $company->id,
-        ];
-
-        /**
-         * 3) Todas las relaciones del usuario con empresas
-         *    (para poder mostrar, si quieres, todas las empresas vinculadas a esta persona)
-         */
-        $user_companies = UserCompany::query()
-            ->with(['company:id,name,tradename'])
-            ->where('user_id', $user->id)
-            ->orderBy('company_id')
-            ->get();
-
-        /**
-         * 4) Datos auxiliares
-         */
-
-        // Roles
-        $roles = $this->roleOptions(true);
-
-        // Imágenes
-        $images = UserImage::select('id', 'image', 'featured', 'public')
-            ->where('user_id', $user->id)
-            ->get();
-
-        // Tratamientos y tipos de contacto
-        $salutations = HasSalutation::comboOptions();
-        // En el nuevo flujo, el slug para edición de contactos CRM es 'crm-contacts'
-        $contact_types = \in_array($slug, ['contacts', 'crm-contacts'], true)
-            ? HasContactTypes::comboOptions()
-            : [];
-
-        // Subtipos de contacto (categorías de módulo users para la empresa en sesión)
-        $contact_subtypes = Category::where('company_id', $currentCompanyId)
-            ->where('module', 'users')
-            ->where('status', 1)
-            ->where('depth', '0')
-            ->orderBy('name', 'ASC')
-            ->get();
-
-        // Subtipo al que pertenece el usuario
-        $contact_subtype_id = Categorizable::select('category_id')
-            ->where('company_id', $currentCompanyId)
-            ->where('categorizable_type', User::class)
-            ->where('categorizable_id', $user->id)
-            ->first();
-
-        // Países
-        $countries = Country::where('status', 1)
-            ->orderBy('name', 'ASC')
-            ->get();
-
-        // Direcciones del usuario (con relaciones)
-        $user->load([
-            'addresses.town.province.country',
-        ]);
-
-        // Centros de coste:
-        $cost_centers = CostCenter::select('id', 'name', 'code')
-        ->where('company_id', $currentCompanyId)
-        ->where('status', 1)
-        ->orderBy('name', 'ASC')
-        ->get();
-
-        // Centros de coste del usuario vinculados con la empresa actual:
-        $user_cost_centers = UserCostCenter::select('cost_center_id')
-        ->where('user_id', $user->id)
-        ->where('company_id', $currentCompanyId)
-        ->whereHas('costCenter', fn ($query) => $query->forCompany($currentCompanyId))
-        ->pluck('cost_center_id')
-        ->toArray();
-
-        //Tipos de negocio:
-        $business_types = HasBusinessTypes::comboOptions();
+        $data = $editData->build(
+            $user,
+            (int) app(CompanyContext::class)->id(),
+            $profile,
+            $request->query('from_account')
+        );
 
         return \Inertia\Inertia::render('Admin/User/Edit', [
-            'title'                 => __($this->option),
-            'subtitle'              => $crm_contact? __('contacto_editar'):__('usuario_editar'),
-            'module'                => $crm_contact? 'crm':$this->module,
-            'slug'                  => $slug,
-
-            'user'                  => $user,
-            'roles'                 => $roles,
-            'user_roles'            => $user->roles,
-            'images'                => $images,
-            'salutations'           => $salutations,
-            'contact_types'         => $contact_types,
-            'contact_subtypes'      => $contact_subtypes,
-            'contact_subtype_id'    => $contact_subtype_id,
-            'cost_centers'          => $cost_centers,
-            'user_cost_centers'     => $user_cost_centers,
-            'business_types'        => $business_types,
-            'crm_contact'           => $crm_contact,
-            'crm_account'           => $crm_account,
-            'addresses'             => $user->addresses,
-            'countries'             => $countries,
-            'profile'               => $profile,
-            'can_delete_user'       => !$profile && !$user->isSuperAdmin()
-                && $user_companies->contains('company_id', $currentCompanyId),
-            'availableLocales'      => LocaleTrait::availableLocales(),
-            'permissions'           => $this->permissions,
-
-            // Contexto respecto a la empresa en sesión
-            'company'          => $company,
-            'company_context'  => $companyContext,
-
-            // Vínculo con la empresa en sesión (puede ser null)
-            'pivot'            => $pivot,
-
-            // Todas las relaciones user ↔ companies
-            'user_companies'   => $user_companies,
-        ]);
+            'title' => __($this->option),
+            'subtitle' => $data['crm_contact'] ? __('contacto_editar') : __('usuario_editar'),
+            'module' => $data['crm_contact'] ? 'crm' : $this->module,
+            'roles' => $this->roleOptions(true),
+            'permissions' => $this->permissions,
+        ] + $data);
     }
 
     /**

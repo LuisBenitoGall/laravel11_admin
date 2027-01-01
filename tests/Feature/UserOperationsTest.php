@@ -341,4 +341,29 @@ class UserOperationsTest extends TestCase
         $this->get($url)->assertOk()->assertInertia(fn ($page) => $page
             ->where('crm_account.id', $requested->id)->where('crm_account.company_id', $this->active->id));
     }
+
+    public function test_edit_uses_authenticated_profile_and_preserves_global_memberships_and_local_data(): void
+    {
+        $url = route('users.edit', $this->actor);
+        $this->get($url)->assertForbidden();
+        $this->grant('users.edit');
+        $this->get($url)->assertOk()->assertInertia(fn ($page) => $page->component('Admin/User/Edit')
+            ->where('profile', true)->where('can_delete_user', false)->where('slug', 'users')
+            ->where('company_context.type', 'company')->has('user_companies', 2)
+            ->where('pivot.company_id', $this->active->id)->where('crm_contact', null)
+            ->has('user.formatted_created_at')->has('user.formatted_updated_at')
+            ->has('roles')->has('user_roles')->has('permissions')->has('images')->has('addresses'));
+
+        $user = $this->member($this->other);
+        $this->contact($user, $this->other);
+        $local = $this->contact($user, $this->active);
+        $this->category($this->other, $user);
+        $category = $this->category($this->active, $user);
+        $this->get(route('users.edit', [$user, true]))->assertOk()->assertInertia(fn ($page) => $page
+            ->where('profile', false)->where('can_delete_user', false)->where('pivot', null)
+            ->where('slug', 'crm-contacts')->where('module', 'crm')->where('crm_contact.id', $local->id)
+            ->where('company_context.type', 'contact')->where('company.id', $this->active->id)
+            ->has('contact_subtypes', 1)->where('contact_subtypes.0.id', $category->id)
+            ->where('contact_subtype_id.category_id', $category->id)->has('user_companies', 1));
+    }
 }
