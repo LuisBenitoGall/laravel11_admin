@@ -179,6 +179,39 @@ class CompanyWriteTest extends TestCase
             'body' => 'Texto de prueba', 'relevance' => 2, 'remind_at' => now()->addDays(2)->toDateString()];
     }
 
+    public function test_company_notes_filter_and_paginate_only_visible_rows_of_the_selected_subject(): void
+    {
+        $url = route('company-notes.show', $this->other);
+        $this->getJson($url)->assertForbidden();
+        $this->actor->givePermissionTo(Permission::findOrCreate('companies.show', 'web'));
+
+        $create = function (int $day, array $fields = []): CompanyNote {
+            return CompanyNote::forceCreate($fields + [
+                'company_id' => $this->active->id,
+                'owner_id' => $this->actor->id,
+                'created_at' => sprintf('2026-03-%02d 10:00:00', $day),
+            ] + $this->noteData());
+        };
+        $pinned = $create(1, ['is_pinned' => true, 'title' => 'Clave inicial']);
+        $older = $create(2, ['body' => 'Detalle clave']);
+        $newer = $create(3, ['tags' => ['clave']]);
+        $create(4, ['is_archived' => true]);
+        $create(5, ['subject_company_id' => $this->active->id]);
+        $create(6, ['company_id' => $this->other->id]);
+        $create(7)->delete();
+        $other = $create(8);
+
+        $this->getJson($url)->assertOk()->assertJsonCount(4, 'data')
+            ->assertJsonPath('data.0.id', $pinned->id)->assertJsonPath('data.1.id', $other->id);
+        $query = $url.'?per_page=2&q=%20clave%20';
+        $this->getJson($query)->assertOk()->assertJsonCount(2, 'data')
+            ->assertJsonPath('meta.last_page', 2)->assertJsonPath('meta.total', 3)
+            ->assertJsonPath('data.0.id', $pinned->id)->assertJsonPath('data.1.id', $newer->id);
+        $this->getJson($query.'&page=2')->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('meta.current_page', 2)->assertJsonPath('data.0.id', $older->id);
+        $this->getJson($url.'?q=ausente')->assertOk()->assertJsonCount(0, 'data');
+    }
+
     public function test_editor_can_manage_a_note_about_another_company(): void
     {
         $this->actor->givePermissionTo(Permission::findOrCreate('companies.edit', 'web'));

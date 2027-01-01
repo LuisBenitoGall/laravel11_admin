@@ -1,5 +1,5 @@
 // resources/js/Pages/Admin/Company/Partials/CompanyNotes.jsx
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { usePage } from '@inertiajs/react';
 import axios from 'axios';
 
@@ -14,21 +14,23 @@ import { useTranslation } from '@/Hooks/useTranslation';
 
 // Utils:
 import { toLocalYmd } from '@/Utils/dateHelpers';
+import { sortNotes, useCompanyNotes } from './useCompanyNotes';
 
-export default function CompanyNotes({
-    companyId,
-    refreshKey,   // opcional: para recargar cuando se cree/edite una nota
-}) {
+export default function CompanyNotes({ companyId, refreshKey }) {
+    const { auth, sessionData } = usePage().props;
+    const active = sessionData?.currentCompany;
+    const context = JSON.stringify([active?.id ?? active, companyId, auth?.user?.id]);
+
+    return <CompanyNotesPanel key={context} companyId={companyId} refreshKey={refreshKey} />;
+}
+
+function CompanyNotesPanel({ companyId, refreshKey }) {
     const __ = useTranslation();
-    const props = usePage()?.props || {};
     const { showConfirm } = useSweetAlert();
-
-    const [notes, setNotes] = useState([]);
-    const [page, setPage] = useState(1);
-    const [lastPage, setLastPage] = useState(1);
-    const [loading, setLoading] = useState(false);
-    const [initialized, setInitialized] = useState(false);
-    const [error, setError] = useState(null);
+    const {
+        notes, setNotes, error, setError, loading, hasMore,
+        search, setSearch, scrollContainerRef, loaderRef,
+    } = useCompanyNotes(companyId, refreshKey);
 
     const [editingReminderId, setEditingReminderId] = useState(null);
     const [savingReminderId, setSavingReminderId] = useState(null);
@@ -40,135 +42,6 @@ export default function CompanyNotes({
     const [savingRelevanceId, setSavingRelevanceId] = useState(null);
     const [savingPinId, setSavingPinId] = useState(null);
     const [savingArchiveId, setSavingArchiveId] = useState(null);
-
-    // Buscador contextual
-    const [search, setSearch] = useState('');
-    const [debouncedSearch, setDebouncedSearch] = useState('');
-
-    const loaderRef = useRef(null);
-    const scrollContainerRef = useRef(null);
-
-    const hasMore = page < lastPage;
-
-    // Debounce del buscador
-    useEffect(() => {
-        const id = setTimeout(() => {
-            setDebouncedSearch(search.trim());
-        }, 400);
-
-        return () => clearTimeout(id);
-    }, [search]);
-
-    const sortNotes = (items) => {
-        return [...items].sort((a, b) => {
-            // Primero fijadas
-            const pinDiff = Number(b.is_pinned) - Number(a.is_pinned);
-            if (pinDiff !== 0) return pinDiff;
-
-            // Luego por fecha de creación (más recientes primero)
-            const da = a.created_at || '';
-            const db = b.created_at || '';
-            if (da < db) return 1;
-            if (da > db) return -1;
-            return 0;
-        });
-    };
-
-    const fetchNotes = async (pageToLoad = 1, replace = false) => {
-        if (loading) return;
-
-        setLoading(true);
-        setError(null);
-
-        try {
-            const response = await axios.get(
-                route('company-notes.show', companyId),
-                {
-                    params: {
-                        page: pageToLoad,
-                        q: debouncedSearch || null,
-                    },
-                }
-            );
-
-            const payload = response.data || {};
-            const data = payload.data || [];
-            const meta = payload.meta || {};
-
-            setNotes(prev =>
-                replace ? sortNotes(data) : sortNotes([...prev, ...data])
-            );
-
-            const currentPage = meta.current_page || pageToLoad;
-            const totalPages  = meta.last_page || currentPage;
-
-            setPage(currentPage);
-            setLastPage(totalPages);
-        } catch (e) {
-            console.error('Error cargando notas de empresa');
-            setError(__('error_cargando_notas_empresa') || 'Error cargando notas de la empresa.');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    // Carga inicial
-    useEffect(() => {
-        if (!initialized && companyId) {
-            setInitialized(true);
-            fetchNotes(1, true);
-        }
-    }, [initialized, companyId]);
-
-    // Recarga al cambiar refreshKey (nueva nota, edición, etc.)
-    useEffect(() => {
-        if (!initialized) return;
-        setNotes([]);
-        setPage(1);
-        setLastPage(1);
-        fetchNotes(1, true);
-    }, [refreshKey]);
-
-    // Recarga al cambiar el término de búsqueda (debounced)
-    useEffect(() => {
-        if (!initialized) return;
-        setNotes([]);
-        setPage(1);
-        setLastPage(1);
-        fetchNotes(1, true);
-    }, [debouncedSearch]);
-
-    // Infinite scroll dentro del contenedor con scroll propio
-    useEffect(() => {
-        if (!hasMore || loading) return;
-
-        const root = scrollContainerRef.current;
-        if (!root) return;
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                const first = entries[0];
-                if (first.isIntersecting) {
-                    fetchNotes(page + 1);
-                }
-            },
-            {
-                root,
-                threshold: 0.1,
-            }
-        );
-
-        const currentLoader = loaderRef.current;
-        if (currentLoader) {
-            observer.observe(currentLoader);
-        }
-
-        return () => {
-            if (currentLoader) {
-                observer.unobserve(currentLoader);
-            }
-        };
-    }, [hasMore, loading, page, debouncedSearch]);
 
     // Eliminar
     const [deletingId, setDeletingId] = useState(null);
