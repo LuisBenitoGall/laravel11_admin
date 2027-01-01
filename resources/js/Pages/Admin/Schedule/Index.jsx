@@ -1,6 +1,6 @@
 import AdminAuthenticatedLayout from '@/Layouts/Admin/AdminAuthenticatedLayout';
 import { Head, router, usePage } from '@inertiajs/react';
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
@@ -22,6 +22,8 @@ import ReusableModal from '@/Components/modals/ModalTemplate';
 import { useTranslation } from '@/Hooks/useTranslation';
 import { useCompanySession } from '@/Hooks/useCompanySession';
 import { useSweetAlert } from '@/Hooks/useSweetAlert';
+import { useScheduleSelection } from './useScheduleSelection';
+import { useScheduleEvents } from './useScheduleEvents';
 
 // Partials
 import ScheduleFormModal from './Partials/ScheduleFormModal';
@@ -53,12 +55,11 @@ export default function Index({
     const calendarLocale = calendarLocales[locale] || esLocale;
 
     // Estados
-    const [selectedScheduleIds, setSelectedScheduleIds] = useState([]);
-    const [events, setEvents] = useState([]);
     const [calendarApi, setCalendarApi] = useState(null);
     const [currentView, setCurrentView] = useState('dayGridMonth');
-    const [loading, setLoading] = useState(false);
-    const [currentDateRange, setCurrentDateRange] = useState({ start: null, end: null });
+    const { selectionKey, selectedScheduleIds, toggleSchedule } = useScheduleSelection(currentCompany?.id, userId, schedules);
+    const { events, loading, currentDateRange, setCurrentDateRange, refreshEvents, handleDatesSet } =
+        useScheduleEvents(selectionKey, selectedScheduleIds);
 
     // Modales
     const [showScheduleModal, setShowScheduleModal] = useState(false);
@@ -67,82 +68,6 @@ export default function Index({
     const [editingSchedule, setEditingSchedule] = useState(null);
     const [editingEvent, setEditingEvent] = useState(null);
     const [selectedScheduleForEvent, setSelectedScheduleForEvent] = useState(null);
-
-    // Cargar selección guardada desde localStorage
-    useEffect(() => {
-        if (currentCompany?.id && userId) {
-            const storageKey = `schedule_selection_${currentCompany.id}_${userId}`;
-            const saved = localStorage.getItem(storageKey);
-            if (saved) {
-                try {
-                    const parsed = JSON.parse(saved);
-                    if (Array.isArray(parsed)) {
-                        setSelectedScheduleIds(parsed);
-                    }
-                } catch (e) {
-                    console.error('Error parsing saved schedule selection');
-                }
-            }
-        }
-    }, [currentCompany?.id, userId]);
-
-    // Guardar selección en localStorage
-    useEffect(() => {
-        if (currentCompany?.id && userId && selectedScheduleIds.length >= 0) {
-            const storageKey = `schedule_selection_${currentCompany.id}_${userId}`;
-            localStorage.setItem(storageKey, JSON.stringify(selectedScheduleIds));
-        }
-    }, [selectedScheduleIds, currentCompany?.id, userId]);
-
-    // Fetch eventos cuando cambia el rango o la selección
-    const fetchEvents = useCallback(async (start, end) => {
-        if (selectedScheduleIds.length === 0) {
-            setEvents([]);
-            return;
-        }
-
-        setLoading(true);
-        try {
-            const response = await axios.get('/admin/schedule-events', {
-                params: {
-                    start: start.toISOString(),
-                    end: end.toISOString(),
-                    schedule_ids: selectedScheduleIds,
-                },
-            });
-            setEvents(response.data || []);
-        } catch (error) {
-            console.error('Error fetching events');
-            setEvents([]);
-        } finally {
-            setLoading(false);
-        }
-    }, [selectedScheduleIds]);
-
-    // Callback cuando cambia el rango visible del calendario
-    const handleDatesSet = useCallback((arg) => {
-        setCurrentDateRange({ start: arg.start, end: arg.end });
-        fetchEvents(arg.start, arg.end);
-    }, [fetchEvents]);
-
-    // Callback cuando cambia la selección de agendas
-    useEffect(() => {
-        if (calendarApi) {
-            const view = calendarApi.view;
-            fetchEvents(view.activeStart, view.activeEnd);
-        }
-    }, [selectedScheduleIds, calendarApi, fetchEvents]);
-
-    // Toggle selección de agenda
-    const toggleSchedule = (scheduleId) => {
-        setSelectedScheduleIds(prev => {
-            if (prev.includes(scheduleId)) {
-                return prev.filter(id => id !== scheduleId);
-            } else {
-                return [...prev, scheduleId];
-            }
-        });
-    };
 
     // --- Google Calendar Integration (modal + toggle) ---
     const [showGoogleCalendarModal, setShowGoogleCalendarModal] = useState(false);
@@ -340,14 +265,14 @@ export default function Index({
             await axios.post(url);
             await fetchGoogleCalendarStatus();
             if (calendarApi?.view?.activeStart && calendarApi?.view?.activeEnd) {
-                fetchEvents(calendarApi.view.activeStart, calendarApi.view.activeEnd);
+                refreshEvents();
             }
         } catch (e) {
             setSyncIncomplete(true);
         } finally {
             setGoogleCalendarSyncLoading(false);
         }
-    }, [googleCalendarConnected, calendarApi, fetchGoogleCalendarStatus, fetchEvents]);
+    }, [googleCalendarConnected, calendarApi, fetchGoogleCalendarStatus, refreshEvents]);
 
     // Cerrar modales
     const closeScheduleModal = () => {
@@ -397,7 +322,7 @@ export default function Index({
         if (calendarApi) {
             const view = calendarApi.view;
             setCurrentDateRange({ start: view.activeStart, end: view.activeEnd });
-            fetchEvents(view.activeStart, view.activeEnd);
+            refreshEvents();
         }
     };
 
