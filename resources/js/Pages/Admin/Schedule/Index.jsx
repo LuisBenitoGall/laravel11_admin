@@ -1,5 +1,5 @@
 import AdminAuthenticatedLayout from '@/Layouts/Admin/AdminAuthenticatedLayout';
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import React, { useState, useEffect, useCallback } from 'react';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
@@ -14,7 +14,6 @@ import caLocale from '@fullcalendar/core/locales/ca';
 import enLocale from '@fullcalendar/core/locales/en-gb';
 
 // Components
-import Checkbox from '@/Components/Checkbox';
 import PrimaryButton from '@/Components/PrimaryButton';
 import ReusableModal from '@/Components/modals/ModalTemplate';
 
@@ -25,10 +24,9 @@ import { useSweetAlert } from '@/Hooks/useSweetAlert';
 import { useScheduleSelection } from './useScheduleSelection';
 import { useScheduleEvents } from './useScheduleEvents';
 
-// Partials
-import ScheduleFormModal from './Partials/ScheduleFormModal';
-import AuthorizedUsersModal from './Partials/AuthorizedUsersModal';
-import EventFormModal from './Partials/EventFormModal';
+import { useScheduleModals } from './useScheduleModals';
+import ScheduleSidebar from './Partials/ScheduleSidebar';
+import ScheduleModals from './Partials/ScheduleModals';
 
 export default function Index({ 
     title, 
@@ -61,13 +59,8 @@ export default function Index({
     const { events, loading, currentDateRange, setCurrentDateRange, refreshEvents, handleDatesSet } =
         useScheduleEvents(selectionKey, selectedScheduleIds);
 
-    // Modales
-    const [showScheduleModal, setShowScheduleModal] = useState(false);
-    const [showAuthorizedUsersModal, setShowAuthorizedUsersModal] = useState(false);
-    const [showEventModal, setShowEventModal] = useState(false);
-    const [editingSchedule, setEditingSchedule] = useState(null);
-    const [editingEvent, setEditingEvent] = useState(null);
-    const [selectedScheduleForEvent, setSelectedScheduleForEvent] = useState(null);
+    const { modal, openSchedule, manageUsers, deleteSchedule, newEvent, editEvent, closeModal, saved } =
+        useScheduleModals({ selectionKey, schedules, selectedScheduleIds, refreshEvents });
 
     // --- Google Calendar Integration (modal + toggle) ---
     const [showGoogleCalendarModal, setShowGoogleCalendarModal] = useState(false);
@@ -117,85 +110,6 @@ export default function Index({
     useEffect(() => {
         fetchGoogleCalendarStatus();
     }, [fetchGoogleCalendarStatus, currentCompany?.id]);
-
-    // Abrir modal de nueva agenda
-    const handleNewSchedule = () => {
-        setEditingSchedule(null);
-        setShowScheduleModal(true);
-    };
-
-    // Abrir modal de editar agenda
-    const handleEditSchedule = (schedule) => {
-        setEditingSchedule(schedule);
-        setShowScheduleModal(true);
-    };
-
-    // Abrir modal de usuarios autorizados
-    const handleManageUsers = (schedule) => {
-        setEditingSchedule(schedule);
-        setShowAuthorizedUsersModal(true);
-    };
-
-    // Abrir modal de nuevo evento
-    const handleNewEvent = (arg) => {
-        // Regla: no permitir crear eventos si no existe ninguna agenda
-        if (!schedules || schedules.length === 0) {
-            showConfirm({
-                title: __('error'),
-                text: __('debes_crear_agenda_antes_eventos') || 'Debes crear una agenda antes de guardar eventos.',
-                icon: 'warning',
-                onConfirm: () => {},
-            });
-            return;
-        }
-
-        // Bloquear creación de eventos en fechas pasadas
-        const start = arg?.start;
-        if (start) {
-            const now = new Date();
-            now.setHours(0, 0, 0, 0); // Resetear a medianoche para comparar solo fechas
-            const startDate = new Date(start);
-            startDate.setHours(0, 0, 0, 0);
-            
-            if (startDate < now) {
-                showConfirm({
-                    title: __('error'),
-                    text: __('evento_prohibido_fecha_pasada') || __('No se pueden crear eventos en fechas pasadas'),
-                    icon: 'error',
-                    onConfirm: () => {},
-                });
-                return;
-            }
-        }
-        
-        const end = arg?.end || (start ? new Date(start.getTime() + 60 * 60 * 1000) : null);
-        
-        // Si solo hay una agenda seleccionada, usarla; si no, pedir al usuario
-        if (selectedScheduleIds.length === 1) {
-            setSelectedScheduleForEvent(selectedScheduleIds[0]);
-        } else {
-            setSelectedScheduleForEvent(null);
-        }
-
-        setEditingEvent(null);
-        setShowEventModal(true);
-    };
-
-    // Abrir modal de editar evento
-    const handleEditEvent = (eventInfo) => {
-        const event = eventInfo.event;
-        setEditingEvent({
-            id: event.id,
-            title: event.title,
-            description: event.extendedProps?.description || '',
-            location: event.extendedProps?.location || '',
-            starts_at: event.start,
-            ends_at: event.end,
-            all_day: event.allDay,
-            schedule_id: event.extendedProps?.schedule_id,
-        });
-        setShowEventModal(true);
-    };
 
     // Abrir modal de conexión a Google Calendar
     const handleConnectGoogleCalendar = async () => {
@@ -274,58 +188,6 @@ export default function Index({
         }
     }, [googleCalendarConnected, calendarApi, fetchGoogleCalendarStatus, refreshEvents]);
 
-    // Cerrar modales
-    const closeScheduleModal = () => {
-        setShowScheduleModal(false);
-        setEditingSchedule(null);
-    };
-
-    const closeAuthorizedUsersModal = () => {
-        setShowAuthorizedUsersModal(false);
-        setEditingSchedule(null);
-    };
-
-    const closeEventModal = () => {
-        setShowEventModal(false);
-        setEditingEvent(null);
-        setSelectedScheduleForEvent(null);
-    };
-
-    // Callback después de guardar agenda
-    const handleScheduleSaved = () => {
-        closeScheduleModal();
-        router.reload({ only: ['schedules'] });
-    };
-
-    // Eliminar agenda
-    const handleDeleteSchedule = (schedule) => {
-        showConfirm({
-            title: __('agenda_eliminar') || __('agenda_eliminar'),
-            text: __('agenda_eliminar_confirm') 
-                ? __('agenda_eliminar_confirm', { name: schedule.name })
-                : __('seguro_eliminar_agenda', { name: schedule.name }) || __('seguro_eliminar_agenda') || `${__('seguro_eliminar')} "${schedule.name}"?`,
-            icon: 'warning',
-            onConfirm: () => {
-                router.delete(route('schedules.destroy', schedule.id), {
-                    preserveScroll: true,
-                    onSuccess: () => {
-                        router.reload({ only: ['schedules'] });
-                    },
-                });
-            },
-        });
-    };
-
-    // Callback después de guardar evento
-    const handleEventSaved = () => {
-        closeEventModal();
-        if (calendarApi) {
-            const view = calendarApi.view;
-            setCurrentDateRange({ start: view.activeStart, end: view.activeEnd });
-            refreshEvents();
-        }
-    };
-
     // Capitalizar primera letra (p. ej. "febrero" → "Febrero")
     const capitalizeFirst = (str) => {
         if (!str || typeof str !== 'string') return str;
@@ -400,7 +262,7 @@ export default function Index({
             icon: 'la-plus',
             url: '',
             modal: true,
-            onClick: handleNewSchedule
+            onClick: () => openSchedule(null)
         });
     }
 
@@ -423,87 +285,16 @@ export default function Index({
 
             <div className="contents">
                 <div className="row pt-2">
-                    {/* Sidebar de agendas */}
-                    <div className="col-md-3">
-                        <div className="card">
-                            <div className="card-header d-flex justify-content-between align-items-center" style={{ height: '41.85px' }}>
-                                <h5 className="mb-0">{__('agendas')}</h5>
-                            </div>
-
-                            <div className="card-body">
-                                {schedules.length === 0 ? (
-                                    <p className="text-muted">{__('agendas_0')}</p>
-                                ) : (
-                                    <div className="list-group">
-                                        {schedules.map((schedule) => (
-                                            <div key={schedule.id} className="list-group-item">
-                                                <div className="d-flex align-items-center mb-2">
-                                                    <Checkbox
-                                                        checked={selectedScheduleIds.includes(schedule.id)}
-                                                        onChange={() => toggleSchedule(schedule.id)}
-                                                        className="me-2"
-                                                        size="lg"
-                                                    />
-                                                    <div
-                                                        className="me-2 mt-1"
-                                                        style={{
-                                                            width: '16px',
-                                                            height: '16px',
-                                                            backgroundColor: schedule.color || '#3788d8',
-                                                            borderRadius: '50%',
-                                                        }}
-                                                    />
-                                                    <span className="flex-grow-1">{schedule.name}</span>
-                                                </div>
-
-                                                {/* Controles en línea: editar, usuarios, eliminar */}
-                                                {(schedule.can?.update || 
-                                                  (schedule.can?.manageAuthorizedUsers) || 
-                                                  (permissions?.['schedules.destroy'] && schedule.owner_id === userId)) && (
-                                                    <div className="d-flex gap-1 mt-2">
-                                                        {schedule.can?.update && (
-                                                            <button
-                                                                className="btn btn-sm btn-outline-primary"
-                                                                onClick={() => handleEditSchedule(schedule)}
-                                                                title={__('editar')}
-                                                            >
-                                                                <i className="la la-edit"></i>
-                                                            </button>
-                                                        )}
-                                                        {schedule.can?.manageAuthorizedUsers && (
-                                                            <button
-                                                                className="btn btn-sm btn-outline-secondary"
-                                                                onClick={() => handleManageUsers(schedule)}
-                                                                title={__('usuarios_autorizados')}
-                                                            >
-                                                                <i className="la la-users"></i>
-                                                            </button>
-                                                        )}
-                                                        {permissions?.['schedules.destroy'] && 
-                                                         schedule.owner_id === userId && (
-                                                            <button
-                                                                className="btn btn-sm btn-outline-danger"
-                                                                onClick={() => handleDeleteSchedule(schedule)}
-                                                                title={__('eliminar')}
-                                                            >
-                                                                <i className="la la-trash"></i>
-                                                            </button>
-                                                        )}
-                                                    </div>
-                                                )}
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-
-                        {selectedScheduleIds.length === 0 && (
-                            <div className="alert alert-info mt-3 mx-0">
-                                <i className="la la-info-circle"></i> {__('agenda_selec_texto')}
-                            </div>
-                        )}
-                    </div>
+                    <ScheduleSidebar
+                        schedules={schedules}
+                        userId={userId}
+                        permissions={permissions}
+                        selectedScheduleIds={selectedScheduleIds}
+                        toggleSchedule={toggleSchedule}
+                        onEdit={openSchedule}
+                        onManageUsers={manageUsers}
+                        onDelete={deleteSchedule}
+                    />
 
                     {/* Calendario principal */}
                     <div className="col-md-9">
@@ -629,8 +420,8 @@ export default function Index({
                                         day: __('dia'),
                                         list: __('lista'),
                                     }}
-                                    select={handleNewEvent}
-                                    eventClick={handleEditEvent}
+                                    select={newEvent}
+                                    eventClick={editEvent}
                                     datesSet={handleDatesSet}
                                     ref={(ref) => {
                                         if (ref) {
@@ -652,29 +443,7 @@ export default function Index({
                 </div>
             </div>
 
-            {/* Modales */}
-            <ScheduleFormModal
-                show={showScheduleModal}
-                onClose={closeScheduleModal}
-                schedule={editingSchedule}
-                onSaved={handleScheduleSaved}
-            />
-
-            <AuthorizedUsersModal
-                show={showAuthorizedUsersModal}
-                onClose={closeAuthorizedUsersModal}
-                schedule={editingSchedule}
-                onSaved={handleScheduleSaved}
-            />
-
-            <EventFormModal
-                show={showEventModal}
-                onClose={closeEventModal}
-                event={editingEvent}
-                scheduleId={selectedScheduleForEvent || editingEvent?.schedule_id}
-                schedules={schedules}
-                onSaved={handleEventSaved}
-            />
+            <ScheduleModals modal={modal} schedules={schedules} onClose={closeModal} onSaved={saved} />
 
             <ReusableModal
                 show={showGoogleCalendarModal}

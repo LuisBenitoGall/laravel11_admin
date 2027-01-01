@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { router, useForm } from '@inertiajs/react';
+import React, { useState } from 'react';
+import { addDays, addHours, format, startOfDay } from 'date-fns';
+import { useForm } from '@inertiajs/react';
 import ReusableModal from '@/Components/modals/ModalTemplate';
 import TextInput from '@/Components/TextInput';
 import Textarea from '@/Components/Textarea';
@@ -11,62 +12,25 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { useTranslation } from '@/Hooks/useTranslation';
 import axios from 'axios';
 
-export default function EventFormModal({ show, onClose, event, scheduleId, schedules, onSaved }) {
+export default function EventFormModal({ show, onClose, event, interval, scheduleId, schedules, onSaved }) {
     const __ = useTranslation();
     const isEditing = !!event;
 
     const [selectedScheduleId, setSelectedScheduleId] = useState(scheduleId || null);
-    const [startsAt, setStartsAt] = useState(event?.starts_at ? new Date(event.starts_at) : new Date());
-    const [endsAt, setEndsAt] = useState(event?.ends_at ? new Date(event.ends_at) : new Date());
-    const [allDay, setAllDay] = useState(event?.all_day || false);
+    const [startsAt, setStartsAt] = useState(interval.start);
+    const [endsAt, setEndsAt] = useState(() => {
+        if (!interval.end) return interval.allDay ? interval.start : addHours(interval.start, 1);
+        // FullCalendar utiliza un fin exclusivo. El formulario muestra el último día incluido.
+        return interval.allDay ? addDays(interval.end, -1) : interval.end;
+    });
+    const [allDay, setAllDay] = useState(interval.allDay);
     const [localErrors, setLocalErrors] = useState({});
 
-    const { data, setData, post, put, processing, errors, reset } = useForm({
+    const { data, setData, processing, errors } = useForm({
         title: event?.title || '',
         description: event?.description || '',
         location: event?.location || '',
-        starts_at: '',
-        ends_at: '',
-        all_day: false,
-        schedule_id: selectedScheduleId,
     });
-
-    useEffect(() => {
-        if (event) {
-            setStartsAt(new Date(event.starts_at));
-            setEndsAt(new Date(event.ends_at));
-            setAllDay(event.all_day || false);
-            setSelectedScheduleId(event.schedule_id);
-            setData({
-                title: event.title || '',
-                description: event.description || '',
-                location: event.location || '',
-                schedule_id: event.schedule_id,
-            });
-        } else {
-            setStartsAt(new Date());
-            setEndsAt(new Date(Date.now() + 60 * 60 * 1000));
-            setAllDay(false);
-            setSelectedScheduleId(scheduleId || null);
-            reset();
-        }
-    }, [event, scheduleId]);
-
-    useEffect(() => {
-        setData('schedule_id', selectedScheduleId);
-    }, [selectedScheduleId]);
-
-    useEffect(() => {
-        setData('starts_at', startsAt.toISOString());
-    }, [startsAt]);
-
-    useEffect(() => {
-        setData('ends_at', endsAt.toISOString());
-    }, [endsAt]);
-
-    useEffect(() => {
-        setData('all_day', allDay);
-    }, [allDay]);
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -79,25 +43,28 @@ export default function EventFormModal({ show, onClose, event, scheduleId, sched
         }
 
         // Validación frontend de coherencia fecha/hora e intervalo mínimo de 15 minutos
-        if (startsAt && endsAt) {
-            const startTime = startsAt.getTime();
-            const endTime = endsAt.getTime();
+        if (!startsAt || !endsAt) {
+            setLocalErrors({ ends_at: __('fecha_invalida') });
+            return;
+        }
 
-            if (endTime < startTime) {
+        const startTime = (allDay ? startOfDay(startsAt) : startsAt).getTime();
+        const endTime = (allDay ? startOfDay(endsAt) : endsAt).getTime();
+
+        if (endTime < startTime) {
+            setLocalErrors({
+                ends_at: __('fecha_fin_debe_ser_posterior') || 'La fecha/hora de fin no puede ser anterior a la de inicio.',
+            });
+            return;
+        }
+
+        if (!allDay) {
+            const minMs = 15 * 60 * 1000;
+            if ((endTime - startTime) < minMs) {
                 setLocalErrors({
-                    ends_at: __('fecha_fin_debe_ser_posterior') || 'La fecha/hora de fin no puede ser anterior a la de inicio.',
+                    ends_at: __('evento_duracion_minima_15') || 'La hora de fin debe ser al menos 15 minutos posterior a la de inicio.',
                 });
                 return;
-            }
-
-            if (!allDay) {
-                const minMs = 15 * 60 * 1000;
-                if ((endTime - startTime) < minMs) {
-                    setLocalErrors({
-                        ends_at: __('evento_duracion_minima_15') || 'La hora de fin debe ser al menos 15 minutos posterior a la de inicio.',
-                    });
-                    return;
-                }
             }
         }
 
@@ -108,7 +75,13 @@ export default function EventFormModal({ show, onClose, event, scheduleId, sched
 
         const method = isEditing ? 'put' : 'post';
 
-        axios[method](url, data)
+        axios[method](url, {
+            ...data,
+            schedule_id: selectedScheduleId,
+            all_day: allDay,
+            starts_at: allDay ? format(startsAt, 'yyyy-MM-dd') : startsAt.toISOString(),
+            ends_at: allDay ? format(addDays(endsAt, 1), 'yyyy-MM-dd') : endsAt.toISOString(),
+        })
             .then(() => {
                 onSaved();
             })
@@ -219,7 +192,7 @@ export default function EventFormModal({ show, onClose, event, scheduleId, sched
                             timeFormat="HH:mm"
                             timeIntervals={15}
                             dateFormat={allDay ? 'yyyy-MM-dd' : 'yyyy-MM-dd HH:mm'}
-                            minDate={startsAt}
+                            minDate={allDay && startsAt ? startOfDay(startsAt) : startsAt}
                             className="form-control"
                             required
                         />

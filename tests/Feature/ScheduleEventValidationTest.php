@@ -201,4 +201,29 @@ class ScheduleEventValidationTest extends TestCase
         $response->assertStatus(422);
         $response->assertJsonValidationErrors(['ends_at']);
     }
+
+
+    public function test_calendar_date_only_payload_keeps_exclusive_end_on_create_and_edit(): void
+    {
+        $this->actingAs($this->user)->withSession(['currentCompany' => $this->company->id]);
+        $payload = [
+            'title' => 'Días completos',
+            'schedule_id' => $this->schedule->id,
+            'starts_at' => '2031-03-29',
+            'ends_at' => '2031-04-01',
+            'all_day' => true,
+        ];
+        $id = $this->postJson(route('schedule-events.store', $this->schedule), $payload)
+            ->assertOk()->assertJsonPath('event.allDay', true)->json('event.id');
+        $event = ScheduleEvent::findOrFail($id);
+        $this->assertSame('2031-03-29 00:00:00', $event->starts_at->toDateTimeString());
+        $this->assertSame('2031-04-01 00:00:00', $event->ends_at->toDateTimeString());
+
+        $payload['starts_at'] = '2031-10-26';
+        $payload['ends_at'] = '2031-10-27';
+        $this->putJson(route('schedule-events.update', $event), $payload)->assertOk();
+        $event->refresh();
+        $this->assertSame('2031-10-26 00:00:00', $event->starts_at->toDateTimeString());
+        $this->assertSame('2031-10-27 00:00:00', $event->ends_at->toDateTimeString());
+    }
 }

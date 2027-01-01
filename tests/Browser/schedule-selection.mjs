@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { chromium } from '@playwright/test';
 
@@ -11,32 +12,52 @@ const bundle = await build({
         contents: `
             import { createRoot } from 'react-dom/client';
             import Index from './resources/js/Pages/Admin/Schedule/Index.jsx';
+            import { Calendar } from '@fullcalendar/core';
+            const render = Calendar.prototype.render;
+            Calendar.prototype.render = function (...args) {
+                window.calendar = this;
+                return render.apply(this, args);
+            };
+            import { router } from '@inertiajs/react';
+            window.calls = [];
+            window.route = (name, id) => [name, id].filter(Boolean).join('/');
+            router.reload = options => window.calls.push(['reload', options.only]);
+            for (const method of ['put', 'post', 'delete']) {
+                router[method] = (url, data, options) => {
+                    window.calls.push([method, url]);
+                    const callbacks = method === 'delete' ? data : options;
+                    if (window.failSave) callbacks.onError?.({name: 'error'});
+                    else callbacks.onSuccess?.({});
+                };
+            }
             const root = createRoot(document.getElementById('root'));
             window.renderCalendar = (company, user, ids) => {
                 window.company = { id: company };
                 window.user = { id: user, email: 'calendar@example.test' };
                 const schedules = ids.map(id => ({
                     id, name: 'Agenda ' + id, owner_id: id === 1 ? user : 99,
-                    can: { update: id <= 2, manageAuthorizedUsers: id === 1 }
+                    authorizedUsers: [], can: { update: id <= 2, manageAuthorizedUsers: id === 1 }
                 }));
-                root.render(<Index schedules={schedules} permissions={{'schedules.destroy': true}} />);
+                root.render(<Index schedules={schedules} permissions={{'schedules.create': true, 'schedules.destroy': true}} />);
             };
         `,
     },
-    bundle: true, write: false, jsx: 'automatic', alias: { '@': path.resolve('resources/js') },
+    bundle: true, write: false, define: { global: 'globalThis' }, loader: { '.css': 'empty' }, jsx: 'automatic', alias: { '@': path.resolve('resources/js') },
     plugins: [{
         name: 'schedule-fixtures',
         setup(builder) {
-            builder.onResolve({ filter: /^(@inertiajs\/react|@\/Layouts\/|@\/Hooks\/|@\/Components\/(PrimaryButton|modals\/)|\.\/Partials\/)/ },
+            builder.onResolve({ filter: /^(@inertiajs\/react|@\/Layouts\/|@\/Hooks\/)/ },
                 args => ({ path: args.path, namespace: 'stub' }));
             builder.onLoad({ filter: /.*/, namespace: 'stub' }, ({ path }) => ({
+                resolveDir: process.cwd(), loader: "jsx",
                 contents: `
-                    export default ${path.includes('Layouts/') ? '({children}) => children' : '() => null'};
-                    export const Head = () => null, router = {};
+                    export default ${path.includes('Layouts/') ? '({children, actions}) => <>{actions.map(a => <button key={a.text} onClick={a.onClick}>{a.text}</button>)}{children}</>' : '() => null'};
+                    export { router, useForm } from ${JSON.stringify(fileURLToPath(import.meta.resolve('@inertiajs/react')))};
+                    export const Head = () => null;
                     export const usePage = () => ({props:{auth:{user:window.user},locale:'es'}});
                     export const useTranslation = () => key => key;
                     export const useCompanySession = () => ({currentCompany:window.company});
-                    export const useSweetAlert = () => ({});
+                    export const useSweetAlert = () => ({ showConfirm: options => { window.confirmation = options; } });
                 `,
             }));
         },
@@ -45,10 +66,11 @@ const bundle = await build({
 
 const browser = await chromium.launch({ channel: process.env.CRM_BROWSER || undefined });
 try {
-    const page = await browser.newPage({ serviceWorkers: 'block' });
+    const page = await browser.newPage({ serviceWorkers: 'block', timezoneId: 'Europe/Madrid' });
     page.setDefaultTimeout(5000);
     const errors = [];
     const requests = [];
+    const writes = [];
     let holdNext;
     async function holdRequest(action) {
         const { promise, resolve, reject } = Promise.withResolvers();
@@ -67,6 +89,10 @@ try {
         if (url.origin !== new URL(origin).origin) return route.abort();
         if (url.pathname === '/') return route.fulfill({ contentType: 'text/html', body: '<div id="root"></div>' });
         if (url.pathname === '/admin/integrations/google/status') return route.fulfill({ json: { connected: false } });
+        if (route.request().method() !== 'GET') {
+            writes.push([route.request().method(), url.pathname, route.request().postDataJSON()]);
+            return route.fulfill({ json: {} });
+        }
         if (url.pathname !== '/admin/schedule-events') return route.abort();
         const params = url.searchParams;
         const ids = params.getAll('schedule_ids[]').map(Number);
@@ -79,10 +105,11 @@ try {
             resolve(status => route.fulfill({ status, json: [{ title: 'Caducado', start, allDay: true }] }));
             return;
         }
-        await route.fulfill({ json: [{ title: 'Evento ' + ids.join('-'), start, allDay: true }] });
+        await route.fulfill({ json: [{ id: 42, schedule_id: ids[0], title: 'Evento ' + ids.join('-'), start, end, allDay: true }] });
     });
     await page.goto(origin);
     await page.addScriptTag({ content: bundle.outputFiles[0].text });
+    assert.deepEqual(errors, []);
     const render = (company, user, ids) => page.evaluate(args => window.renderCalendar(...args), [company, user, ids]);
     const boxes = page.locator('.list-group-item input');
     const event = title => page.getByText(title, { exact: true }).first();
@@ -160,8 +187,122 @@ try {
     assert.equal(await page.locator('.fc-event').count(), 0);
     await boxes.first().uncheck();
     await event('Evento 2').waitFor();
+    const modal = page.locator('.modal.show');
+    const save = () => modal.locator('.modal-footer .btn-primary').click();
+    const close = () => modal.locator('.close').click();
+    const owner = page.locator('.list-group-item').first();
+    const calls = () => page.evaluate(() => window.calls);
+    await owner.locator('[title=editar]').click();
+    assert.equal(await modal.locator('input[name=name]').inputValue(), 'Agenda 1');
+    await close();
+    assert.deepEqual(await calls(), []);
+    await page.getByText('agenda_nueva', { exact: true }).click();
+    await modal.locator('input[name=name]').fill('Nueva');
+    await save();
+    await modal.waitFor({ state: 'hidden' });
+    assert.deepEqual(await calls(), [['post', 'schedules.store'], ['reload', ['schedules']]]);
+    await owner.locator('[title=usuarios_autorizados]').click();
+    await page.evaluate(() => { window.failSave = true; });
+    await save();
+    assert.equal(await modal.count(), 1);
+    await page.evaluate(() => { window.failSave = false; });
+    await save();
+    assert.equal(await modal.count(), 0, 'El guardado debe cerrar usuarios autorizados');
+    assert.deepEqual((await calls()).slice(-2), [['put', 'schedules.authorized-users.update/1'], ['reload', ['schedules']]]);
+    const select = (start, end, allDay) => page.evaluate(
+        range => window.calendar.select(range), { start, end, allDay }
+    );
+    const dates = () => modal.locator('.react-datepicker-wrapper input').evaluateAll(nodes => nodes.map(n => n.value));
+    const submitEvent = async () => {
+        await modal.locator('input[name=title]').fill('Prueba');
+        const refreshed = page.waitForRequest(request => request.url().includes('/admin/schedule-events?'));
+        await save();
+        await refreshed;
+        await modal.waitFor({ state: 'hidden' });
+        await event('Evento 2').waitFor();
+        await page.locator('.fc-timeGridWeek-view').waitFor();
+        return writes.at(-1);
+    };
+
+    await select('2031-03-29T09:30', '2031-03-29T10:15', false);
+    await modal.waitFor();
+    assert.deepEqual(await dates(), ['2031-03-29 09:30', '2031-03-29 10:15']);
+    const [method, url, timed] = await submitEvent();
+    assert.equal(method, 'POST');
+    assert.equal(url, '/admin/schedules/2/events');
+    assert.equal(timed.starts_at, '2031-03-29T08:30:00.000Z');
+    assert.equal(timed.ends_at, '2031-03-29T09:15:00.000Z');
+    assert.equal(timed.all_day, false);
+
+    for (const [first, last, exclusive] of [
+        ['2031-03-29', '2031-03-31', '2031-04-01'],
+        ['2031-10-26', '2031-10-26', '2031-10-27'],
+    ]) {
+        await select(first, exclusive, true);
+        await modal.waitFor();
+        assert.deepEqual(await dates(), [first, last]);
+        const [, , payload] = await submitEvent();
+        assert.equal(payload.all_day, true);
+        assert.equal(payload.starts_at, first);
+        assert.equal(payload.ends_at, exclusive);
+    }
+
+    await event('Evento 2').click();
+    await modal.waitFor();
+    const [editMethod, editUrl, edited] = await submitEvent();
+    assert.equal(editMethod, 'PUT');
+    assert.equal(editUrl, '/admin/schedule-events/42');
+    const localDate = value => new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'Europe/Madrid',
+    }).format(new Date(value));
+    assert.equal(edited.starts_at, localDate(requests.at(-1).start));
+    assert.equal(edited.ends_at, localDate(requests.at(-1).end));
+
+    await select('2031-03-29T09:30', '2031-03-29T09:35', false);
+    await save();
+    await modal.getByText('evento_duracion_minima_15').waitFor();
+    assert.equal(writes.length, 4);
+    await close();
+    await select('2000-01-01', '2000-01-02', true);
+    assert.equal(await page.evaluate(() => window.confirmation.text), 'evento_prohibido_fecha_pasada');
+
+    for (const open of [
+        () => owner.locator('[title=editar]').click(),
+        () => owner.locator('[title=usuarios_autorizados]').click(),
+        () => select('2031-03-10', '2031-03-13', true),
+    ]) {
+        await open();
+        await modal.waitFor();
+        await render(30, 8, [1]);
+        await modal.waitFor({ state: 'hidden' });
+        await render(10, 7, [1, 2, 3]);
+        await modal.waitFor({ state: 'hidden' });
+    }
+    await owner.locator('[title=editar]').click();
+    await modal.locator('input[name=name]').fill('Borrador');
+    await render(10, 8, [1, 2, 3]);
+    await modal.waitFor({ state: 'hidden' });
+    await owner.locator('[title=editar]').click();
+    assert.equal(await modal.locator('input[name=name]').inputValue(), 'Agenda 1');
+    await save();
+    await modal.waitFor({ state: 'hidden' });
+    assert.deepEqual((await calls()).slice(-2), [['put', 'schedules.update/1'], ['reload', ['schedules']]]);
+    await select('2031-03-10', '2031-03-13', true);
+    await modal.waitFor();
+    assert.deepEqual(await dates(), ['2031-03-10', '2031-03-12']);
+    assert.equal(await modal.locator('.modal-footer .btn-primary').isDisabled(), true);
+    await close();
+    await render(10, 8, []);
+    await page.getByText('agendas_0').waitFor();
+    await select('2031-03-10', '2031-03-13', true);
+    assert.equal(await page.evaluate(() => window.confirmation.text), 'debes_crear_agenda_antes_eventos');
+    await render(10, 7, [1, 2, 3]);
+    await owner.locator('button').last().click();
+    assert.equal((await calls()).some(([method]) => method === 'delete'), false);
+    await page.evaluate(() => window.confirmation.onConfirm());
+    assert.deepEqual((await calls()).slice(-2), [['delete', 'schedules.destroy/1'], ['reload', ['schedules']]]);
     assert.deepEqual(errors, []);
-    console.log('OK: roles, selección, intervalo ISO, semana y vaciado');
+    console.log('OK: roles, selección, intervalo ISO, semana, vaciado, modales y fechas');
 } finally {
     await browser.close();
 }
