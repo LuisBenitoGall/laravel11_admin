@@ -1,0 +1,4 @@
+## Decisions
+El identificador de ficha es userId y se distingue del actor autenticado. Reiniciar el panel al cambiar el actor, la empresa activa o la ficha. Conservar el filtro al refrescar. La ruta user-notes.show mantiene su ámbito y las filas históricas. El hook sigue siendo local a usuarios hasta 14.1.J. Reutilizar únicamente el escenario de prueba del navegador.
+## Risks
+Las notas históricas carecen de empresa y el recurso no identifica ese caso en React. Verificar visibilidad y seis denegaciones sobre datos sintéticos en MySQL. SQLite no permite insertar este caso. La paginación por desplazamiento del servidor no garantiza una instantánea ante cambios simultáneos.

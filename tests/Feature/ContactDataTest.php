@@ -264,6 +264,37 @@ class ContactDataTest extends TestCase
         $this->assertReadOnly($local);
     }
 
+    public function test_user_notes_filter_and_paginate_only_visible_rows_of_the_selected_subject(): void
+    {
+        $url = route('user-notes.show', $this->contact);
+
+        $create = function (int $day, array $fields = []): UserNote {
+            return UserNote::forceCreate($fields + [
+                'company_id' => $this->active->id,
+                'owner_id' => $this->actor->id,
+                'created_at' => sprintf('2026-03-%02d 10:00:00', $day),
+            ] + $this->noteData());
+        };
+        $pinned = $create(1, ['is_pinned' => true, 'title' => 'Clave inicial']);
+        $older = $create(2, ['body' => 'Detalle clave']);
+        $newer = $create(3, ['tags' => ['clave']]);
+        $create(4, ['is_archived' => true]);
+        $create(5, ['contact_id' => $this->actor->id]);
+        $create(6, ['company_id' => $this->other->id]);
+        $create(7)->delete();
+        $other = $create(8);
+
+        $this->getJson($url)->assertOk()->assertJsonCount(4, 'data')
+            ->assertJsonPath('data.0.id', $pinned->id)->assertJsonPath('data.1.id', $other->id);
+        $query = $url.'?per_page=2&q=%20clave%20';
+        $this->getJson($query)->assertOk()->assertJsonCount(2, 'data')
+            ->assertJsonPath('meta.last_page', 2)->assertJsonPath('meta.total', 3)
+            ->assertJsonPath('data.0.id', $pinned->id)->assertJsonPath('data.1.id', $newer->id);
+        $this->getJson($query.'&page=2')->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('meta.current_page', 2)->assertJsonPath('data.0.id', $older->id);
+        $this->getJson($url.'?q=ausente')->assertOk()->assertJsonCount(0, 'data');
+    }
+
     public function test_historical_notes_without_company_are_visible_but_read_only(): void
     {
         if ((new UserNote())->getConnection()->getDriverName() === 'sqlite') {
@@ -279,5 +310,13 @@ class ContactDataTest extends TestCase
                 ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $note->id);
             $this->assertReadOnly($note);
         }
+
+        $local = UserNote::create($this->noteData() + [
+            'company_id' => $this->other->id, 'owner_id' => $this->actor->id, 'is_pinned' => true,
+        ]);
+        $query = route('user-notes.show', $this->contact).'?q=Pendiente&per_page=1';
+        $this->getJson($query)->assertOk()->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('data.0.id', $local->id);
+        $this->getJson($query.'&page=2')->assertOk()->assertJsonPath('data.0.id', $note->id);
     }
 }
