@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import axios from 'axios';
 
 export function useScheduleEvents(selectionKey, selectedScheduleIds) {
-    const [currentDateRange, setCurrentDateRange] = useState({ start: null, end: null });
+    const [currentDateRange, setCurrentDateRange] = useState({ type: 'dayGridMonth', start: null, end: null });
     const [revision, refreshEvents] = useReducer(value => value + 1, 0);
     const [result, setResult] = useState(null);
-    const handleDatesSet = useCallback(({ start, end }) => setCurrentDateRange({ start, end }), []);
+    const handleDatesSet = useCallback(({ start, end, view }) => {
+        setCurrentDateRange({ start, end, type: view.type, currentStart: view.currentStart });
+    }, []);
 
     const start = currentDateRange.start?.toISOString();
     const end = currentDateRange.end?.toISOString();
@@ -43,6 +45,6 @@ export function useScheduleEvents(selectionKey, selectedScheduleIds) {
     return {
         events: ready ? result.events : [],
         loading: query !== null && !ready,
-        currentDateRange, setCurrentDateRange, refreshEvents, handleDatesSet,
+        currentDateRange, refreshEvents, handleDatesSet,
     };
 }

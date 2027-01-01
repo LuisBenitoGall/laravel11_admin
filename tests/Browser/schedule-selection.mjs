@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { chromium } from '@playwright/test';
@@ -54,8 +55,8 @@ const bundle = await build({
                     export default ${path.includes('Layouts/') ? '({children, actions}) => <>{actions.map(a => <button key={a.text} onClick={a.onClick}>{a.text}</button>)}{children}</>' : '() => null'};
                     export { router, useForm } from ${JSON.stringify(fileURLToPath(import.meta.resolve('@inertiajs/react')))};
                     export const Head = () => null;
-                    export const usePage = () => ({props:{auth:{user:window.user},locale:'es'}});
-                    export const useTranslation = () => key => key;
+                    export const usePage = () => ({props:{auth:{user:window.user},locale:window.language || 'es'}});
+                    export const useTranslation = () => key => window.messages[window.language || 'es']?.[key] ?? key;
                     export const useCompanySession = () => ({currentCompany:window.company});
                     export const useSweetAlert = () => ({ showConfirm: options => { window.confirmation = options; } });
                 `,
@@ -108,6 +109,13 @@ try {
         await route.fulfill({ json: [{ id: 42, schedule_id: ids[0], title: 'Evento ' + ids.join('-'), start, end, allDay: true }] });
     });
     await page.goto(origin);
+    const messages = {};
+    for (const locale of ['es', 'en']) {
+        const catalog = JSON.parse(readFileSync('lang/' + locale + '.json', 'utf8'));
+        messages[locale] = Object.fromEntries(['mes', 'semana', 'dia', 'lista', 'hoy', 'anterior', 'siguiente']
+            .map(key => [key, catalog[key]]));
+    }
+    await page.evaluate(messages => { window.messages = messages; }, messages);
     await page.addScriptTag({ content: bundle.outputFiles[0].text });
     assert.deepEqual(errors, []);
     const render = (company, user, ids) => page.evaluate(args => window.renderCalendar(...args), [company, user, ids]);
@@ -120,7 +128,7 @@ try {
     for (const [i, count] of [3, 1, 0].entries()) {
         assert.equal(await page.locator('.list-group-item').nth(i).locator('button').count(), count);
     }
-    await page.getByRole('button', { name: 'semana', exact: true }).click();
+    await page.getByRole('button', { name: 'Semana', exact: true }).click();
     await page.locator('.fc-timeGridWeek-view').waitFor();
     await page.waitForFunction(() => !document.querySelector('[role=status]'));
     await boxes.nth(1).check();
@@ -164,8 +172,8 @@ try {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     assert.equal(await event('Evento 2').isVisible(), true);
     assert.equal(await event('Caducado').isVisible(), false);
-    const oldWeek = await holdRequest(() => page.locator('button[title=siguiente]').click());
-    const current = await holdRequest(() => page.locator('button[title=siguiente]').click());
+    const oldWeek = await holdRequest(() => page.locator('button[title=Sig]').click());
+    const current = await holdRequest(() => page.locator('button[title=Sig]').click());
     await oldWeek(500);
     await page.locator('[role=status]').waitFor();
     await boxes.nth(1).uncheck();
@@ -301,8 +309,79 @@ try {
     assert.equal((await calls()).some(([method]) => method === 'delete'), false);
     await page.evaluate(() => window.confirmation.onConfirm());
     assert.deepEqual((await calls()).slice(-2), [['delete', 'schedules.destroy/1'], ['reload', ['schedules']]]);
+    const toolbar = page.locator('.col-md-9 .card-header');
+    const viewButtons = toolbar.locator('.btn-group button');
+    const controls = toolbar.locator('.d-flex.gap-1 button');
+    const heading = toolbar.locator('.fw-semibold');
+    const modes = ['dayGridMonth', 'timeGridWeek', 'timeGridDay', 'listWeek'];
+    async function checkView(index) {
+        const mode = modes[index];
+        await page.locator('.fc-' + mode + '-view').waitFor();
+        await page.locator('[role=status]').waitFor({ state: 'hidden' });
+        assert.match(await viewButtons.nth(index).getAttribute('class'), /\bbtn-primary\b/);
+        const view = await page.evaluate(() => {
+            const { type, activeStart, activeEnd } = window.calendar.view;
+            return { type, start: activeStart.toISOString(), end: activeEnd.toISOString() };
+        });
+        assert.equal(view.type, mode);
+        assert.deepEqual(requests.at(-1), { ids: [1], start: view.start, end: view.end });
+        return view;
+    }
+    const goTo = async date => {
+        await page.evaluate(date => window.calendar.gotoDate(date), date);
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    };
+
+    for (const [locale, month, first] of [
+        ['es', 'Febrero de 2024', '26/2'],
+        ['ca', 'Febrer del 2024', '26/02'],
+        ['en', 'February 2024', '26/02'],
+    ]) {
+        await page.evaluate(locale => { window.language = locale; }, locale);
+        await render(10, 7, [1, 2, 3]);
+        const expected = {
+            es: ['Mes', 'Semana', 'Día', 'Lista', 'Anterior', 'Hoy', 'Sig'],
+            ca: ['Mes', 'Setmana', 'Dia', 'Agenda', 'Anterior', 'Avui', 'Següent'],
+            en: ['Month', 'Week', 'Day', 'List', 'Previous List', 'Today', 'Next List'],
+        }[locale];
+        await toolbar.getByRole('button', { name: expected[1], exact: true }).waitFor();
+        assert.deepEqual(await viewButtons.allInnerTexts(), expected.slice(0, 4));
+        for (const [index, title] of [month, first + ' - 03/03/2024', '29/02/2024', first + ' - 03/03/2024'].entries()) {
+            await viewButtons.nth(index).click();
+            await goTo('2024-02-29');
+            const initial = await checkView(index);
+            assert.equal(await heading.innerText(), title, locale + ' ' + modes[index]);
+            await controls.last().click();
+            const next = await checkView(index);
+            assert.ok(next.start > initial.start);
+            await controls.first().click();
+            assert.deepEqual(await checkView(index), initial);
+            await controls.nth(1).click();
+            const today = await checkView(index);
+            assert.ok(Date.parse(today.start) <= Date.now() && Date.parse(today.end) > Date.now());
+        }
+        assert.deepEqual(await controls.evaluateAll(nodes => nodes.map(n => n.title || n.innerText)), expected.slice(4));
+        await goTo('2030-12-31');
+        const crossing = await checkView(3);
+        assert.equal(localDate(crossing.end), '2031-01-06');
+        assert.equal(await heading.innerText(), '30/12 - 05/01/2031');
+        await goTo('2031-03-30');
+        const spring = await checkView(3);
+        assert.equal(Date.parse(spring.end) - Date.parse(spring.start), 167 * 3600000);
+        assert.ok((await heading.innerText()).endsWith('30/03/2031'));
+        await goTo('2031-10-26');
+        const autumn = await checkView(3);
+        assert.equal(Date.parse(autumn.end) - Date.parse(autumn.start), 169 * 3600000);
+        assert.ok((await heading.innerText()).endsWith('26/10/2031'));
+    }
+    await boxes.first().uncheck();
+    await page.getByText('agenda_selec_texto').waitFor();
+    const beforeEmptyNavigation = requests.length;
+    await controls.last().click();
+    await toolbar.getByText('27/10 - 02/11/2031', { exact: true }).waitFor();
+    assert.equal(requests.length, beforeEmptyNavigation);
     assert.deepEqual(errors, []);
-    console.log('OK: roles, selección, intervalo ISO, semana, vaciado, modales y fechas');
+    console.log('OK: roles, selección, intervalo ISO, semana, vaciado, modales, navegación y fechas (es, ca, en)');
 } finally {
     await browser.close();
 }

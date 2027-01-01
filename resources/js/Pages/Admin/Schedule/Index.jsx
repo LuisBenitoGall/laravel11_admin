@@ -27,6 +27,7 @@ import { useScheduleEvents } from './useScheduleEvents';
 import { useScheduleModals } from './useScheduleModals';
 import ScheduleSidebar from './Partials/ScheduleSidebar';
 import ScheduleModals from './Partials/ScheduleModals';
+import ScheduleNavigation from './Partials/ScheduleNavigation';
 
 export default function Index({ 
     title, 
@@ -51,12 +52,18 @@ export default function Index({
         'en': enLocale,
     };
     const calendarLocale = calendarLocales[locale] || esLocale;
+    const labels = calendarLocale.code === 'ca' ? calendarLocale.buttonText : {
+        today: __('hoy'),
+        month: __('mes'),
+        week: __('semana'),
+        day: __('dia'),
+        list: __('lista'),
+    };
 
     // Estados
     const [calendarApi, setCalendarApi] = useState(null);
-    const [currentView, setCurrentView] = useState('dayGridMonth');
     const { selectionKey, selectedScheduleIds, toggleSchedule } = useScheduleSelection(currentCompany?.id, userId, schedules);
-    const { events, loading, currentDateRange, setCurrentDateRange, refreshEvents, handleDatesSet } =
+    const { events, loading, currentDateRange, refreshEvents, handleDatesSet } =
         useScheduleEvents(selectionKey, selectedScheduleIds);
 
     const { modal, openSchedule, manageUsers, deleteSchedule, newEvent, editEvent, closeModal, saved } =
@@ -188,73 +195,6 @@ export default function Index({
         }
     }, [googleCalendarConnected, calendarApi, fetchGoogleCalendarStatus, refreshEvents]);
 
-    // Capitalizar primera letra (p. ej. "febrero" → "Febrero")
-    const capitalizeFirst = (str) => {
-        if (!str || typeof str !== 'string') return str;
-        return str.charAt(0).toUpperCase() + str.slice(1);
-    };
-
-    // Formatear fecha según la vista actual
-    const formatCurrentDate = () => {
-        if (!currentDateRange.start || !currentDateRange.end) {
-            return new Date().toLocaleDateString('es-ES', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric'
-            });
-        }
-
-        const { start, end } = currentDateRange;
-        const localeMap = {
-            'es': 'es-ES',
-            'ca': 'ca-ES',
-            'en': 'en-GB',
-        };
-        const dateLocale = localeMap[locale] || 'es-ES';
-
-        // Mes: mostrar "Febrero de 2026". En vista mes, start/end incluyen días de meses adyacentes;
-        // usamos el punto medio del rango para obtener el mes principal mostrado.
-        if (currentView === 'dayGridMonth') {
-            const midTime = (start.getTime() + end.getTime()) / 2;
-            const midDate = new Date(midTime);
-            const formatted = midDate.toLocaleDateString(dateLocale, {
-                month: 'long',
-                year: 'numeric'
-            });
-            return capitalizeFirst(formatted);
-        }
-
-        // Día: mostrar "dd/mm/yyyy"
-        if (currentView === 'timeGridDay') {
-            return start.toLocaleDateString(dateLocale, {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric'
-            });
-        }
-
-        // Semana o Lista: mostrar "dd/mm - dd/mm/yyyy"
-        if (currentView === 'timeGridWeek' || currentView === 'listWeek') {
-            const startFormatted = start.toLocaleDateString(dateLocale, {
-                day: '2-digit',
-                month: '2-digit'
-            });
-            const endFormatted = end.toLocaleDateString(dateLocale, {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric'
-            });
-            return `${startFormatted} - ${endFormatted}`;
-        }
-
-        // Fallback: fecha actual
-        return new Date().toLocaleDateString(dateLocale, {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric'
-        });
-    };
-
     const actions = [];
     if (permissions?.['schedules.create']) {
         actions.push({
@@ -299,100 +239,12 @@ export default function Index({
                     {/* Calendario principal */}
                     <div className="col-md-9">
                         <div className="card">
-                            <div className="card-header d-flex flex-wrap flex-md-nowrap row-gap-2 justify-content-between align-items-center">
-                                <div className="btn-group" role="group">
-                                    <button
-                                        className={`btn btn-sm ${currentView === 'dayGridMonth' ? 'btn-primary' : 'btn-outline-primary'}`}
-                                        onClick={() => {
-                                            calendarApi?.changeView('dayGridMonth');
-                                            setCurrentView('dayGridMonth');
-                                        }}
-                                    >
-                                        {__('mes')}
-                                    </button>
-                                    <button
-                                        className={`btn btn-sm ${currentView === 'timeGridWeek' ? 'btn-primary' : 'btn-outline-primary'}`}
-                                        onClick={() => {
-                                            calendarApi?.changeView('timeGridWeek');
-                                            setCurrentView('timeGridWeek');
-                                        }}
-                                    >
-                                        {__('semana')}
-                                    </button>
-                                    <button
-                                        className={`btn btn-sm ${currentView === 'timeGridDay' ? 'btn-primary' : 'btn-outline-primary'}`}
-                                        onClick={() => {
-                                            calendarApi?.changeView('timeGridDay');
-                                            setCurrentView('timeGridDay');
-                                        }}
-                                    >
-                                        {__('dia')}
-                                    </button>
-                                    <button
-                                        className={`btn btn-sm ${currentView === 'listWeek' ? 'btn-primary' : 'btn-outline-primary'}`}
-                                        onClick={() => {
-                                            calendarApi?.changeView('listWeek');
-                                            setCurrentView('listWeek');
-                                        }}
-                                    >
-                                        {__('lista')}
-                                    </button>
-                                </div>
-                                <div className="flex-grow-1 text-center">
-                                    <span className="fw-semibold">
-                                        {formatCurrentDate()}
-                                    </span>
-                                </div>
-                                <div className="d-flex gap-1">
-                                    <button
-                                        className="btn btn-sm btn-outline-secondary"
-                                        onClick={() => {
-                                            calendarApi?.prev();
-                                            // Actualizar fecha después de navegar
-                                            setTimeout(() => {
-                                                if (calendarApi) {
-                                                    const view = calendarApi.view;
-                                                    setCurrentDateRange({ start: view.activeStart, end: view.activeEnd });
-                                                }
-                                            }, 100);
-                                        }}
-                                        title={__('anterior')}
-                                    >
-                                        <i className="la la-chevron-left"></i>
-                                    </button>
-                                    <button
-                                        className="btn btn-sm btn-outline-secondary mx-2"
-                                        onClick={() => {
-                                            calendarApi?.today();
-                                            // Actualizar fecha después de navegar
-                                            setTimeout(() => {
-                                                if (calendarApi) {
-                                                    const view = calendarApi.view;
-                                                    setCurrentDateRange({ start: view.activeStart, end: view.activeEnd });
-                                                }
-                                            }, 100);
-                                        }}
-                                    >
-                                        {__('hoy')}
-                                    </button>
-                                    <button
-                                        className="btn btn-sm btn-outline-secondary"
-                                        onClick={() => {
-                                            calendarApi?.next();
-                                            // Actualizar fecha después de navegar
-                                            setTimeout(() => {
-                                                if (calendarApi) {
-                                                    const view = calendarApi.view;
-                                                    setCurrentDateRange({ start: view.activeStart, end: view.activeEnd });
-                                                }
-                                            }, 100);
-                                        }}
-                                        title={__('siguiente') || __('siguiente')}
-                                    >
-                                        <i className="la la-chevron-right"></i>
-                                    </button>
-                                </div>
-                            </div>
+                            <ScheduleNavigation
+                                calendarApi={calendarApi}
+                                range={currentDateRange}
+                                calendarLocale={calendarLocale}
+                                labels={labels}
+                            />
                             <div className="card-body">
                                 {loading && (
                                     <div className="text-center py-3">
@@ -413,13 +265,7 @@ export default function Index({
                                     dayMaxEvents={true}
                                     weekends={true}
                                     locale={calendarLocale}
-                                    buttonText={{
-                                        today: __('hoy'),
-                                        month: __('mes'),
-                                        week: __('semana'),
-                                        day: __('dia'),
-                                        list: __('lista'),
-                                    }}
+                                    buttonText={labels}
                                     select={newEvent}
                                     eventClick={editEvent}
                                     datesSet={handleDatesSet}
