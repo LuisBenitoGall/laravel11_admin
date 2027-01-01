@@ -3,6 +3,7 @@ import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { testGoogleCalendar } from './schedule-google.mjs';
 import { chromium } from '@playwright/test';
 
 // Montar la página real sin arrancar Laravel ni conectarse a Google.
@@ -21,7 +22,9 @@ const bundle = await build({
             };
             import { router } from '@inertiajs/react';
             window.calls = [];
-            window.route = (name, id) => [name, id].filter(Boolean).join('/');
+            window.route = (name, id) => name.startsWith('admin.integrations.google.')
+                ? '/' + name.split('.').join('/')
+                : [name, id].filter(Boolean).join('/');
             router.reload = options => window.calls.push(['reload', options.only]);
             for (const method of ['put', 'post', 'delete']) {
                 router[method] = (url, data, options) => {
@@ -34,7 +37,7 @@ const bundle = await build({
             const root = createRoot(document.getElementById('root'));
             window.renderCalendar = (company, user, ids) => {
                 window.company = { id: company };
-                window.user = { id: user, email: 'calendar@example.test' };
+                window.user = { id: user, email: window.accountEmail || 'calendar@example.test' };
                 const schedules = ids.map(id => ({
                     id, name: 'Agenda ' + id, owner_id: id === 1 ? user : 99,
                     authorizedUsers: [], can: { update: id <= 2, manageAuthorizedUsers: id === 1 }
@@ -112,7 +115,9 @@ try {
     const messages = {};
     for (const locale of ['es', 'en']) {
         const catalog = JSON.parse(readFileSync('lang/' + locale + '.json', 'utf8'));
-        messages[locale] = Object.fromEntries(['mes', 'semana', 'dia', 'lista', 'hoy', 'anterior', 'siguiente']
+        const googleKeys = Object.keys(catalog).filter(key => key.includes('google') || key === 'email_autocompletado_gmail');
+        messages[locale] = Object.fromEntries(['mes', 'semana', 'dia', 'lista', 'hoy', 'anterior', 'siguiente',
+            'email', 'cancelar', ...googleKeys]
             .map(key => [key, catalog[key]]));
     }
     await page.evaluate(messages => { window.messages = messages; }, messages);
@@ -380,8 +385,9 @@ try {
     await controls.last().click();
     await toolbar.getByText('27/10 - 02/11/2031', { exact: true }).waitFor();
     assert.equal(requests.length, beforeEmptyNavigation);
+    await testGoogleCalendar({ page, render, requests, messages });
     assert.deepEqual(errors, []);
-    console.log('OK: roles, selección, intervalo ISO, semana, vaciado, modales, navegación y fechas (es, ca, en)');
+    console.log('OK: roles, selección, intervalo ISO, semana, vaciado, modales, navegación, fechas y Google simulado (es, ca, en)');
 } finally {
     await browser.close();
 }

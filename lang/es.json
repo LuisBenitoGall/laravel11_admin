@@ -1,5 +1,13 @@
 {
     "index_not_implemented": "Este listado todavía no está disponible.",
+    "google_desconectar": "Desconectar de Google",
+    "google_desconectar_confirm": "Se desactivará tu conexión con Google Calendar en esta empresa.",
+    "google_status_error": "No se pudo confirmar la conexión. Cierra y vuelve a abrir esta ventana para comprobarla.",
+    "google_disconnect_error": "No se pudo confirmar la desconexión. Cierra y vuelve a abrir esta ventana para comprobarla.",
+    "google_sync_now": "Sincronizar ahora",
+    "google_last_sync": "Última sincronización",
+    "google_processing": "Procesando",
+    "email_autocompletado_gmail": "Se usa la dirección de Gmail de tu usuario.",
     "google_sync_incomplete": "Sincronización incompleta. Algunos eventos no se han sincronizado. Se conserva la fecha de la última sincronización completa.",
     "acceso_ip": "Acceso por IP",
     "accion": "Acción",
