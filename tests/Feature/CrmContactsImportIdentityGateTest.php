@@ -293,7 +293,7 @@ class CrmContactsImportIdentityGateTest extends TestCase
         \Illuminate\Support\Facades\Log::spy();
         $this->withSession(['locale' => 'en']);
         $this->postImport($this->makeImportXlsx([
-            ['name' => 'Primera', 'user_email' => 'first@example.test'],
+            ['name' => 'Primera', 'user_email' => 'first@example.test', 'company' => 'Rollback CRM', 'user_phone1' => '600112233'],
             ['name' => 'Segunda', 'user_email' => 'second@example.test'],
         ]))->assertRedirect(route('crm-contacts.import'));
 
@@ -306,6 +306,8 @@ class CrmContactsImportIdentityGateTest extends TestCase
         $this->assertSame(__('import_error_fila', [], 'en'), $row['reason']);
         $this->assertStringNotContainsString('synthetic-row-detail', json_encode($result));
         $this->assertDatabaseMissing('users', ['email' => 'first@example.test']);
+        $this->assertDatabaseMissing('crm_accounts', ['name' => 'Rollback CRM']);
+        $this->assertDatabaseMissing('phones', ['e164' => '+34600112233']);
         $this->assertDatabaseHas('users', ['email' => 'second@example.test']);
         \Illuminate\Support\Facades\Log::shouldHaveReceived('error')->once()
             ->with('crm-contacts.import.row', \Mockery::on(fn ($context) =>
@@ -313,5 +315,64 @@ class CrmContactsImportIdentityGateTest extends TestCase
                 && !str_contains(json_encode($context), 'synthetic-row-detail')
                 && !str_contains(json_encode($context), 'first@example.test')
             ));
+    }
+
+    public function test_header_only_and_oversized_sheets_are_rejected_before_writing(): void
+    {
+        $this->postImport($this->makeImportXlsx([]))
+            ->assertSessionHasErrors(['file' => __('import_archivo_vacio')]);
+        $rows = array_fill(0, 1001, ['name' => 'Exceso', 'user_email' => 'limit@example.test']);
+        $this->postImport($this->makeImportXlsx($rows))
+            ->assertSessionHasErrors(['file' => __('import_max_filas')]);
+        $this->assertDatabaseMissing('users', ['email' => 'limit@example.test']);
+    }
+
+    public function test_repeated_user_keeps_original_account_and_updates_only_local_contact(): void
+    {
+        $user = User::factory()->create(['email' => 'shared@example.test']);
+        $foreign = CrmContact::factory()->create(['user_id' => $user->id, 'position' => 'Externo']);
+        $this->postImport($this->makeImportXlsx([
+            ['user_email' => $user->email, 'company' => 'Inicial', 'position' => 'Uno'],
+            ['user_email' => $user->email, 'company' => 'Segunda', 'position' => 'Dos'],
+        ]))->assertSessionHas('import_result.total_processed', 2);
+        $contact = CrmContact::where('company_id', $this->company->id)->where('user_id', $user->id)->sole();
+        $this->assertSame('Dos', $contact->position);
+        $this->assertDatabaseHas('crm_accounts', [
+            'id' => $contact->crm_account_id, 'company_id' => $this->company->id, 'name' => 'Inicial',
+        ]);
+        $this->assertSame('Externo', $foreign->refresh()->position);
+    }
+
+    public function test_import_requires_create_permission_before_writing(): void
+    {
+        $this->actor->removeRole('Super Admin');
+        $this->withSession(['companyModules' => ['crm']]);
+        $this->postImport($this->makeImportXlsx([['user_email' => 'denied@example.test']]))->assertForbidden();
+        $this->assertDatabaseMissing('users', ['email' => 'denied@example.test']);
+    }
+
+    public function test_xls_uses_active_sheet_and_trimmed_headers_in_any_order(): void
+    {
+        $book = new Spreadsheet();
+        $book->getActiveSheet()->fromArray([['name'], ['Ignorar']]);
+        $book->createSheet()->fromArray([
+            [' user_email ', 'position', 'name'],
+            ['sheet@example.test', 'Ventas', 'Hoja'],
+        ]);
+        $book->setActiveSheetIndex(1);
+        $path = tempnam(sys_get_temp_dir(), 'crm_xls_');
+        try {
+            (new \PhpOffice\PhpSpreadsheet\Writer\Xls($book))->save($path);
+            $file = new UploadedFile($path, 'contactos.xls', 'application/vnd.ms-excel', null, true);
+            $this->postImport($file)->assertSessionHas('import_result.total_processed', 1);
+            $user = User::where('email', 'sheet@example.test')->sole();
+            $this->assertSame('Hoja', $user->name);
+            $this->assertDatabaseHas('crm_contacts', [
+                'user_id' => $user->id, 'company_id' => $this->company->id, 'position' => 'Ventas',
+            ]);
+            $this->assertDatabaseMissing('users', ['name' => 'Ignorar']);
+        } finally {
+            unlink($path);
+        }
     }
 }

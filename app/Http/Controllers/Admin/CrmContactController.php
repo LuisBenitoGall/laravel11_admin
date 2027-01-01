@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
 use App\Support\ExceptionContext;
 use Illuminate\Support\Facades\Log;
@@ -19,16 +18,14 @@ use Illuminate\Support\Str;
 use App\Services\CrmContactFilterLegend;
 use App\Services\CrmContactFilters;
 use App\Services\CrmContactQuery;
+use App\Services\CrmContactImporter;
+use App\Services\CrmContactWorkbook;
 use App\Services\CrmContactImportSampleGenerator;
 use App\Support\CompanyContext;
-use App\Support\DataStandards\SlugNormalizer;
-use App\Support\ImportContactRowNormalizer;
 use Inertia\Inertia;
-use PhpOffice\PhpSpreadsheet\IOFactory;
 use Inertia\Response;
 use Carbon\Carbon;
 use File;
-use libphonenumber\PhoneNumberUtil;
 
 //Concerns:
 use App\Concerns\HasContactTypes;
@@ -38,12 +35,9 @@ use App\Concerns\HasSalutation;
 use App\Models\Category;
 use App\Models\Company;
 use App\Models\Country;
-use App\Models\CrmAccount;
 use App\Models\CrmContact;
 use App\Models\CustomerProvider;
 use App\Models\MarketingList;
-use App\Models\Phone;
-use App\Models\User;
 use App\Models\UserColumnPreference;
 
 //Requests:
@@ -344,7 +338,7 @@ class CrmContactController extends Controller{
     /**
      * 6. Importar contactos.
      */
-    public function importStore(Request $request)
+    public function importStore(Request $request, CrmContactImporter $importer)
     {
         $ctx = app(CompanyContext::class);
         $currentCompanyId = (int) $ctx->id();
@@ -363,287 +357,24 @@ class CrmContactController extends Controller{
             'file.max'     => __('import_tamano_maximo'),
         ]);
 
-        $file = $request->file('file');
-        $totalProcessed = 0;
-        $totalFailed = 0;
-        $failedRows = [];
-
         try {
-            $spreadsheet = IOFactory::load($file->getRealPath());
-            $sheet = $spreadsheet->getActiveSheet();
-            $rows = $sheet->toArray();
+            $workbook = CrmContactWorkbook::read($validated['file']);
         } catch (\Throwable $e) {
             Log::error('crm-contacts.import.read', ExceptionContext::from($e));
 
             return redirect()->back()->withErrors(['file' => __('import_error_lectura')]);
         }
 
-        if (count($rows) < 2) {
+        if ($workbook->dataRowCount() === 0) {
             return redirect()->back()->withErrors(['file' => __('import_archivo_vacio')]);
         }
 
-        $headerRow = array_map(function ($c) {
-            return trim(is_string($c) ? $c : '');
-        }, $rows[0]);
-        $dataRows = array_slice($rows, 1);
-        if (count($dataRows) > 1000) {
+        if ($workbook->dataRowCount() > 1000) {
             return redirect()->back()->withErrors(['file' => __('import_max_filas')]);
         }
 
-        $colIndex = array_flip($headerRow);
-        $expectedCols = ['name', 'surname', 'user_email', 'user_nif', 'user_phone1', 'user_phone2', 'position', 'department', 'observations', 'company', 'company_nif', 'company_city', 'company_postal_code', 'company_street', 'company_phone', 'company_email', 'account', 'contact_type', 'contact_subtype'];
-        foreach ($expectedCols as $col) {
-            if (!isset($colIndex[$col])) {
-                $colIndex[$col] = null;
-            }
-        }
+        $result = $importer->import($workbook->records(), $currentCompanyId, Auth::id());
 
-        $userId = Auth::id();
-
-        foreach ($dataRows as $rowIndex => $row) {
-            $excelRowNum = $rowIndex + 2;
-            $assoc = [];
-            foreach ($colIndex as $colName => $idx) {
-                if ($idx === null) {
-                    $assoc[$colName] = '';
-                } else {
-                    $assoc[$colName] = isset($row[$idx]) ? $row[$idx] : '';
-                }
-            }
-            $row = ImportContactRowNormalizer::normalizeRow($assoc);
-
-            $name = $row['name'] ?? '';
-            $email = $row['user_email'] ?? '';
-            $phone1 = (string) ($row['user_phone1'] ?? '');
-            $phone2 = (string) ($row['user_phone2'] ?? '');
-            // Portero de identidad de persona: name OR user_email OR teléfono E.164/ES
-            // (company_* y user_nif solo no abren el portero)
-            $hasPersonIdentity = $name !== ''
-                || $email !== ''
-                || $this->rowHasAtLeastOneValidPhoneNumber($phone1, $phone2);
-            if (! $hasPersonIdentity) {
-                $failedRows[] = ['row' => $excelRowNum, 'reason' => __('import_sin_identidad'), 'data' => $assoc];
-                $totalFailed++;
-                continue;
-            }
-
-            try {
-                DB::beginTransaction();
-
-                $user = null;
-                $nif = $row['user_nif'] ?? '';
-                if ($email !== '') {
-                    $user = User::where('email', $email)->first();
-                }
-                if ($user === null && $nif !== '') {
-                    $user = User::where('nif', $nif)->first();
-                }
-                if ($user === null) {
-                    $user = new User();
-                    // name de fila vacío → literal Anónimo solo en create; no pisar User existente
-                    $user->name = $name !== '' ? $name : 'Anónimo';
-                    $user->surname = $row['surname'] ?? '';
-                    $user->email = $email ?: null;
-                    $user->nif = $nif ?: null;
-                    $user->isAdmin = false;
-                    $user->status = true;
-                    $user->save();
-                }
-
-                $crmAccount = null;
-                $companyName = $row['company'] ?? '';
-                $taxId = $row['company_nif'] ?? '';
-                if ($companyName !== '' || $taxId !== '') {
-                    // 1) Prioridad NIF (tax_id) dentro de la empresa de sesión
-                    if ($taxId !== '') {
-                        $crmAccount = CrmAccount::where('company_id', $currentCompanyId)->where('tax_id', $taxId)->first();
-                    }
-                    // 2) Si no hay match por NIF, reutilizar por normalized_name (SlugNormalizer)
-                    if ($crmAccount === null && $companyName !== '') {
-                        $normalizedName = SlugNormalizer::normalize($companyName);
-                        if ($normalizedName !== '') {
-                            $crmAccount = CrmAccount::where('company_id', $currentCompanyId)
-                                ->where('normalized_name', $normalizedName)
-                                ->first();
-                        }
-                    }
-                    // 3) Solo crear si no hubo match por NIF ni por nombre (sin mutar cuentas reutilizadas)
-                    if ($crmAccount === null && $companyName !== '') {
-                        $crmAccount = new CrmAccount();
-                        $crmAccount->company_id = $currentCompanyId;
-                        $crmAccount->name = $companyName;
-                        if (($crmAccount->normalized_name ?? '') === '') {
-                            $crmAccount->normalized_name = 'cuenta-'.$user->id;
-                        }
-                        $crmAccount->tax_id = $taxId ?: null;
-                        $crmAccount->billing_city = $row['company_city'] ?? null;
-                        $crmAccount->billing_postal_code = $row['company_postal_code'] ?? null;
-                        $crmAccount->billing_street = $row['company_street'] ?? null;
-                        $crmAccount->main_phone = (($row['company_phone'] ?? '') !== '') ? $row['company_phone'] : null;
-                        $crmAccount->main_email = (($row['company_email'] ?? '') !== '') ? $row['company_email'] : null;
-                        $crmAccount->owner_id = $userId;
-                        $crmAccount->created_by = $userId;
-                        $crmAccount->updated_by = $userId;
-                        $crmAccount->status = 1;
-                        $crmAccount->save();
-                    }
-                }
-
-                // Columna Q (account): DESACTIVADO — 2026-06-11
-                // $accountFromQ = null;
-                // $accountLabel = trim((string) ($row['account'] ?? ''));
-                // if ($accountLabel !== '') {
-                //     $accountMatches = CrmAccount::where('company_id', $currentCompanyId)
-                //         ->whereRaw('LOWER(name) = ?', [mb_strtolower($accountLabel, 'UTF-8')])
-                //         ->get();
-                //     if ($accountMatches->count() === 1) {
-                //         $accountFromQ = $accountMatches->first();
-                //         $crmAccount   = $accountFromQ;
-                //     }
-                // }
-
-                $contact = CrmContact::where('company_id', $currentCompanyId)->where('user_id', $user->id)->first();
-                if ($contact === null) {
-                    $contact = new CrmContact();
-                    $contact->company_id = $currentCompanyId;
-                    $contact->user_id = $user->id;
-                    $contact->crm_account_id = $crmAccount?->id;
-                }
-                // elseif ($accountFromQ !== null) {
-                //     // Contacto existente: actualizar crm_account_id solo si la columna Q produjo coincidencia
-                //     $contact->crm_account_id = $accountFromQ->id;
-                // }
-
-                // Siempre actualizar desde la fila importada (incluye reimportaciones)
-                $contact->position = (($row['position'] ?? '') !== '') ? $row['position'] : null;
-                $contact->department = (($row['department'] ?? '') !== '') ? $row['department'] : null;
-                $contact->observations = (($row['observations'] ?? '') !== '') ? $row['observations'] : null;
-
-                // Teléfonos del usuario (polimórfico phones → User)
-                $phone1 = (string) ($row['user_phone1'] ?? '');
-                $phone2 = (string) ($row['user_phone2'] ?? '');
-                $this->syncImportPhonesForUser($user, $phone1, $phone2);
-
-                // contact_type: valor en Excel es la etiqueta (ej. "clientes", "cliente potencial"); cotejar con el valor de typesMap y guardar el índice (slug)
-                $contactTypeLabel = trim((string) ($row['contact_type'] ?? ''));
-                if ($contactTypeLabel !== '') {
-                    $typesMap = HasContactTypes::typesMap();
-                    $labelNormalized = mb_strtolower($contactTypeLabel, 'UTF-8');
-                    foreach ($typesMap as $slug => $label) {
-                        if (mb_strtolower(trim((string) $label), 'UTF-8') === $labelNormalized) {
-                            $contact->contact_type = $slug;
-                            break;
-                        }
-                    }
-                }
-
-                // contact_subtype: valor en Excel es slug; resolver contra categories (module=users) y asociar al User
-                $contactSubtypeSlug = trim((string) ($row['contact_subtype'] ?? ''));
-                if ($contactSubtypeSlug !== '') {
-                    $subtypeCategory = Category::where('company_id', $currentCompanyId)
-                        ->where('module', 'users')
-                        ->where('status', 1)
-                        ->where('depth', '0')
-                        ->where('slug', $contactSubtypeSlug)
-                        ->first();
-                    if ($subtypeCategory !== null) {
-                        $user->categories()->syncWithoutDetaching([
-                            $subtypeCategory->id => ['company_id' => $currentCompanyId],
-                        ]);
-                    }
-                }
-
-                $contact->save();
-
-                DB::commit();
-                $totalProcessed++;
-            } catch (\Throwable $e) {
-                DB::rollBack();
-                Log::error('crm-contacts.import.row', ['row' => $excelRowNum] + ExceptionContext::from($e));
-                $failedRows[] = ['row' => $excelRowNum, 'reason' => __('import_error_fila'), 'data' => $assoc];
-                $totalFailed++;
-            }
-        }
-
-        return redirect()->route('crm-contacts.import')->with([
-            'import_result' => [
-                'success'         => $totalFailed === 0,
-                'total_processed' => $totalProcessed,
-                'total_failed'    => $totalFailed,
-                'failed_rows'     => $failedRows,
-            ],
-        ]);
-    }
-
-    /**
-     * Sincroniza user_phone1 / user_phone2 con phones (morph User). Si ambas columnas
-     * vienen vacías no se tocan los teléfonos existentes. Si hay texto pero ningún
-     * número es válido para E.164, tampoco se llama a sync (evita borrar todo al fallar el parseo).
-     */
-    private function syncImportPhonesForUser(User $user, string $p1, string $p2): void
-    {
-        $p1 = $this->normalizeImportPhoneString($p1);
-        $p2 = $this->normalizeImportPhoneString($p2);
-
-        if ($p1 === '' && $p2 === '') {
-            return;
-        }
-
-        if (! $this->rowHasAtLeastOneValidPhoneNumber($p1, $p2)) {
-            return;
-        }
-
-        $items = [];
-        if ($p1 !== '') {
-            $items[] = [
-                'number'     => $p1,
-                'type'       => 'mobile',
-                'is_primary' => true,
-            ];
-        }
-        if ($p2 !== '') {
-            $items[] = [
-                'number'     => $p2,
-                'type'       => 'mobile',
-                'is_primary' => $p1 === '',
-            ];
-        }
-
-        if ($items === []) {
-            return;
-        }
-
-        Phone::syncFor($user, $items, ['default_region' => 'ES']);
-    }
-
-    /** Misma lógica de espacios que Phone::trimAllWhitespace para coherencia con normalizeItems. */
-    private function normalizeImportPhoneString(string $raw): string
-    {
-        $value = preg_replace('/\s+/u', '', $raw);
-
-        return trim($value);
-    }
-
-    private function rowHasAtLeastOneValidPhoneNumber(string $p1, string $p2): bool
-    {
-        $util = PhoneNumberUtil::getInstance();
-        $region = 'ES';
-
-        foreach ([$p1, $p2] as $raw) {
-            $raw = $this->normalizeImportPhoneString($raw);
-            if ($raw === '') {
-                continue;
-            }
-            try {
-                $parsed = $util->parse($raw, $region);
-                if ($util->isValidNumber($parsed)) {
-                    return true;
-                }
-            } catch (\Throwable $e) {
-                continue;
-            }
-        }
-
-        return false;
+        return redirect()->route('crm-contacts.import')->with('import_result', $result);
     }
 }
