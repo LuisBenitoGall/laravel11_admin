@@ -4,7 +4,7 @@ import TextInput from '@/Components/TextInput';
 import Textarea from '@/Components/Textarea';
 import { useTranslation } from '@/Hooks/useTranslation';
 
-export default function UserNoteCard({ note, actions }) {
+export default function NoteCard({ note, actions, config }) {
     const __ = useTranslation();
     const {
         editingReminderId, setEditingReminderId, savingReminderId, handleReminderChange,
@@ -144,8 +144,8 @@ export default function UserNoteCard({ note, actions }) {
 
                 <div className="small text-muted">
                     <span>
-                        {__('autor') || 'autor'}:{' '}
-                        <strong>{note.owner?.name}</strong>
+                        {__('autor') || config.authorLabel}:{' '}
+                        <strong>{config.author(note, __)}</strong>
                     </span>
 
                     {note.remind_at_formatted && (

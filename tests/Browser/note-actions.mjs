@@ -17,7 +17,10 @@ export async function testNoteActions(model) {
                     return '/' + name + '/' + id;
                 };
                 window.renderNotes = (company, subject, user, refreshKey) => {
-                    window.props = { translations: {}, auth: { user: { id: user } }, sessionData: { currentCompany: company } };
+                    window.props = { translations: {
+                        error_eliminando_nota_empresa: 'Error de empresa',
+                        error_eliminando_nota: 'Error de usuario',
+                    }, auth: { user: { id: user } }, sessionData: { currentCompany: company } };
                     root.render(<${model}Notes ${entity}Id={subject} refreshKey={refreshKey} />);
                 };
             `,
@@ -51,7 +54,7 @@ export async function testNoteActions(model) {
 
     const note = (id, day) => ({
         id, title: 'Nota ' + id, created_at: '2026-03-' + String(day).padStart(2, '0') + ' 10:00:00',
-        is_pinned: false, relevance: 2, tags: [], owner: { name: 'Prueba' },
+        is_pinned: false, relevance: 2, tags: [], user: { name: 'Autor' }, owner: { name: 'Propietario' },
     });
     const result = data => ({ data, meta: { current_page: 1, last_page: 1 } });
     const browser = await chromium.launch({ channel: process.env.CRM_BROWSER || undefined });
@@ -82,6 +85,8 @@ export async function testNoteActions(model) {
         await page.evaluate(() => window.renderNotes(1, 10, 7, 0));
         const cards = page.locator('.card');
         const card = cards.last();
+        const author = card.locator('.card-body .small strong').first();
+        assert.equal(await author.textContent(), model === 'Company' ? 'Autor' : 'Propietario');
         const click = icon => card.locator('button:has(.la-' + icon + ')').click();
         const confirm = () => page.evaluate(() => window.confirmAction());
         await click('edit');
@@ -91,7 +96,8 @@ export async function testNoteActions(model) {
         await click('trash');
         assert.equal(writes.length, 0);
         await confirm();
-        await page.locator('.alert-danger').waitFor();
+        assert.equal(await page.locator('.alert-danger').innerText(),
+            model === 'Company' ? 'Error de empresa' : 'Error de usuario');
         assert.equal(await cards.count(), 2);
         assert.ok(!(await page.locator('body').innerText()).includes('synthetic-detail'));
         deny = false;

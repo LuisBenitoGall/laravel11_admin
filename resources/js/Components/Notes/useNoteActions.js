@@ -3,9 +3,9 @@ import axios from 'axios';
 import { useSweetAlert } from '@/Hooks/useSweetAlert';
 import { useTranslation } from '@/Hooks/useTranslation';
 import { toLocalYmd } from '@/Utils/dateHelpers';
-import { sortNotes } from './useCompanyNotes';
+import { sortNotes } from './useNotes';
 
-export function useCompanyNoteActions(setNotes, setError) {
+export function useNoteActions({ routes, errors, deleteFallback, reminderFallback }, setNotes, setError) {
     const __ = useTranslation();
     const { showConfirm } = useSweetAlert();
     const [editingReminderId, setEditingReminderId] = useState(null);
@@ -32,7 +32,7 @@ export function useCompanyNoteActions(setNotes, setError) {
                 setError(null);
 
                 try {
-                    await axios.delete(route('company-notes.destroy', note.id));
+                    await axios.delete(route(routes.destroy, note.id));
 
                     setNotes((prev) => prev.filter((n) => n.id !== note.id));
 
@@ -43,10 +43,10 @@ export function useCompanyNoteActions(setNotes, setError) {
                         setEditingReminderId(null);
                     }
                 } catch (e) {
-                    console.error('Error eliminando nota de empresa');
+                    console.error(routes.destroy);
                     setError(
-                        __('error_eliminando_nota_empresa') ||
-                        'Error eliminando la nota de la empresa.'
+                        __(errors.destroy) ||
+                        deleteFallback
                     );
                 } finally {
                     setDeletingId(null);
@@ -64,7 +64,7 @@ export function useCompanyNoteActions(setNotes, setError) {
 
         try {
             const response = await axios.put(
-                route('company-notes.update-reminder', note.id),
+                route(routes.reminder, note.id),
                 {
                     remind_at: newDate,
                 }
@@ -88,8 +88,8 @@ export function useCompanyNoteActions(setNotes, setError) {
 
             setEditingReminderId(null);
         } catch (e) {
-            console.error('Error actualizando recordatorio de empresa');
-            setError(__('error_actualizando_recordatorio_empresa') || 'Error actualizando recordatorio.');
+            console.error(routes.reminder);
+            setError(__(errors.reminder) || reminderFallback);
         } finally {
             setSavingReminderId(null);
         }
@@ -102,7 +102,7 @@ export function useCompanyNoteActions(setNotes, setError) {
 
         try {
             const response = await axios.put(
-                route('company-notes.update-relevance', note.id),
+                route(routes.relevance, note.id),
                 {
                     relevance: value,
                 }
@@ -124,9 +124,9 @@ export function useCompanyNoteActions(setNotes, setError) {
             }
             setEditingRelevanceId(null);
         } catch (e) {
-            console.error('Error actualizando relevancia nota empresa');
+            console.error(routes.relevance);
             setError(
-                __('error_actualizando_relevancia_empresa') ||
+                __(errors.relevance) ||
                 'Error actualizando la relevancia.'
             );
         } finally {
@@ -141,7 +141,7 @@ export function useCompanyNoteActions(setNotes, setError) {
 
         try {
             const response = await axios.put(
-                route('company-notes.toggle-pin', note.id)
+                route(routes.pin, note.id)
             );
 
             const updated = response.data?.data || null;
@@ -158,9 +158,9 @@ export function useCompanyNoteActions(setNotes, setError) {
                 );
             }
         } catch (e) {
-            console.error('Error fijando/desfijando nota empresa');
+            console.error(routes.pin);
             setError(
-                __('error_pin_nota_empresa') ||
+                __(errors.pin) ||
                 'Error al fijar o desfijar la nota.'
             );
         } finally {
@@ -197,7 +197,7 @@ export function useCompanyNoteActions(setNotes, setError) {
 
         try {
             const response = await axios.put(
-                route('company-notes.update', note.id),
+                route(routes.update, note.id),
                 {
                     title: editForm.title,
                     body: editForm.body,
@@ -224,9 +224,9 @@ export function useCompanyNoteActions(setNotes, setError) {
 
             cancelEditing();
         } catch (e) {
-            console.error('Error actualizando nota empresa');
+            console.error(routes.update);
             setError(
-                __('error_actualizando_nota_empresa') ||
+                __(errors.update) ||
                 'Error actualizando la nota.'
             );
         } finally {
@@ -248,7 +248,7 @@ export function useCompanyNoteActions(setNotes, setError) {
 
                 try {
                     await axios.put(
-                        route('company-notes.toggle-archive', note.id),
+                        route(routes.archive, note.id),
                         { archive: true }
                     );
 
@@ -265,9 +265,9 @@ export function useCompanyNoteActions(setNotes, setError) {
                         setEditingRelevanceId(null);
                     }
                 } catch (e) {
-                    console.error('Error archivando nota empresa');
+                    console.error(routes.archive);
                     setError(
-                        __('error_archivando_nota_empresa') ||
+                        __(errors.archive) ||
                             'Error archivando la nota.'
                     );
                 } finally {

@@ -22,10 +22,10 @@ function mergePage(previous, incoming) {
     return sortNotes(byId.values());
 }
 
-export function useCompanyNotes(companyId, refreshKey) {
+export function useNotes({ routes, errors }, subjectId, refreshKey) {
     const __ = useTranslation();
-    const message = __('error_cargando_notas_empresa');
-    const loadError = message === 'error_cargando_notas_empresa' ? __('data_error') : message;
+    const message = __(errors.load);
+    const loadError = message === errors.load ? __('data_error') : message;
     const [notes, setNotes] = useState([]);
     const [page, setPage] = useState(0);
     const [lastPage, setLastPage] = useState(0);
@@ -44,13 +44,13 @@ export function useCompanyNotes(companyId, refreshKey) {
     }, [search]);
 
     const load = useCallback(async number => {
-        if (!companyId || pending.current) return;
+        if (!subjectId || pending.current) return;
         const controller = new AbortController();
         pending.current = controller;
         setLoading(true);
         setError(null);
         try {
-            const { data } = await axios.get(route('company-notes.show', companyId), {
+            const { data } = await axios.get(route(routes.show, subjectId), {
                 params: { page: number, q: term || null },
                 signal: controller.signal,
             });
@@ -67,7 +67,7 @@ export function useCompanyNotes(companyId, refreshKey) {
                 setLoading(false);
             }
         }
-    }, [companyId, term, loadError]);
+    }, [routes.show, subjectId, term, loadError]);
 
     useEffect(() => {
         setNotes([]);
