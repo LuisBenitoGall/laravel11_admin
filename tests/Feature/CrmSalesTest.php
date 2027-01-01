@@ -226,7 +226,10 @@ class CrmSalesTest extends TestCase
     public function test_advanced_filters_in_builder_and_export_use_the_active_company(): void
     {
         $this->grant('leads', 'crm-contacts.index');
-        $list = MarketingList::factory()->create(['company_id' => $this->company->id, 'owner_id' => $this->actor->id]);
+        $list = MarketingList::factory()->create([
+            'company_id' => $this->company->id, 'owner_id' => $this->actor->id,
+            'created_by' => $this->actor->id, 'updated_by' => $this->actor->id,
+        ]);
         foreach ([$this->person, $this->actor] as $user) {
             foreach ([$this->company, $this->other] as $company) {
                 $matches = $company->is($this->company) === $user->is($this->person);
@@ -272,6 +275,43 @@ class CrmSalesTest extends TestCase
             }
             $this->getJson(route($slug.'.filtered-data', $params))->assertOk()
                 ->assertJsonCount(1, 'rows')->assertJsonPath('rows.0.id', $this->person->id);
+        }
+    }
+
+    public function test_all_pages_match_export_and_choose_the_main_local_relationship_per_scope(): void
+    {
+        $this->grant('leads', 'crm-contacts.index');
+        $local = ['company_id' => $this->company->id, 'contact_type' => 'clp'];
+        $ana = ['user_id' => $this->person->id, 'is_main' => 1] + $local;
+        $lead = CrmContact::factory()->create(['position' => 'Ventas', 'department' => 'A'] + $ana);
+        CrmContact::factory()->create(['contact_type' => 'otrc', 'position' => 'Anterior'] + $ana);
+        CrmContact::factory()->create(['contact_type' => 'otrc', 'position' => 'Compras', 'department' => 'B'] + $ana);
+        CrmContact::factory()->create(['contact_type' => 'otrc', 'is_main' => 0, 'position' => 'Otro'] + $ana);
+        CrmContact::factory()->create(['position' => 'Baja'] + $ana)->delete();
+        CrmContact::factory()->create(['company_id' => $this->other->id, 'position' => 'Externo'] + $ana);
+        CrmContact::factory()->create(['company_id' => $this->other->id] + $local);
+        $bea = User::factory()->create(['name' => 'Bea']);
+        $carla = User::factory()->create(['name' => 'Carla']);
+        CrmContact::factory()->create(['user_id' => $bea->id] + $local);
+        CrmContact::factory()->create(['user_id' => $carla->id, 'contact_type' => 'otrc'] + $local);
+
+        foreach (['crm-contacts' => false, 'crm-leads' => true] as $slug => $leads) {
+            $params = ['per_page' => 1, 'sort_field' => 'name', 'sort_direction' => 'desc',
+                'company_id' => $this->other->id, 'leads' => (int) !$leads];
+            $ids = $leads ? [$bea->id, $this->person->id] : [$carla->id, $bea->id, $this->person->id];
+            $rows = $this->getJson(route("$slug.filtered-data", $params))->assertOk()->json('rows');
+            $this->assertSame($ids, array_column($rows, 'id'));
+            $row = end($rows);
+            $this->assertSame($leads ? $lead->id : null, $row['crm_contact_id']);
+            $this->assertSame($leads ? 'Ventas' : 'Compras', $row['position']);
+            $this->assertSame($leads ? 'A' : 'B', $row['department']);
+            foreach ($ids as $i => $id) {
+                $this->get(route("$slug.index", ['page' => $i + 1] + $params))->assertOk()
+                    ->assertInertia(fn ($view) => $view->has('table.rows.data', 1)
+                        ->where('table.rows.data.0.id', $id)
+                        ->where('table.rows.data.0.position', $rows[$i]['position'])
+                        ->where('table.rows.data.0.department', $rows[$i]['department']));
+            }
         }
     }
 }
