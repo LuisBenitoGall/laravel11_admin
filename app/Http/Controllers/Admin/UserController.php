@@ -41,6 +41,7 @@ use App\Models\Phone;
 use App\Models\Province;
 use App\Models\Town;
 use App\Models\User;
+use App\Services\UserEditAccount;
 use App\Models\UserAddress;
 use App\Models\UserColumnPreference;
 use App\Models\UserCompany;
@@ -1043,7 +1044,7 @@ class UserController extends Controller{
         ]);    
     }
 
-    public function edit(Request $request, User $user, $profile = false)
+    public function edit(Request $request, User $user, UserEditAccount $accounts, $profile = false)
     {
         $ctx = app(CompanyContext::class);
         $currentCompanyId = (int) $ctx->id();
@@ -1073,31 +1074,7 @@ class UserController extends Controller{
             ->where('company_id', $currentCompanyId)
             ->first(['id', 'company_id', 'position', 'department']);
 
-        // Contacto CRM del usuario respecto a la empresa en sesión
-        $crm_contact = CrmContact::where('company_id', $currentCompanyId)
-            ->where('user_id', $user->id)
-            ->first();
-
-        // Cuenta CRM para "Volver a la cuenta": priorizar from_account (cuenta desde la que se navegó)
-        $crm_account = null;
-        $fromAccountId = $request->query('from_account');
-        if ($fromAccountId && is_numeric($fromAccountId)) {
-            $account = CrmAccount::select('id', 'name', 'company_id')
-                ->where('company_id', $currentCompanyId)
-                ->find((int) $fromAccountId);
-            if ($account) {
-                $hasContact = CrmContact::where('crm_account_id', $account->id)
-                    ->where('user_id', $user->id)
-                    ->exists();
-                if ($hasContact) {
-                    $crm_account = $account;
-                }
-            }
-        }
-        if ($crm_account === null && $crm_contact?->crm_account_id) {
-            $crm_account = CrmAccount::select('id', 'name')
-                ->find($crm_contact->crm_account_id);
-        }
+        [$crm_contact, $crm_account] = $accounts->resolve($user, $currentCompanyId, $request->query('from_account'));
 
         // slug: si existe contacto CRM, estamos en contexto "contacts"
         $slug = $crm_contact ? 'crm-contacts' : 'users';

@@ -303,4 +303,42 @@ class UserOperationsTest extends TestCase
         $this->deleteJson(route('user-images.delete', $second['id']))->assertNotFound();
         $this->assertDatabaseCount('user_images', 1);
     }
+
+    private function editAccount(Company $company, string $name): \App\Models\CrmAccount
+    {
+        return \App\Models\CrmAccount::forceCreate([
+            'created_by' => $this->actor->id, 'updated_by' => $this->actor->id,
+            'company_id' => $company->id, 'name' => $name, 'status' => 1,
+        ]);
+    }
+
+    public function test_edit_hides_foreign_default_account_even_for_super_admin_without_repairing_data(): void
+    {
+        $this->actor->assignRole('Super Admin');
+        $user = $this->member($this->active);
+        $foreign = $this->editAccount($this->other, 'Externa');
+        $contact = $this->contact($user, $this->active);
+        $contact->update(['crm_account_id' => $foreign->id]);
+
+        $this->get(route('users.edit', $user))->assertOk()->assertInertia(fn ($page) => $page
+            ->where('crm_contact.id', $contact->id)->where('crm_account', null)
+            ->where('crm_contact.crm_account_id', null));
+        $this->assertSame($foreign->id, $contact->refresh()->crm_account_id);
+    }
+
+    public function test_edit_requested_account_needs_a_local_link_to_this_user(): void
+    {
+        $this->grant('users.edit');
+        $user = $this->member($this->active);
+        $default = $this->editAccount($this->active, 'Base');
+        $requested = $this->editAccount($this->active, 'Solicitud');
+        $this->contact($user, $this->active)->update(['crm_account_id' => $default->id]);
+        $this->contact($user, $this->other)->update(['crm_account_id' => $requested->id]);
+        $url = route('users.edit', [$user, 'from_account' => $requested->id]);
+        $this->get($url)->assertOk()->assertInertia(fn ($page) => $page->where('crm_account.id', $default->id));
+
+        $this->contact($user, $this->active)->update(['crm_account_id' => $requested->id]);
+        $this->get($url)->assertOk()->assertInertia(fn ($page) => $page
+            ->where('crm_account.id', $requested->id)->where('crm_account.company_id', $this->active->id));
+    }
 }
