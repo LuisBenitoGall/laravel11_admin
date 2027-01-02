@@ -1,0 +1,75 @@
+ruta	indicador	archivo	metodo
+accounting-account-types.destroy	sin declaración directa	app/Http/Controllers/Admin/AccountingAccountTypeController.php	destroy
+accounting-accounts-usages.destroy	sin declaración directa	app/Http/Controllers/Admin/AccountingAccountUsageController.php	unlinkUsage
+user-companies.signature.delete	sin declaración directa	app/Http/Controllers/Admin/UserCompanyController.php	deleteSignature
+accounting-concepts.index	sin declaración directa	app/Http/Controllers/Admin/AccountingConceptController.php	index
+accounting-options.index	sin declaración directa	app/Http/Controllers/Admin/AccountingOptionController.php	index
+agencies.index	sin declaración directa	app/Http/Controllers/Admin/AgencyController.php	index
+amortizations.index	sin declaración directa	app/Http/Controllers/Admin/AmortizationController.php	index
+attributes.index	sin declaración directa	app/Http/Controllers/Admin/AttributeController.php	index
+batch-patterns.index	sin declaración directa	app/Http/Controllers/Admin/BatchPatternController.php	index
+briefing-items.index	sin declaración directa	app/Http/Controllers/Admin/BriefingItemController.php	index
+briefing-templates.index	sin declaración directa	app/Http/Controllers/Admin/BriefingTemplateController.php	index
+briefing-templates-items.index	sin declaración directa	app/Http/Controllers/Admin/BriefingTemplateItemController.php	index
+briefings.index	sin declaración directa	app/Http/Controllers/Admin/BriefingController.php	index
+budget-forms.index	sin declaración directa	app/Http/Controllers/Admin/BudgetFormController.php	index
+budget-patterns.index	501	app/Http/Controllers/Admin/BudgetPatternController.php	index
+budget-settings.index	sin declaración directa	app/Http/Controllers/Admin/BudgetSettingController.php	index
+budgets.index	501	app/Http/Controllers/Admin/BudgetController.php	index
+budgets-from-providers.index	501	app/Http/Controllers/Admin/BudgetController.php	index
+companies.select-form	sin declaración directa	app/Http/Controllers/Admin/CompanyController.php	select
+concourse-patterns.index	sin declaración directa	app/Http/Controllers/Admin/ConcoursePatternController.php	index
+contracts.index	sin declaración directa	app/Http/Controllers/Admin/ContractController.php	index
+search	sin declaración directa	app/Http/Controllers/Admin/CrmAccountController.php	search
+customers.import	sin declaración directa	app/Http/Controllers/Admin/CustomerProviderController.php	import
+customers.show	sin declaración directa	app/Http/Controllers/Admin/CustomerProviderController.php	showCustomer
+deliveries.index	501	app/Http/Controllers/Admin/DeliveryController.php	index
+delivery-patterns.index	sin declaración directa	app/Http/Controllers/Admin/DeliveryPatternController.php	index
+effects.index	501	app/Http/Controllers/Admin/EffectController.php	index
+employees.index	sin declaración directa	app/Http/Controllers/Admin/EmployeeController.php	index
+expenses.index	sin declaración directa	app/Http/Controllers/Admin/ExpenseController.php	index
+groups.index	sin declaración directa	app/Http/Controllers/Admin/GroupController.php	index
+incidence-patterns.index	sin declaración directa	app/Http/Controllers/Admin/IncidencePatternController.php	index
+incidences.index	sin declaración directa	app/Http/Controllers/Admin/IncidenceController.php	index
+inventory.index	sin declaración directa	app/Http/Controllers/Admin/InventoryController.php	index
+invoice-patterns.index	sin declaración directa	app/Http/Controllers/Admin/InvoicePatternController.php	index
+invoice-queries.index	sin declaración directa	app/Http/Controllers/Admin/InvoiceQueryController.php	index
+invoice-settings.index	sin declaración directa	app/Http/Controllers/Admin/InvoiceSettingController.php	index
+invoices.index	501	app/Http/Controllers/Admin/InvoiceController.php	index
+marketing.index	sin declaración directa	app/Http/Controllers/Admin/MarketingController.php	index
+order-patterns.index	sin declaración directa	app/Http/Controllers/Admin/OrderPatternController.php	index
+order-settings.index	sin declaración directa	app/Http/Controllers/Admin/OrderSettingController.php	index
+orders.index	501	app/Http/Controllers/Admin/OrderController.php	index
+payment-methods.index	sin declaración directa	app/Http/Controllers/Admin/PaymentMethodController.php	index
+permissions.edit	sin declaración directa	app/Http/Controllers/Admin/PermissionController.php	edit
+phones.edit	sin declaración directa	app/Http/Controllers/Admin/PhoneController.php	edit
+planning.index	sin declaración directa	app/Http/Controllers/Admin/PlanningController.php	index
+procedure-patterns.index	sin declaración directa	app/Http/Controllers/Admin/ProcedurePatternController.php	index
+procedures.index	sin declaración directa	app/Http/Controllers/Admin/ProcedureController.php	index
+product-docs.index	sin declaración directa	app/Http/Controllers/Admin/ProductDocController.php	index
+project-patterns.index	sin declaración directa	app/Http/Controllers/Admin/ProjectPatternController.php	index
+projects.index	sin declaración directa	app/Http/Controllers/Admin/ProjectController.php	index
+protocols.index	sin declaración directa	app/Http/Controllers/Admin/ProtocolController.php	index
+providers.import	sin declaración directa	app/Http/Controllers/Admin/CustomerProviderController.php	import
+providers.showProvider	sin declaración directa	app/Http/Controllers/Admin/CustomerProviderController.php	show
+purchase-patterns.index	sin declaración directa	app/Http/Controllers/Admin/PurchasePatternController.php	index
+purchase-products.index	sin declaración directa	app/Http/Controllers/Admin/PurchaseProductController.php	index
+receiving.index	sin declaración directa	app/Http/Controllers/Admin/ReceivingController.php	index
+remittance-patterns.index	sin declaración directa	app/Http/Controllers/Admin/RemittancePatternController.php	index
+remittances.index	sin declaración directa	app/Http/Controllers/Admin/RemittanceController.php	index
+sat.index	sin declaración directa	app/Http/Controllers/Admin/SatController.php	index
+sat-patterns.index	sin declaración directa	app/Http/Controllers/Admin/SatPatternController.php	index
+schedule-event-types.index	sin declaración directa	app/Http/Controllers/Admin/ScheduleEventTypeController.php	index
+seats.index	sin declaración directa	app/Http/Controllers/Admin/SeatController.php	index
+shipment-patterns.index	sin declaración directa	app/Http/Controllers/Admin/ShipmentPatternController.php	index
+shipments.index	sin declaración directa	app/Http/Controllers/Admin/ShipmentController.php	index
+staff-pick.index	sin declaración directa	app/Http/Controllers/Admin/StaffPickController.php	index
+stocks.index	sin declaración directa	app/Http/Controllers/Admin/StockController.php	index
+stores.index	sin declaración directa	app/Http/Controllers/Admin/StoreController.php	index
+teams.index	sin declaración directa	app/Http/Controllers/Admin/TeamController.php	index
+test1.index	sin declaración directa	app/Http/Controllers/Admin/WorkplaceController.php	test
+vehicles.index	501	app/Http/Controllers/Admin/VehicleController.php	index
+work-order-patterns.index	sin declaración directa	app/Http/Controllers/Admin/WorkOrderPatternController.php	index
+work-orders.index	501	app/Http/Controllers/Admin/WorkOrderController.php	index
+customers.update	sin declaración directa	app/Http/Controllers/Admin/CustomerProviderController.php	update
+providers.update	sin declaración directa	app/Http/Controllers/Admin/CustomerProviderController.php	update

@@ -1,0 +1,25 @@
+diff --git a/walk164.cjs b/walk164.cjs
+index 6117a448..09651ec8 100644
+--- a/walk164.cjs
++++ b/walk164.cjs
+@@ -75,0 +76 @@ return r.continue()});
++ let downloaded=0;page.on('download',()=>downloaded++);
+@@ -77 +78 @@ return r.continue()});
+- let calls=[],alerts=0;
++ let calls=[],alerts=0,notify,notice;
+@@ -79 +80 @@ return r.continue()});
+- page.on('dialog',async d=>{alerts++;await d.dismiss()});
++ page.on('dialog',async d=>{alerts++;notice=d.message();await d.dismiss();notify?.(null)});
+@@ -92 +93 @@ return r.continue()});
+-            const download=page.waitForEvent('download',{timeout:4500}).catch(()=>null);
++            notice='';const dialog=new Promise(resolve=>{notify=resolve});const download=page.waitForEvent('download',{timeout:12000}).catch(()=>null);
+@@ -94,2 +95,2 @@ return r.continue()});
+-            const file=await download;
+-            let info='sin-fichero';
++            const file=await Promise.race([download,dialog]);notify=null;if(!file&&notice==='Sin resultados')await page.waitForTimeout(300);
++            let info=notice==='Sin resultados'?'vacio':'sin-fichero';
+@@ -114 +115 @@ return r.continue()});
+- console.log('DONE',Object.keys(pages).length,errors);
++ console.log('DONE',Object.keys(pages).length,errors,downloaded);
+@@ -116 +116,0 @@ return r.continue()});
+-

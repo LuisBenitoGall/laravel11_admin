@@ -1,0 +1,10 @@
+formulario	ensayo	HTTP	antes	después	errores
+products	invalid	302	0	0	1
+products	valid	302	0	1	0
+products	repeat	302	1	2	0
+marketing-lists	invalid	302	0	0	1
+marketing-lists	valid	302	0	1	0
+marketing-lists	repeat	302	1	1	1
+units	invalid	302	0	0	1
+units	valid	302	0	1	0
+units	repeat	302	1	2	0

@@ -1,0 +1,67 @@
+indicador	archivo	linea	nombre
+privado	app/Http/Controllers/Admin/UserController.php	1403	contactsDataQuery_DEPRECATED
+sin import local	resources/js/Components/DatePicker.jsx	1	-
+sin import local	resources/js/Components/constants/layout.ts	1	-
+sin acción directa	app/Http/Controllers/Admin/BudgetFormItemController.php	1	-
+sin acción directa	app/Http/Controllers/Controller.php	1	-
+sin acción directa	app/Http/Controllers/CrmContactMessageController.php	1	-
+sin acción directa	app/Http/Controllers/ProfileController.php	1	-
+sin acción directa	app/Http/Controllers/UserErrorController.php	1	-
+cliente	resources/js/Components/CompanyFormEdit.jsx	89	console.error
+cliente	resources/js/Components/CompanyNotesRemindersWidget.jsx	45	console.error
+cliente	resources/js/Components/Copyable.jsx	20	console.error
+cliente	resources/js/Components/DropzoneGallery.jsx	178	console.error
+cliente	resources/js/Components/DropzoneGallery.jsx	222	console.error
+cliente	resources/js/Components/DropzoneGallery.jsx	254	console.error
+cliente	resources/js/Components/DropzoneGallery.jsx	272	console.error
+cliente	resources/js/Components/DropzoneGallery.jsx	294	console.error
+cliente	resources/js/Components/DropzoneGallery.jsx	312	console.error
+cliente	resources/js/Components/DropzoneGallery.jsx	346	console.error
+cliente	resources/js/Components/LocationSelects.jsx	50	console.error
+cliente	resources/js/Components/LocationSelects.jsx	83	console.error
+cliente	resources/js/Components/LocationSelects.jsx	93	console.error
+cliente	resources/js/Components/NewContactsWidget.jsx	27	console.error
+cliente	resources/js/Components/NewContactsWidget.jsx	54	console.error
+cliente	resources/js/Components/Notes/useNoteActions.js	46	console.error
+cliente	resources/js/Components/Notes/useNoteActions.js	91	console.error
+cliente	resources/js/Components/Notes/useNoteActions.js	127	console.error
+cliente	resources/js/Components/Notes/useNoteActions.js	161	console.error
+cliente	resources/js/Components/Notes/useNoteActions.js	227	console.error
+cliente	resources/js/Components/Notes/useNoteActions.js	268	console.error
+cliente	resources/js/Components/StatusButton.jsx	42	console.error
+cliente	resources/js/Components/StatusButton.jsx	45	console.error
+cliente	resources/js/Components/UserNotesRemindersWidget.jsx	44	console.error
+cliente	resources/js/Components/showRegister/ShowRegister.jsx	41	console.error
+cliente	resources/js/Components/showRegister/ShowRegister.jsx	49	console.error
+cliente	resources/js/Hooks/useSafePage.js	8	console.error
+cliente	resources/js/Hooks/useTableManagement.jsx	70	console.warn
+cliente	resources/js/Hooks/useTableManagement.jsx	236	console.error
+cliente	resources/js/Pages/Admin/AccountingAccount/Create.jsx	76	console.error
+cliente	resources/js/Pages/Admin/Category/Upsert.jsx	45	console.warn
+cliente	resources/js/Pages/Admin/Category/Upsert.jsx	63	console.error
+cliente	resources/js/Pages/Admin/CompanyModule/Index.jsx	43	console.error
+cliente	resources/js/Pages/Admin/CompanyModule/Index.jsx	48	console.error
+cliente	resources/js/Pages/Admin/Content/Edit.jsx	49	console.warn
+cliente	resources/js/Pages/Admin/Content/Edit.jsx	142	console.error
+cliente	resources/js/Pages/Admin/CostCenter/Edit.jsx	43	console.error
+cliente	resources/js/Pages/Admin/Country/Edit.jsx	72	console.error
+cliente	resources/js/Pages/Admin/Customer/Edit.jsx	77	console.error
+cliente	resources/js/Pages/Admin/Functionality/Edit.jsx	57	console.error
+cliente	resources/js/Pages/Admin/IvaType/Edit.jsx	70	console.error
+cliente	resources/js/Pages/Admin/MarketingCampaign/Partials/MarketingCampaignListsTab.jsx	72	console.error
+cliente	resources/js/Pages/Admin/MarketingCampaign/Partials/MarketingCampaignListsTab.jsx	132	console.error
+cliente	resources/js/Pages/Admin/Module/Partials/FunctionalitiesTab.jsx	82	console.error
+cliente	resources/js/Pages/Admin/Partials/Sidebar.jsx	226	console.error
+cliente	resources/js/Pages/Admin/ProductPattern/Edit.jsx	61	console.error
+cliente	resources/js/Pages/Admin/Provider/Edit.jsx	76	console.error
+cliente	resources/js/Pages/Admin/Province/Edit.jsx	68	console.error
+cliente	resources/js/Pages/Admin/Role/Edit.jsx	47	console.error
+cliente	resources/js/Pages/Admin/Schedule/Partials/EventFormModal.jsx	89	console.error
+cliente	resources/js/Pages/Admin/Schedule/useScheduleEvents.js	36	console.error
+cliente	resources/js/Pages/Admin/Town/Edit.jsx	68	console.error
+cliente	resources/js/Pages/Admin/Unit/Edit.jsx	67	console.error
+cliente	resources/js/Pages/Admin/User/Partials/UserPassword.jsx	39	console.error
+cliente	resources/js/Pages/Admin/Workplace/Edit.jsx	73	console.error
+cliente	resources/js/Utils/renderCellContent.jsx	130	console.warn
+cliente	resources/js/Utils/renderCellContent.jsx	133	console.warn
+cliente	resources/js/Utils/renderCellContent.jsx	142	console.warn

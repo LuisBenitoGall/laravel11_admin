@@ -1,0 +1,26 @@
+tipo	archivo	linea	destino
+route	resources/js/Layouts/AuthenticatedLayout.jsx	24	dashboard
+route	resources/js/Layouts/AuthenticatedLayout.jsx	95	dashboard
+route	resources/js/Pages/Admin/Company/Comfort.jsx	45	dashboard
+route	resources/js/Pages/Profile/Partials/DeleteUserForm.jsx	32	profile.destroy
+route	resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.jsx	19	profile.update
+route	resources/js/Pages/Welcome.jsx	39	dashboard
+Inertia	app/Http/Controllers/Admin/BudgetController.php	70	Admin/Budget/Index
+Inertia	app/Http/Controllers/Admin/BudgetPatternController.php	76	Admin/BudgetPattern/Index
+Inertia	app/Http/Controllers/Admin/BudgetPatternController.php	160	Admin/BudgetPattern/Create
+Inertia	app/Http/Controllers/Admin/BudgetPatternController.php	195	Admin/BudgetPattern/Edit
+Inertia	app/Http/Controllers/Admin/CrmAccountController.php	508	Admin/CrmAccount/Show
+Inertia	app/Http/Controllers/Admin/DeliveryController.php	75	Admin/Delivery/Index
+Inertia	app/Http/Controllers/Admin/EffectController.php	75	Admin/Effect/Index
+Inertia	app/Http/Controllers/Admin/EffectController.php	178	Admin/Effect/Edit
+Inertia	app/Http/Controllers/Admin/InvoiceController.php	69	Admin/Invoices/Index
+Inertia	app/Http/Controllers/Admin/ProductController.php	443	Admin/Product/Show
+Inertia	app/Http/Controllers/Admin/VehicleController.php	76	Admin/Vehicle/Index
+Inertia	app/Http/Controllers/Admin/VehicleController.php	121	Admin/Vehicle/Create
+Inertia	app/Http/Controllers/Admin/VehicleController.php	142	Admin/Vehicle/Show
+Inertia	app/Http/Controllers/Admin/VehicleController.php	157	Admin/Vehicle/Edit
+Inertia vacía	app/Http/Controllers/Admin/CompanyController.php	270	Admin/Company/Show
+Inertia vacía	app/Http/Controllers/Admin/MarketingListController.php	472	Admin/MarketingList/Show
+Inertia vacía	app/Http/Controllers/Admin/OrderController.php	89	Admin/Order/Index
+Inertia vacía	app/Http/Controllers/Admin/UserController.php	911	Admin/User/Show
+Inertia vacía	app/Http/Controllers/Admin/WorkOrderController.php	72	Admin/Order/Index
