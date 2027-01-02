@@ -151,29 +151,21 @@ export default function FunctionalitiesTab({
                                     )}
 
                                     {/* Eliminar */}
-                                    {permissions?.['modules.edit'] && (
+                                    {permissions?.['functionalities.destroy'] && (
                                         <OverlayTrigger
                                             key={"delete-"+func.id}
                                             placement="top"
                                             overlay={<Tooltip className="ttp-top">{ __('eliminar') }</Tooltip>}
                                         >
-                                            <Link
-                                                href={route('functionalities.destroy', func.id)}
+                                            <button
+                                                type="button"
                                                 className="btn btn-sm btn-danger ms-1"
-                                                title={ __('eliminar') }
+                                                title={__('eliminar')}
+                                                aria-label={__('eliminar')}
+                                                onClick={() => handleDelete(func.id, refreshData)}
                                             >
                                                 <i className="la la-trash"></i>
-                                            </Link>
-                                                
-                                                
-                                                
-                                                {/* <button
-                                                    type="button"
-                                                    className="btn btn-sm btn-danger ms-1"
-                                                    onClick={() => handleDelete(func.id, refreshData)}
-                                                >
-                                                    <i className="la la-trash"></i>
-                                                </button> */}
+                                            </button>
                                         </OverlayTrigger>
                                     )}
                                 </td>

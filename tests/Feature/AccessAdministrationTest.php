@@ -209,6 +209,28 @@ class AccessAdministrationTest extends TestCase
         $this->postJson(route('modules.status'), ['id' => $m->id])->assertNotFound();
     }
 
+    public function test_module_edit_exposes_the_separate_functionality_delete_permission(): void
+    {
+        $this->grant('modules.edit', 'functionalities.index');
+        $module = Module::whereSlug('settings')->firstOrFail();
+        $functionality = \App\Models\Functionality::create([
+            'module_id' => $module->id, 'name' => 'Demo', 'slug' => 'demo', 'label' => 'Demo',
+        ]);
+        $edit = route('modules.edit', [$module, 'functionalities']);
+        $delete = route('functionalities.destroy', $functionality);
+
+        $this->get($edit)->assertOk()->assertInertia(fn ($page) => $page
+            ->where('permissions', fn ($permissions) => $permissions['functionalities.destroy'] === false));
+        $this->deleteJson($delete)->assertForbidden();
+        $this->assertNotSoftDeleted($functionality);
+
+        $this->grant('functionalities.destroy');
+        $this->get($edit)->assertOk()->assertInertia(fn ($page) => $page
+            ->where('permissions', fn ($permissions) => $permissions['functionalities.destroy'] === true));
+        $this->delete($delete)->assertRedirect($edit);
+        $this->assertSoftDeleted($functionality);
+    }
+
     public function test_functionality_and_permission_lifecycle_and_missing_targets(): void
     {
         $this->grant('functionalities.create', 'functionalities.index', 'functionalities.edit', 'functionalities.update',

@@ -231,7 +231,7 @@ class ModuleController extends Controller{
             "levels" => $levels,
             "functionalities" => $functionalities,
             "availableLocales" => LocaleTrait::availableLocales(),
-            "permissions" => $this->permissions,
+            "permissions" => $this->permissions + $this->resolvePermissions(['functionalities.destroy']),
             "columnPreferences" => UserColumnPreference::forUserAndTables(
                 auth()->user()->id,
                 ['tblFunctionalities'] 
