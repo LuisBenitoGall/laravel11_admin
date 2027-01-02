@@ -203,12 +203,9 @@ export default function Index({ auth, session, title, subtitle, module_data, tab
 							label: __('funcionalidades'),
 							content: (
 								<FunctionalitiesTab 
-									key={refreshKey}
+									key={`${module_data.id}:${refreshKey}`}
 									module_data={module_data} 
 									functionalities={functionalities} 
-    								onCreated={refreshFunctionalitiesTable}
-									onDeleted={refreshFunctionalitiesTable}
-									refreshKey={refreshKey}
 								/>
 							)
 						}

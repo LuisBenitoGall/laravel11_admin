@@ -18,10 +18,8 @@ import { useTranslation } from '@/Hooks/useTranslation';
 export default function FunctionalitiesTab({ 
     module_data, 
     functionalities, 
-    refreshKey, 
     queryParams: rawQueryParams = {}, 
-    availableLocales, 
-    onDeleted 
+    availableLocales
 }) {
     const queryParams = typeof rawQueryParams === 'object' && rawQueryParams !== null ? rawQueryParams : {};
     const __ = useTranslation();
@@ -74,10 +72,6 @@ export default function FunctionalitiesTab({
                 meta: response?.meta ?? {},
                 links: response?.links ?? []
             });
-
-            if (typeof onDeleted === 'function') {
-                onDeleted();
-            }
         } catch (error) {
             console.error('Error fetching functionalities');
             setTableData({
@@ -90,7 +84,7 @@ export default function FunctionalitiesTab({
 
     useEffect(() => {
         refreshData();
-    }, [refreshKey]);
+    }, [module_data.id]);
 
     return (
         <div>
